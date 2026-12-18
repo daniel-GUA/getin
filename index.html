@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GetIN — Paid internships for engineering students</title>
+<meta name="claude:search" content="GetIN web app for Nigerian engineering undergraduates. Sign up with your school, browse real internships with an eligibility check, search a directory of 500+ placement companies, practise aptitude questions, book mentors, run a mock interview and track applications. Deep green and gold brand, works on phone and desktop.">
+<meta name="theme-color" content="#0B3D2A">
+<script src="firebase-config.js"></script>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#115E3F;--d:#0B3D2A;--m:#E7F1EC;--y:#F2B50F;--ys:#FDF3D6;--c:#F7F5EF;--ink:#14201B;--mu:#5E6B65;--ln:#E4E1D8;--br:#8A6400;--red:#B42318}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:var(--c);overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.07;letter-spacing:-.03em;font-weight:800}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.15;letter-spacing:-.02em;font-weight:800}
+h3{font-size:18px;font-weight:700}
+.mu{color:var(--mu)}.sm{font-size:14px}.xs{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;min-height:48px;padding:12px 20px;border-radius:12px;border:1.5px solid transparent;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.bp{background:var(--g);color:#fff}.by{background:var(--y);color:var(--d)}.bs{background:#fff;color:var(--g);border-color:var(--g)}.bg{background:transparent;color:var(--g)}
+.w100{width:100%}
+.card{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:16px}
+.row{display:flex;gap:12px;align-items:center}.sb{justify-content:space-between}.wrapf{flex-wrap:wrap}
+.av{width:44px;height:44px;border-radius:12px;background:var(--m);color:var(--g);font-weight:800;display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px}
+.tp{background:var(--ys);color:var(--br)}.tg{background:var(--m);color:var(--g)}.tr{background:#FDECEA;color:var(--red)}.tk{background:var(--d);color:var(--y);font-weight:800}
+.chip{min-height:40px;padding:8px 16px;border-radius:20px;border:1px solid var(--ln);background:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--ln);border-radius:12px;background:#fff;color:var(--ink)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stack>*+*{margin-top:12px}
+.lock{position:relative;overflow:hidden}.lock .blur{filter:blur(5px);user-select:none;pointer-events:none}
+.lockcta{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,61,42,.6);color:#fff;font-weight:700;text-align:center;padding:16px}
+.note{font-size:12px;color:var(--mu);margin-top:8px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{position:sticky;top:0;z-index:30;background:rgba(247,245,239,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:12px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:23px;letter-spacing:-.03em;color:var(--g)}
+.logo i{font-style:normal;color:var(--y);font-size:14px;align-self:flex-end;margin:0 0 5px -6px}
+.tabs{display:flex;gap:4px}
+.tabs a{padding:8px 12px;border-radius:10px;font-weight:600;font-size:14px;color:var(--mu)}
+.tabs a.on{background:var(--m);color:var(--g)}
+.me{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.me b{width:34px;height:34px;border-radius:50%;background:var(--y);color:var(--d);display:grid;place-items:center}
+nav.bot{display:none}
+@media(max-width:900px){.tabs{display:none}nav.bot{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--ln);justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav.bot a{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;color:var(--mu);min-width:56px;padding:4px}
+nav.bot a span{font-size:18px;line-height:1.2}nav.bot a.on{color:var(--g)}body{padding-bottom:72px}}
+</style>
+<nav class="top"><div class="wrap">
+  <a href="#home" class="logo" aria-label="GetIN home"><svg width="25" height="29" viewBox="0 0 410 470" aria-hidden="true"><path d="M50 0H370Q410 0 410 40V230L345 170V80Q345 60 325 60H45Z" fill="#115E3F"/><path d="M345 300L410 240V430Q410 460 380 460H370Q345 460 345 435Z" fill="#115E3F"/><path d="M0 70Q0 50 25 55L155 90Q175 95 175 115V385Q175 405 155 410L25 445Q0 450 0 425Z" fill="#115E3F"/><circle cx="95" cy="262" r="22" fill="#fff"/><path d="M175 220H270L250 170Q245 150 265 150L375 255L265 360Q245 360 250 340L270 290H175Z" fill="#F2B50F"/></svg>GetIn<i>NG</i></a>
+  <div class="tabs" id="tabs"></div>
+  <div class="me" id="me"></div>
+</div></nav>
+<nav class="bot" id="bot" aria-label="App sections"></nav>
+
+<main id="view"></main>
+
+<style>
+.hero{background:var(--d);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;padding:64px 18px}
+.hero p{font-size:18px;opacity:.86;margin:18px 0 28px;max-width:520px}
+.hero em{font-style:normal;color:var(--y)}
+.pill{display:inline-block;background:rgba(242,181,15,.16);color:var(--y);font-weight:700;font-size:13px;padding:6px 12px;border-radius:20px;margin-bottom:18px}
+.phone{width:310px;margin:0 auto;background:#082c1e;border-radius:42px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.screen{background:var(--c);border-radius:32px;padding:20px 14px;color:var(--ink)}
+.ban{background:var(--g);color:#fff;border-radius:16px;padding:14px;margin:12px 0}.ban span{color:var(--y);font-size:12px;font-weight:600}
+sec{display:block;padding:72px 0}
+.kpi b{display:block;font-size:40px;font-weight:800;color:var(--g);letter-spacing:-.03em}
+.step .n{width:34px;height:34px;border-radius:10px;background:var(--y);color:var(--d);font-weight:800;display:grid;place-items:center;margin-bottom:12px}
+.pg{padding-top:28px;padding-bottom:56px}
+.pg h2{margin-bottom:6px}
+.plan.pro{background:var(--d);color:#fff;border:none}
+.plan ul{list-style:none;margin:16px 0 22px}.plan li{padding:7px 0 7px 26px;position:relative}
+.plan li::before{content:"✓";position:absolute;left:0;color:var(--g);font-weight:800}.plan.pro li::before{color:var(--y)}
+.price{font-size:42px;font-weight:800;letter-spacing:-.03em}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.stages button{border:none;background:var(--ln);height:8px;border-radius:4px;cursor:pointer;padding:0}
+.stages button.on{background:var(--g)}
+.slbl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mu);margin-top:6px}
+.opt{display:block;width:100%;text-align:left;padding:13px 14px;border:1px solid var(--ln);border-radius:12px;background:#fff;cursor:pointer;margin-top:8px;font-weight:500}
+.opt.right{background:var(--m);border-color:var(--g);color:var(--g);font-weight:700}.opt.wrong{background:#FDECEA;border-color:var(--red);color:var(--red)}
+.bar{height:8px;background:var(--m);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g)}
+.slot{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--ln);background:#fff;font-weight:600;cursor:pointer}
+.slot.on{background:var(--y);border-color:var(--y);color:var(--d)}
+.modal{position:fixed;inset:0;background:rgba(10,25,18,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal.open{display:flex}
+.sheet{background:var(--c);border-radius:22px;max-width:540px;width:100%;padding:24px;max-height:92vh;overflow:auto}
+.x{float:right;background:none;border:none;font-size:26px;cursor:pointer;color:var(--mu);min-width:44px;min-height:44px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--d);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:70;display:none;max-width:90vw;text-align:center}
+.dl-open{color:var(--g);font-weight:700}.dl-closed{color:var(--red);font-weight:700}
+pre.tpl{white-space:pre-wrap;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:14px;font:14px/1.55 "Plus Jakarta Sans",sans-serif}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr);padding:44px 18px}.phone{width:280px}.stages,.slbl{gap:4px}}
+</style>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<footer style="background:var(--d);color:rgba(255,255,255,.7);padding:28px 0;font-size:14px"><div class="wrap row sb wrapf"><span>© 2026 GetIN · Putting you on, every step of the way.</span><span>Listings checked 18 Dec 2026 · Always confirm on the official site</span></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="getin-v1";
+let S={user:null,pro:false,saved:[],alerts:[],applied:{},bookings:[],best:0,mock:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncUp();try{ACC.saveLocal()}catch(e){}};
+// ---------- Accounts ----------
+const FB=window.GETIN_FIREBASE||{};const LIVE=!!FB.apiKey;let AU=null,fbA=null,fbF=null,auth=null,db=null,upT=null;
+const signedIn=()=>LIVE?!!AU:!!S.session;
+const blank=()=>({user:null,pro:false,saved:[],alerts:[],applied:{},bookings:[],best:0,mock:[]});
+function syncUp(){if(!LIVE||!AU||!db)return;clearTimeout(upT);upT=setTimeout(()=>{const d={...S};delete d.session;fbF.setDoc(fbF.doc(db,"users",AU.uid),{...d,updated:Date.now()},{merge:true}).catch(()=>{})},600)}
+const ERR={"auth/invalid-email":"That email address doesn't look right.","auth/email-already-in-use":"An account already uses this email. Sign in instead.","auth/weak-password":"Use at least 8 characters.","auth/invalid-credential":"Email or password is wrong.","auth/wrong-password":"Email or password is wrong.","auth/user-not-found":"No account uses this email.","auth/too-many-requests":"Too many tries. Wait a few minutes and try again.","auth/network-request-failed":"No internet connection. Check your data and try again."};
+const errMsg=e=>ERR[e?.code]||e?.message||"Something went wrong. Try again.";
+async function hash(t){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("getin:"+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(t)}}
+const accts=()=>{try{return JSON.parse(localStorage.getItem("getin-accounts")||"{}")}catch(e){return{}}};
+const putAccts=a=>{try{localStorage.setItem("getin-accounts",JSON.stringify(a))}catch(e){}};
+const ACC={
+ async init(){if(!LIVE)return;const v="10.12.2";try{
+  const [ap,a,f]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${v}/firebase-auth.js`),import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`)]);
+  fbA=a;fbF=f;const app=ap.initializeApp(FB);auth=a.getAuth(app);db=f.getFirestore(app);
+  a.onAuthStateChanged(auth,async u=>{AU=u;if(u){try{const sn=await f.getDoc(f.doc(db,"users",u.uid));if(sn.exists()){const d=sn.data();delete d.updated;S={...blank(),...d}}else{S={...S};syncUp()}}catch(e){}}else{S=blank()}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()})}catch(e){toast("Couldn't reach the sign-in service")}},
+ async signUp(email,pw){email=email.trim().toLowerCase();
+  if(LIVE){const c=await fbA.createUserWithEmailAndPassword(auth,email,pw);try{await fbA.sendEmailVerification(c.user)}catch(e){}return}
+  const a=accts();if(a[email])throw{code:"auth/email-already-in-use"};a[email]={h:await hash(pw),data:blank()};putAccts(a);S={...blank(),session:email}},
+ async signIn(email,pw){email=email.trim().toLowerCase();
+  if(LIVE){await fbA.signInWithEmailAndPassword(auth,email,pw);return}
+  const a=accts()[email];if(!a||a.h!==await hash(pw))throw{code:"auth/invalid-credential"};S={...blank(),...a.data,session:email}},
+ async reset(email){if(!LIVE)throw{message:"Password reset emails start when GetIN accounts go live. On this device, create a new account instead."};await fbA.sendPasswordResetEmail(auth,email.trim())},
+ async resend(){if(LIVE&&AU)await fbA.sendEmailVerification(AU)},
+ async signOut(){if(LIVE){await fbA.signOut(auth)}else{const a=accts();if(S.session&&a[S.session]){const d={...S};delete d.session;a[S.session].data=d;putAccts(a)}S=blank()}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},
+ saveLocal(){if(!LIVE&&S.session){const a=accts();if(a[S.session]){const d={...S};delete d.session;a[S.session].data=d;putAccts(a)}}},
+ email(){return LIVE?AU?.email:S.session},
+ verified(){return LIVE?!!AU?.emailVerified:true}};
+const _save=save;
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2600)};
+const COURSES=["Mechanical Engineering","Electrical/Electronics Engineering","Mechatronics Engineering","Chemical Engineering","Civil Engineering","Computer Engineering","Biomedical Engineering","Agricultural Engineering","Materials and Metallurgical Engineering","Water Resources and Environmental Engineering","Food Engineering"];
+const UNIS=["University of Ilorin (UNILORIN)","University of Lagos (UNILAG)","University of Ibadan (UI)","Obafemi Awolowo University (OAU)","Federal University of Technology, Akure (FUTA)","Other Nigerian university"];
+
+// Real internships, checked 18 Dec 2026
+const JOBS=[
+ {id:"shell",i:"SH",co:"Shell Nigeria",role:"SIWES internship",city:"Nigeria",pay:"Paid",dur:"SIWES",dl:"Open · no closing date stated",open:1,
+  rule:{levels:[200,300,400,500],cgpa:0,courses:null},elig:"Full-time undergraduates at a Nigerian university or polytechnic",docs:"SIWES letter, CV, academic records",
+  steps:["Go to shell.com.ng/careers/students","Register and submit your SIWES application","Watch your email for next steps"],url:"https://www.shell.com.ng/careers/students"},
+ {id:"aradel",i:"AR",co:"Aradel Holdings",role:"2027 Undergraduate Internship",city:"Lagos or Port Harcourt",pay:"Monthly stipend",dur:"Up to 6 months",dl:"Open · no closing date stated",open:1,
+  rule:{levels:[300,400],cgpa:0,courses:null},elig:"Full-time 300L or 400L undergraduates with school approval for an internship",docs:"School authorisation letter, CV",
+  steps:["Go to the Aradel 2027 Internship Program page","Select Apply Now and complete the form","Attach your school's approval"],url:"https://careers.aradel.com/content/2027-Internship-Program/"},
+ {id:"egbin",i:"EG",co:"Egbin Power",role:"PowerUp Internship (SIWES), Jan–Jun 2027",city:"Ikorodu, Lagos",pay:"Paid",dur:"6 months",dl:"Closed 30 Nov 2026",open:0,
+  rule:{levels:[200,300,400,500],cgpa:2,courses:["Mechanical Engineering","Electrical/Electronics Engineering","Mechatronics Engineering","Chemical Engineering","Computer Engineering"]},elig:"Second Class Upper (2:1); Mechanical, Electrical, Mechatronics, Chemical or Computer Engineering",docs:"SIWES letter, CV",
+  steps:["The next cohort has opened around May–June in past years","Turn on an alert to hear the day it opens"],url:"https://www.opportunitiesforafricans.com/the-egbin-powerup-internship-programme-siwes-2027/"},
+ {id:"chevron",i:"CH",co:"Chevron Nigeria",role:"NMA Undergraduate Internship (SIWES) 2027",city:"Lekki, Lagos",pay:"Paid",dur:"Starts Feb–Mar 2027",dl:"Closed 1 Dec 2026",open:0,
+  rule:{levels:[200,300,400,500],cgpa:0,courses:null},elig:"BSc, ND or HND students who need industrial training",docs:"Signed SIWES letter, CV",
+  steps:["The undergraduate window has opened around May and November in past years","Turn on an alert to hear the day it opens"],url:"https://jobs.chevron.com/"}];
+const CG={0:"Third class / Pass",1:"Second Class Lower (2:2)",2:"Second Class Upper (2:1)",3:"First Class"};
+function qualifies(j){const u=S.user;if(!u)return null;const r=j.rule;
+ if(!r.levels.includes(+u.level))return false;if(+u.cgpa<r.cgpa)return false;if(r.courses&&!r.courses.includes(u.course))return false;return true}
+
+const QS=[
+ {q:"A pump delivers 20 L/s. How long does it take to fill a 3,600 L tank?",o:["2 min","3 min","4 min","5 min"],a:1,t:"Numerical",e:"3,600 ÷ 20 = 180 s = 3 min."},
+ {q:"A gear with 20 teeth drives a gear with 60 teeth. If the driver turns at 300 rpm, how fast does the driven gear turn?",o:["900 rpm","150 rpm","100 rpm","60 rpm"],a:2,t:"Mechanical",e:"Speed ratio = 20/60, so 300 × 1/3 = 100 rpm."},
+ {q:"Which word is closest in meaning to 'mitigate'?",o:["Worsen","Reduce","Ignore","Measure"],a:1,t:"Verbal",e:"To mitigate is to make less severe."},
+ {q:"Next in the series: 2, 6, 12, 20, 30, ?",o:["40","42","44","36"],a:1,t:"Abstract",e:"Differences rise by 2 (4, 6, 8, 10, 12), so 30 + 12 = 42."},
+ {q:"A 12 V supply drives 2 A through a resistor. What is its resistance?",o:["24 Ω","6 Ω","10 Ω","14 Ω"],a:1,t:"Numerical",e:"R = V ÷ I = 12 ÷ 2 = 6 Ω."},
+ {q:"If all valves are fittings and some fittings are steel, which must be true?",o:["All valves are steel","Some valves are steel","No valves are steel","None of these must be true"],a:3,t:"Logical",e:"Nothing links the steel fittings to the valves."},
+ {q:"A plant's output rose from 800 to 1,000 units. What is the percentage increase?",o:["20%","25%","200%","80%"],a:1,t:"Numerical",e:"200 ÷ 800 = 25%."},
+ {q:"Pressure in a static fluid increases with…",o:["Container width","Depth","Surface area","Temperature only"],a:1,t:"Mechanical",e:"P = ρgh, so it rises with depth."}];
+const MENTORS=[
+ {i:"AO",n:"Ada O.",r:"Ex-Shell intern · Mechanical Engineering",t:"CV and profile reviews",c:"#115E3F"},
+ {i:"TA",n:"Tunde A.",r:"Ex-Chevron intern · Petroleum Engineering",t:"Aptitude tests and interviews",c:"#B07D00"},
+ {i:"FB",n:"Fatima B.",r:"Ex-Egbin intern · Electrical Engineering",t:"SIWES letters and applications",c:"#0B3D2A"}];
+const SLOTS=["Mon 4pm","Wed 6pm","Thu 7pm","Sat 10am","Sun 5pm"];
+const MOCKQ=["Tell us about yourself and why you chose engineering.","Describe a time you solved a difficult technical problem.","Tell us about a time you worked in a team that disagreed.","Why do you want to intern with this company?","Where do you see yourself in five years?"];
+
+let DIR=null;async function loadDir(){if(DIR)return DIR;try{const rs=await Promise.all(["directory-1.json","directory-2.json"].map(f=>fetch(f).then(r=>r.json())));DIR=rs.flat()}catch(e){DIR=[]}return DIR}
+
+const TABS=[["home","Home","⌂"],["explore","Internships","◎"],["directory","Directory","☰"],["prep","Prep","✎"],["mentors","Mentors","◉"],["applied","Applied","✓"],["university","Universities","▦"]];
+function nav(){const h=(location.hash||"#home").slice(1).split("/")[0];
+ $("#tabs").innerHTML=TABS.map(([k,l])=>`<a href="#${k}" class="${h===k?"on":""}">${l}</a>`).join("");
+ $("#bot").innerHTML=TABS.filter(t=>t[0]!=="university").map(([k,l,ic])=>`<a href="#${k}" class="${h===k?"on":""}"><span aria-hidden="true">${ic}</span>${l}</a>`).join("");
+ $("#me").innerHTML=signedIn()&&S.user?`${S.pro?'<span class="tag tk">PRO</span>':""}<button class="bg btn" style="min-height:40px;padding:6px" onclick="GI.profile()"><b>${esc(S.user.name[0]||"?")}</b></button>`:(signedIn()?`<a class="btn bp" style="min-height:40px;padding:8px 14px" href="#signup">Finish profile</a>`:`<a class="btn bg" style="min-height:40px;padding:8px 12px" href="#signin">Sign in</a><a class="btn bp" style="min-height:40px;padding:8px 14px" href="#signup">Sign up</a>`)}
+function lockBox(inner,msg){return `<div class="lock card" style="padding:0"><div class="blur" style="padding:16px">${inner}</div><div class="lockcta"><div>🔒 ${msg}<br><button class="btn by" style="margin-top:12px" onclick="GI.upgrade()">Unlock Pro · ₦1,000/semester</button></div></div></div>`}
+function head(t,s){return `<div class="wrap pg"><h2>${t}</h2>${s?`<p class="mu" style="max-width:640px">${s}</p>`:""}`}
+
+const V={};
+V.home=()=>`<header class="hero"><div class="wrap">
+ <div><span class="pill">Piloting at UNILORIN Engineering</span>
+ <h1>Paid internships shouldn't depend on <em>who you know.</em></h1>
+ <p>GetIN partners with your university to show engineering undergraduates real, paid internships, checks if you qualify, and prepares you to win them.</p>
+ <div class="row wrapf"><a class="btn by" href="#${S.user?"explore":"signup"}">${S.user?"See internships":"Get started free"}</a><a class="btn" style="color:#fff;border-color:rgba(255,255,255,.4)" href="#university">For universities</a></div>
+ <p class="xs" style="margin-top:18px;opacity:.7">Putting you on, every step of the way. Works in any browser on your phone or Windows PC.</p></div>
+ <div class="phone" aria-hidden="true"><div class="screen"><b style="font-size:18px">Good morning${S.user?", "+esc(S.user.name.split(" ")[0]):""}</b>
+  <div class="ban"><b>2 engineering internships open now</b><br><span>Updated 18 Dec 2026</span></div>
+  ${JOBS.slice(0,2).map(j=>`<div class="card" style="margin-bottom:10px"><div class="row"><div class="av">${j.i}</div><div><b>${j.co}</b><div class="xs mu">${j.role}</div></div></div><div style="margin-top:8px"><span class="tag tp">${j.pay}</span> <span class="xs dl-open">Open now</span></div></div>`).join("")}
+ </div></div></div></header>
+ <sec><div class="wrap"><h2>Most Nigerian students never get a high-paying internship.</h2><p class="mu" style="margin-top:10px">From our survey of 58 students.</p>
+ <div class="grid3" style="margin-top:28px"><div class="card kpi"><b>79%</b><span class="mu">have never had one</span></div><div class="card kpi"><b>75%</b><span class="mu">of those giving a reason lack connections</span></div><div class="card kpi"><b>2.8/5</b><span class="mu">rating for university career services</span></div></div></div></sec>
+ <sec style="padding-top:0"><div class="wrap"><h2>How it works</h2><div class="grid2" style="margin-top:24px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+ ${[["Join with your school","Your university, course, level and CGPA."],["See if you qualify","Real internships, checked against your profile."],["Prepare to win","Past questions, mentors and mock interviews."],["Track to your offer","Every application, from applied to offer."]].map((s,i)=>`<div class="card step"><div class="n">${i+1}</div><h3>${s[0]}</h3><p class="mu sm">${s[1]}</p></div>`).join("")}</div></div></sec>
+ <sec style="padding-top:0"><div class="wrap"><h2>Free to start. ₦1,000 a semester to win.</h2>${plans()}</div></sec>`;
+function plans(){return `<div class="grid2" style="margin-top:24px;max-width:860px">
+ <div class="card plan"><h3>Free</h3><div class="price">₦0</div><ul><li>Real open internships</li><li>Eligibility check for your profile</li><li>How to apply, step by step</li><li>Reopening alerts</li><li>Application tracker</li></ul><a class="btn bs w100" href="#${S.user?"explore":"signup"}">${S.user?"You're on Free":"Start free"}</a></div>
+ <div class="card plan pro"><h3 style="color:var(--y)">Pro</h3><div class="price">₦1,000 <span style="font-size:16px;opacity:.7">/ semester</span></div><ul><li>500+ engineering placement companies, Nigeria and abroad</li><li>Aptitude practice tests</li><li>Mentor sessions with past interns</li><li>Mock interviews with feedback</li><li>Cold-email templates for companies</li></ul><button class="btn by w100" onclick="GI.upgrade()">${S.pro?"You're on Pro ✓":"Get Pro"}</button><p class="xs" style="text-align:center;opacity:.7;margin-top:10px">Card · Bank transfer · USSD</p></div></div>`}
+
+V.signup=()=>head(signedIn()?"Your profile":"Create your account","GetIN works with your university to bring you verified, paid internships.")+`
+ <form id="su" class="card" style="max-width:560px" novalidate>
+ ${signedIn()?`<p class="sm mu">Signed in as <b>${esc(ACC.email())}</b></p>`:`<label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" required placeholder="you@students.unilorin.edu.ng">
+ <label for="a-pw">Password</label><div class="row"><input id="a-pw" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"><button type="button" class="btn bg" style="min-height:48px" onclick="GI.pw('a-pw',this)">Show</button></div>
+ <label for="a-pw2">Confirm password</label><input id="a-pw2" type="password" autocomplete="new-password" required>
+ <hr style="border:none;border-top:1px solid var(--ln);margin:20px 0 4px">`}
+ <label for="f-name">Full name</label><input id="f-name" required value="${esc(S.user?.name)}">
+ <label for="f-uni">University</label><select id="f-uni">${UNIS.map(u=>`<option ${S.user?.uni===u?"selected":""}>${u}</option>`).join("")}</select>
+ <label for="f-course">Course</label><select id="f-course">${COURSES.map(c=>`<option ${S.user?.course===c?"selected":""}>${c}</option>`).join("")}</select>
+ <div class="grid2"><div><label for="f-level">Level</label><select id="f-level">${[200,300,400,500].map(l=>`<option value="${l}" ${+S.user?.level===l?"selected":""}>${l}L</option>`).join("")}</select></div>
+ <div><label for="f-cgpa">Class of degree (current)</label><select id="f-cgpa">${Object.entries(CG).map(([k,v])=>`<option value="${k}" ${+S.user?.cgpa===+k?"selected":""}>${v}</option>`).join("")}</select></div></div>
+ <div class="card" style="background:var(--m);border:none;margin-top:16px"><b style="color:var(--g)">Partner school</b><p class="sm mu">UNILORIN engineering students get their first month of Pro free.</p></div>
+ <p class="sm" id="su-err" role="alert" style="color:var(--red);margin-top:12px"></p>
+ <label class="row sm" style="font-weight:500">${signedIn()?"":'<input type="checkbox" id="a-terms" required style="width:auto"> I agree to GetIN using my details to match me with internships.'}</label>
+ <button class="btn bp w100" style="margin-top:12px">${signedIn()?(S.user?"Save profile":"Save and continue"):"Create account"}</button></form>
+ ${signedIn()?"":`<p class="sm" style="margin-top:14px">Already have an account? <a class="dl-open" href="#signin">Sign in</a></p>`}
+ ${LIVE?"":'<p class="note">Demo mode: accounts are saved on this device until GetIN connects its account service.</p>'}</div>`;
+V.signin=()=>head("Welcome back","Sign in to see your internships, saved items and applications on any device.")+`
+ <form id="si" class="card" style="max-width:480px" novalidate>
+ <label for="s-email">Email</label><input id="s-email" type="email" autocomplete="email" required>
+ <label for="s-pw">Password</label><div class="row"><input id="s-pw" type="password" autocomplete="current-password" required><button type="button" class="btn bg" style="min-height:48px" onclick="GI.pw('s-pw',this)">Show</button></div>
+ <p class="sm" id="si-err" role="alert" style="color:var(--red);margin-top:12px"></p>
+ <button class="btn bp w100" style="margin-top:8px">Sign in</button>
+ <button type="button" class="btn bg w100" onclick="GI.forgot()">Forgot password?</button></form>
+ <p class="sm" style="margin-top:14px">New to GetIN? <a class="dl-open" href="#signup">Create an account</a></p>
+ ${LIVE?"":'<p class="note">Demo mode: accounts are saved on this device until GetIN connects its account service.</p>'}</div>`;
+
+V.explore=()=>{const f=GI.f||"all";let list=JOBS.filter(j=>f==="all"||(f==="open"&&j.open)||(f==="me"&&qualifies(j))||(f==="saved"&&S.saved.includes(j.id)));
+ return head("Internships for engineering undergraduates","Real openings, checked 18 Dec 2026. Always confirm dates on the official site.")+
+ `${S.user?"":`<div class="card" style="background:var(--ys);border:none;margin-bottom:14px">Sign up to see which internships you qualify for. <a class="btn bg" href="#signup">Sign up</a></div>`}
+ <div class="row wrapf" style="margin:8px 0 16px">${[["all","All"],["open","Open now"],["me","I qualify"],["saved","Saved"]].map(([k,l])=>`<button class="chip ${f===k?"on":""}" onclick="GI.filt('${k}')">${l}</button>`).join("")}</div>
+ <div class="grid2">${list.map(j=>{const q=qualifies(j);return `<div class="card" style="cursor:pointer" onclick="GI.job('${j.id}')"><div class="row"><div class="av">${j.i}</div><div style="flex:1"><b>${j.co}</b><div class="sm mu">${j.role} · ${j.city}</div></div><button class="bg btn" style="min-height:44px;padding:4px 10px;font-size:20px" aria-label="Save" onclick="event.stopPropagation();GI.star('${j.id}')">${S.saved.includes(j.id)?"★":"☆"}</button></div>
+ <div class="row wrapf" style="margin-top:10px;gap:6px"><span class="tag tp">${j.pay}</span><span class="tag tg">${j.dur}</span>${q===true?'<span class="tag tg">✓ You qualify</span>':q===false?'<span class="tag tr">Not eligible</span>':""}<span class="xs ${j.open?"dl-open":"dl-closed"}">${j.dl}</span></div></div>`}).join("")||'<p class="mu">Nothing here yet.</p>'}</div>
+ <div class="card" style="background:var(--d);color:#fff;margin-top:18px"><div class="row sb wrapf"><div><b>500+ engineering placement companies</b><div class="sm" style="color:var(--y)">Search them all by state and course with Pro</div></div><a class="btn by" href="#directory">Open directory</a></div></div></div>`};
+
+V.directory=()=>head("Placement directory","500+ engineering placement companies from the GetIN list, across Nigeria and the UK.")+`
+ <div class="grid3" style="margin-bottom:14px"><input id="dq" placeholder="Search company or area" aria-label="Search directory" value="${esc(GI.dq||"")}"><select id="ds" aria-label="State"><option value="">All states</option></select><select id="dc" aria-label="Course"><option value="">All courses</option></select></div>
+ <p class="sm mu" id="dcount">Loading…</p><div id="dlist" class="stack" style="margin-top:12px"></div>
+ <p class="note">Names and addresses come from a 2023 SIWES placement list and may have changed. Personal phone numbers are not shown.</p></div>`;
+async function drawDir(){const d=await loadDir();const ds=$("#ds"),dc=$("#dc");if(!ds)return;
+ if(ds.options.length<2){[...new Set(d.map(x=>x.s).filter(Boolean))].sort().forEach(s=>ds.add(new Option(s,s)));[...new Set(d.map(x=>x.k))].sort().forEach(s=>dc.add(new Option(s,s)));ds.value=GI.ds||"";dc.value=GI.dc||""}
+ const q=($("#dq").value||"").toLowerCase();GI.dq=$("#dq").value;GI.ds=ds.value;GI.dc=dc.value;
+ const r=d.filter(x=>(!ds.value||x.s===ds.value)&&(!dc.value||x.k===dc.value)&&(x.n+" "+x.c+" "+x.a).toLowerCase().includes(q));
+ $("#dcount").textContent=`${r.length} companies${S.pro?"":" · showing 5 free"}`;
+ const row=x=>`<div class="card"><div class="row sb wrapf"><div><b>${esc(x.n)}</b><div class="sm mu">${esc(x.c)}${x.s?", "+esc(x.s):""} · ${esc(x.k)}</div><div class="xs mu">${esc(x.a)}</div></div>${S.pro?`<button class="btn bs" style="min-height:40px" data-n="${esc(x.n)}">Email template</button>`:""}</div></div>`;
+ const free=r.slice(0,5).map(row).join(""),rest=r.slice(5,S.pro?200:8).map(row).join("");
+ $("#dlist").innerHTML=free+(S.pro?rest+(r.length>200?`<p class="sm mu">Showing 200 of ${r.length}. Narrow your search.</p>`:""):(r.length>5?lockBox(rest,`${r.length-5} more companies with Pro`):""));
+ $("#dlist").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>GI.tpl(b.dataset.n))}
+
+V.prep=()=>{const inner=`<div class="card"><div class="row sb"><b>Aptitude practice · ${QS.length} questions</b><span class="sm mu">Best: ${S.best||0}/${QS.length}</span></div><div class="bar" style="margin:10px 0"><i style="width:${(S.best||0)/QS.length*100}%"></i></div><div id="quiz"></div></div>`;
+ return head("Prep","Practise the kinds of questions engineering internship tests use: numerical, mechanical, verbal and logical.")+(S.pro?inner:lockBox(inner,"Aptitude practice is a Pro feature"))+
+ `<h3 style="margin-top:28px">Mock interview</h3><p class="sm mu">Answer common internship interview questions and get instant feedback on structure.</p>`+(S.pro?`<div class="card" id="mock" style="margin-top:12px"></div>`:lockBox('<div style="height:120px"></div>',"Mock interviews are a Pro feature"))+
+ `<p class="note">Practice questions are written by GetIN to match common test styles, not copied from any company's test.</p></div>`};
+let QI=0,SC=0;function drawQuiz(){const el=$("#quiz");if(!el)return;
+ if(QI>=QS.length){S.best=Math.max(S.best||0,SC);save();el.innerHTML=`<h3>You scored ${SC}/${QS.length}</h3><p class="mu sm">${SC>=6?"Strong. You're test-ready.":"Keep practising: aim for 6 or more."}</p><button class="btn bp" style="margin-top:12px" id="again">Try again</button>`;$("#again").onclick=()=>{QI=0;SC=0;drawQuiz()};return}
+ const q=QS[QI];el.innerHTML=`<p class="xs" style="color:var(--br);font-weight:700">QUESTION ${QI+1} OF ${QS.length} · ${q.t.toUpperCase()}</p><p style="font-weight:600;margin:6px 0">${q.q}</p>${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}<p id="exp" class="sm mu" style="margin-top:10px"></p>`;
+ el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;el.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===q.a)x.classList.add("right")});if(i!==q.a)b.classList.add("wrong");else SC++;
+  $("#exp").innerHTML=q.e+`<br><button class="btn bp" style="margin-top:10px" id="nx">${QI<QS.length-1?"Next question":"See score"}</button>`;$("#nx").onclick=()=>{QI++;drawQuiz()}})}
+let MI=0;function drawMock(){const el=$("#mock");if(!el)return;
+ if(MI>=MOCKQ.length){const a=S.mock||[];const avg=a.length?Math.round(a.reduce((s,x)=>s+x.sc,0)/a.length):0;el.innerHTML=`<h3>Interview complete · ${avg}/4 average</h3><p class="sm mu">Scores reward clear structure: situation, task, action and result, with a measurable outcome.</p><button class="btn bp" style="margin-top:12px" id="mag">Start again</button>`;$("#mag").onclick=()=>{MI=0;S.mock=[];save();drawMock()};return}
+ el.innerHTML=`<p class="xs" style="color:var(--br);font-weight:700">QUESTION ${MI+1} OF ${MOCKQ.length}</p><p style="font-weight:600;margin:6px 0 10px">“${MOCKQ[MI]}”</p><label for="ans">Your answer</label><textarea id="ans" rows="5" placeholder="Situation, task, action, result…"></textarea><button class="btn bp" style="margin-top:10px" id="sub">Get feedback</button><div id="fb"></div>`;
+ $("#sub").onclick=()=>{const t=$("#ans").value.trim();const w=t.split(/\s+/).filter(Boolean).length;const L=t.toLowerCase();
+  const ck=[["Enough detail (60+ words)",w>=60],["Sets the scene",/when|during|at my|in my|while/.test(L)],["Shows your action",/\bi (led|built|designed|fixed|solved|organi[sz]ed|calculated|tested|made|decided|worked)/.test(L)],["Gives a result",/\d|result|so that|which led|saved|improved|reduced|increased/.test(L)]];
+  const sc=ck.filter(c=>c[1]).length;S.mock=[...(S.mock||[]),{q:MI,sc}];save();
+  $("#fb").innerHTML=`<div class="card" style="margin-top:12px;background:var(--c)"><b>${sc}/4</b> ${ck.map(c=>`<div class="sm">${c[1]?"✓":"✗"} ${c[0]}</div>`).join("")}<button class="btn bp" style="margin-top:10px" id="mn">Next question</button></div>`;$("#mn").onclick=()=>{MI++;drawMock()}}}
+
+V.mentors=()=>{const inner=`<div class="grid3">${MENTORS.map((m,k)=>`<div class="card"><div class="row"><div class="av" style="background:${m.c};color:#fff;border-radius:50%">${m.i}</div><div><b>${m.n}</b><div class="xs mu">${m.r}</div></div></div><span class="tag tg" style="margin-top:10px">${m.t}</span><div class="row wrapf" style="gap:6px;margin-top:12px">${SLOTS.map(s=>`<button class="slot" data-m="${k}" data-s="${s}">${s}</button>`).join("")}</div></div>`).join("")}</div>
+ <h3 style="margin-top:24px">Your bookings</h3><div id="bk" class="stack" style="margin-top:10px">${(S.bookings||[]).map(b=>`<div class="card row sb"><span><b>${esc(b.m)}</b> · ${esc(b.s)}</span><button class="btn bg" data-x="${esc(b.m+b.s)}">Cancel</button></div>`).join("")||'<p class="sm mu">No sessions booked yet.</p>'}</div>`;
+ return head("Mentors","Book a 20-minute session with a student who got in.")+(S.pro?inner:lockBox(inner,"Mentor sessions are a Pro feature"))+`<p class="note">Sample mentor profiles for the pilot.</p></div>`};
+
+V.applied=()=>{const ids=Object.keys(S.applied||{});const st=["Applied","Test","Interview","Offer"];
+ return head("My applications","Tap a stage to update it as you move toward an offer.")+(ids.length?`<div class="stack">${ids.map(id=>{const j=JOBS.find(x=>x.id===id);const n=S.applied[id];return j?`<div class="card"><div class="row sb"><div><b>${j.co}</b><div class="sm mu">${j.role}</div></div><span class="tag ${n>=3?"tp":"tg"}">${st[n]}</span></div><div class="stages">${st.map((s,i)=>`<button aria-label="${s}" class="${i<=n?"on":""}" onclick="GI.stage('${id}',${i})"></button>`).join("")}</div><div class="slbl">${st.map(s=>`<span>${s}</span>`).join("")}</div></div>`:""}).join("")}</div>`:`<div class="card"><p>No applications yet. Open an internship and tap <b>Apply on official site</b> to start tracking it.</p><a class="btn bp" href="#explore" style="margin-top:12px">See internships</a></div>`)+
+ (S.alerts?.length?`<h3 style="margin-top:24px">Reopening alerts</h3><div class="stack" style="margin-top:10px">${S.alerts.map(id=>{const j=JOBS.find(x=>x.id===id);return j?`<div class="card row sb"><span>🔔 <b>${j.co}</b> · ${j.dl}</span><button class="btn bg" onclick="GI.alert('${id}')">Remove</button></div>`:""}).join("")}</div>`:"")+"</div>"};
+
+V.university=()=>head("For universities","Fund career support and place more students. GetIN shares revenue with every partner faculty.")+`
+ <div class="grid2"><div class="card"><h3>Revenue calculator</h3>
+ <label for="u-n">Engineering students</label><input id="u-n" type="number" min="0" value="4000">
+ <label for="u-p">Students on Pro (%)</label><input id="u-p" type="number" min="0" max="100" value="10">
+ <label for="u-s">University's share (%)</label><input id="u-s" type="number" min="0" max="100" value="20">
+ <div class="card" style="background:var(--g);color:#fff;margin-top:16px;border:none"><span class="sm" style="color:var(--y);font-weight:600">Per semester at ₦1,000 per student</span><div id="u-out" style="font-size:22px;font-weight:800;margin-top:4px"></div></div>
+ <p class="note">Change the numbers to match your faculty. The share is set in each partnership agreement.</p></div>
+ <div class="card"><h3>What partners get</h3><ul style="list-style:none;margin-top:10px">${["A share of every Pro subscription","A dashboard of sign-ups, applications and placements","Students prepared for top engineering employers","Less pressure on an understaffed career office"].map(x=>`<li style="padding:10px 0;border-bottom:1px solid var(--ln)">✓ ${x}</li>`).join("")}</ul>
+ <a class="btn bp w100" style="margin-top:18px" href="mailto:partners@getin.example" onclick="GI.toast('Partnership requests open soon');return false">Partner with GetIN</a></div></div></div>`;
+function drawUni(){const f=()=>{const n=+$("#u-n").value||0,p=(+$("#u-p").value||0)/100,s=(+$("#u-s").value||0)/100;const tot=n*p*1000;$("#u-out").innerHTML=`Total ₦${Math.round(tot).toLocaleString("en-NG")}<br><span style="font-size:16px;opacity:.85">University earns ₦${Math.round(tot*s).toLocaleString("en-NG")}</span>`};["u-n","u-p","u-s"].forEach(i=>$("#"+i).oninput=f);f()}
+
+function render(){const h=(location.hash||"#home").slice(1).split("/")[0];const fn=V[h]||V.home;$("#view").innerHTML=fn();nav();window.scrollTo(0,0);
+ if(h==="signup")$("#su").onsubmit=async e=>{e.preventDefault();const g=i=>$("#"+i).value;const er=$("#su-err");er.textContent="";const btn=e.target.querySelector("button.bp");
+  const prof={name:g("f-name").trim(),uni:g("f-uni"),course:g("f-course"),level:g("f-level"),cgpa:g("f-cgpa")};
+  if(!prof.name){er.textContent="Enter your full name.";return}
+  try{btn.disabled=true;
+   if(!signedIn()){const em=g("a-email").trim(),p1=g("a-pw"),p2=g("a-pw2");
+    if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent="Enter a valid email address.";return}
+    if(p1.length<8){er.textContent="Use at least 8 characters for your password.";return}
+    if(p1!==p2){er.textContent="The passwords don't match.";return}
+    if(!$("#a-terms").checked){er.textContent="Tick the box to agree before creating your account.";return}
+    await ACC.signUp(em,p1);prof.email=em}
+   else prof.email=ACC.email();
+   const first=!S.user;S.user=prof;save();toast(first?(LIVE?"Account created. Check your email to verify it.":"Welcome to GetIN!"):"Profile saved");location.hash="explore"}
+  catch(x){er.textContent=errMsg(x)}finally{btn.disabled=false}};
+ if(h==="signin")$("#si").onsubmit=async e=>{e.preventDefault();const er=$("#si-err");er.textContent="";const btn=e.target.querySelector("button.bp");
+  try{btn.disabled=true;await ACC.signIn($("#s-email").value,$("#s-pw").value);save();toast("Signed in");location.hash=S.user?"explore":"signup"}catch(x){er.textContent=errMsg(x)}finally{btn.disabled=false}};
+ if(LIVE&&AU&&!AU.emailVerified&&!$("#vb")){const v=document.createElement("div");v.id="vb";v.className="wrap";v.innerHTML='<div class="card" style="background:var(--ys);border:none;margin-top:16px">Check your inbox to verify your email. <button class="btn bg" onclick="GI.resend()">Resend email</button></div>';$("#view").prepend(v)}
+ if(h==="directory"){drawDir();["dq","ds","dc"].forEach(i=>$("#"+i)[i==="dq"?"oninput":"onchange"]=drawDir)}
+ if(h==="prep"){QI=0;SC=0;drawQuiz();MI=0;S.mock=[];drawMock()}
+ if(h==="mentors")document.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{if(!S.pro)return;const m=MENTORS[+b.dataset.m].n,s=b.dataset.s;if(S.bookings.some(x=>x.m===m&&x.s===s))return;S.bookings.push({m,s});save();toast(`Booked ${m}, ${s}`);render()}),
+  document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{S.bookings=S.bookings.filter(x=>x.m+x.s!==b.dataset.x);save();render()});
+ if(h==="university")drawUni()}
+
+const modal=$("#modal"),sheet=$("#sheet");
+function open(html){sheet.innerHTML='<button class="x" aria-label="Close" id="cl">×</button>'+html;modal.classList.add("open");$("#cl").onclick=close}
+function close(){modal.classList.remove("open")}
+modal.onclick=e=>{if(e.target===modal)close()};document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+
+window.GI={toast,
+ filt(k){GI.f=k;render()},
+ star(id){S.saved=S.saved.includes(id)?S.saved.filter(x=>x!==id):[...S.saved,id];save();render()},
+ alert(id){S.alerts=S.alerts.includes(id)?S.alerts.filter(x=>x!==id):[...S.alerts,id];save();toast(S.alerts.includes(id)?"We'll alert you when it reopens":"Alert removed");close();render()},
+ stage(id,i){S.applied[id]=i;save();render()},
+ job(id){const j=JOBS.find(x=>x.id===id);const q=qualifies(j);
+  open(`<span class="tag ${j.open?"tg":"tr"}">${j.open?"Open":"Closed"}</span><h3 style="font-size:24px;margin-top:8px">${j.role}</h3><p class="mu">${j.co} · ${j.city}</p>
+  ${q===true?'<div class="card" style="background:var(--m);border:none;margin-top:12px"><b style="color:var(--g)">You qualify ✓</b><p class="sm mu">Your course, level and grade meet the requirements.</p></div>':q===false?'<div class="card" style="background:#FDECEA;border:none;margin-top:12px"><b style="color:var(--red)">You may not qualify</b><p class="sm mu">Check the requirements below against your profile.</p></div>':'<p class="sm" style="margin-top:12px"><a href="#signup" class="dl-open" onclick="document.getElementById(\'modal\').classList.remove(\'open\')">Sign up</a> to check if you qualify.</p>'}
+  <div class="card" style="margin-top:12px"><b>Eligibility</b><p class="sm mu">${j.elig}<br>Documents: ${j.docs}<br>${j.dl}</p></div>
+  <div class="card" style="margin-top:12px"><b>How to apply</b><p class="sm mu">${j.steps.map((s,i)=>`${i+1}. ${s}`).join("<br>")}</p></div>
+  <div class="stack" style="margin-top:16px">${j.open?`<a class="btn bp w100" href="${j.url}" target="_blank" rel="noopener" onclick="GI.track('${j.id}')">Apply on official site</a>`:`<button class="btn bp w100" onclick="GI.alert('${j.id}')">${S.alerts.includes(j.id)?"Remove reopening alert":"Alert me when it reopens"}</button>`}
+  <button class="btn bs w100" onclick="location.hash='prep';document.getElementById('modal').classList.remove('open')">Prepare with GetIN Pro</button>
+  <a class="xs mu" style="text-align:center;display:block" href="${j.url}" target="_blank" rel="noopener">Source</a></div>`)},
+ track(id){if(!(id in S.applied)){S.applied[id]=0;save();toast("Added to My applications")}},
+ upgrade(){if(!signedIn()){toast("Create an account first");location.hash="signup";close();return}if(S.pro){toast("You're already on Pro");return}
+  open(`<span class="tag tk">PRO</span><h3 style="font-size:24px;margin-top:10px">Upgrade to GetIN Pro</h3><p class="mu">₦1,000 for this semester.</p>
+  <div class="stack" style="margin-top:14px">${["Card","Bank transfer","USSD"].map((m,i)=>`<label class="card row" style="margin:0;cursor:pointer"><input type="radio" name="pm" value="${m}" ${i===0?"checked":""} style="width:auto"> ${m}</label>`).join("")}</div>
+  <div class="card" style="background:var(--ys);border:none;margin-top:14px"><p class="sm"><b>Demo checkout.</b> No money is taken. Payments go live when GetIN connects a payment provider.</p></div>
+  <button class="btn by w100" style="margin-top:14px" id="pay">Pay ₦1,000 (demo)</button>`);
+  $("#pay").onclick=()=>{S.pro=true;save();close();toast("You're on Pro! Everything is unlocked.");render()}},
+ tpl(name){const u=S.user||{name:"[Your name]",course:"[Your course]",level:"[level]",uni:"[University]"};
+  const t=`Subject: SIWES industrial training request – ${u.course} student
+
+Dear Hiring Manager,
+
+My name is ${u.name}, a ${u.level}L ${u.course} student at ${u.uni}. I am writing to ask whether ${name} can host me for my Students Industrial Work Experience Scheme (SIWES) placement.
+
+I am keen to apply what I have learned in class to real engineering work, and ${name}'s projects match my interests. I have attached my CV and my school's SIWES letter.
+
+I would be grateful for the chance to discuss a placement at your convenience.
+
+Kind regards,
+${u.name}`;
+  open(`<h3>Email template</h3><p class="sm mu">For ${esc(name)}. Find the company's official HR or careers email on its website.</p><pre class="tpl" id="tp">${esc(t)}</pre><button class="btn bp w100" style="margin-top:12px" id="cp">Copy</button>`);
+  $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(t);toast("Copied")}catch(e){toast("Select the text and copy it")}}},
+ profile(){const u=S.user;open(`<h3>${esc(u.name)}</h3><p class="mu sm">${esc(u.course)} · ${esc(u.level)}L · ${esc(CG[u.cgpa])}<br>${esc(u.uni)}</p><p style="margin-top:10px">${S.pro?'<span class="tag tk">PRO</span> Active this semester':'Free plan'}</p>
+  <div class="stack" style="margin-top:16px"><a class="btn bs w100" href="#signup" id="ed">Edit profile</a>${S.pro?"":'<button class="btn by w100" onclick="GI.upgrade()">Upgrade to Pro</button>'}<button class="btn bg w100" id="lo">Sign out</button></div><p class="note">Signed in as ${esc(ACC.email()||"")}</p>`);
+  $("#ed").onclick=close;$("#lo").onclick=async()=>{await ACC.signOut();close();toast("Signed out");location.hash="home";render()}},
+ pw(id,b){const i=document.getElementById(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Show":"Hide"},
+ async forgot(){const em=$("#s-email").value.trim();const er=$("#si-err");if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent="Type your email above first, then tap Forgot password.";return}try{await ACC.reset(em);er.style.color="var(--g)";er.textContent="If an account uses this email, a reset link is on its way."}catch(x){er.textContent=errMsg(x)}},
+ async resend(){try{await ACC.resend();toast("Verification email sent")}catch(x){toast(errMsg(x))}}};
+
+addEventListener("hashchange",render);render();ACC.init();try{navigator.serviceWorker?.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{})}catch(e){}
+
+addEventListener("claude:export",e=>e.detail.setRows("#view",JOBS.map(j=>({Company:j.co,Role:j.role,Location:j.city,Status:j.dl,Eligibility:j.elig,Link:j.url}))));
+}
+</script>
+</body>
+</html>
