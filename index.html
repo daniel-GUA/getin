@@ -1,381 +1,1142 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GetIN — Paid internships for engineering students</title>
-<meta name="claude:search" content="GetIN web app for Nigerian engineering undergraduates. Sign up with your school, browse real internships with an eligibility check, search a directory of 500+ placement companies, practise aptitude questions, book mentors, run a mock interview and track applications. Deep green and gold brand, works on phone and desktop.">
-<meta name="theme-color" content="#0B3D2A">
-<script src="firebase-config.js"></script>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>GetIN · Web prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--g:#115E3F;--d:#0B3D2A;--m:#E7F1EC;--y:#F2B50F;--ys:#FDF3D6;--c:#F7F5EF;--ink:#14201B;--mu:#5E6B65;--ln:#E4E1D8;--br:#8A6400;--red:#B42318}
-*{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:var(--c);overflow-x:clip}
+:root{
+  --canvas:#F5F5F5; --tray:#EBEBEB; --surface:#FFFFFF; --subtle:#F0F0F0;
+  --ink:#0A0A0A; --text-2:#6E6E6E; --text-3:#A3A3A3; --on-ink:#FFFFFF;
+  --hair:rgba(10,10,10,.08); --strong:rgba(10,10,10,.14);
+  --green:#00875A; --green-dark:#006A47; --green-tint:#E2F2EA;
+  --amber:#B25E09; --amber-tint:#FDF1E1; --red:#D92D20;
+  --forest:#00563A;--sky:#E3EEFB;--sky-ink:#1D5BB5;--apricot:#FDEBDC;--apricot-ink:#B4540F;--lilac:#ECE7FB;--lilac-ink:#5B45B8;--rose:#FCE7EC;--rose-ink:#B4234A;
+  --dark:#0B0B0B; --dark-2:#1C1C1E; --dark-line:rgba(255,255,255,.10);
+  --sans:-apple-system,"SF Pro Display","SF Pro Text","Inter Tight",system-ui,sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --shadow-card:0 1px 2px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.04);
+  --shadow-float:0 2px 4px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.10);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{overflow-x:hidden;font-family:var(--sans);background:var(--canvas);color:var(--ink);font-size:15px;letter-spacing:-.01em;line-height:1.4}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:none}
 a{color:inherit;text-decoration:none}
-button,input,select,textarea{font:inherit;font-size:16px}
-:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
-h1{font-size:clamp(34px,5vw,54px);line-height:1.07;letter-spacing:-.03em;font-weight:800}
-h2{font-size:clamp(26px,3.4vw,38px);line-height:1.15;letter-spacing:-.02em;font-weight:800}
-h3{font-size:18px;font-weight:700}
-.mu{color:var(--mu)}.sm{font-size:14px}.xs{font-size:13px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;min-height:48px;padding:12px 20px;border-radius:12px;border:1.5px solid transparent;cursor:pointer;transition:transform .15s}
-.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.bp{background:var(--g);color:#fff}.by{background:var(--y);color:var(--d)}.bs{background:#fff;color:var(--g);border-color:var(--g)}.bg{background:transparent;color:var(--g)}
-.w100{width:100%}
-.card{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:16px}
-.row{display:flex;gap:12px;align-items:center}.sb{justify-content:space-between}.wrapf{flex-wrap:wrap}
-.av{width:44px;height:44px;border-radius:12px;background:var(--m);color:var(--g);font-weight:800;display:grid;place-items:center;font-size:14px;flex-shrink:0}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px}
-.tp{background:var(--ys);color:var(--br)}.tg{background:var(--m);color:var(--g)}.tr{background:#FDECEA;color:var(--red)}.tk{background:var(--d);color:var(--y);font-weight:800}
-.chip{min-height:40px;padding:8px 16px;border-radius:20px;border:1px solid var(--ln);background:#fff;font-weight:600;font-size:14px;cursor:pointer}
-.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
-input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--ln);border-radius:12px;background:#fff;color:var(--ink)}
-label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.stack>*+*{margin-top:12px}
-.lock{position:relative;overflow:hidden}.lock .blur{filter:blur(5px);user-select:none;pointer-events:none}
-.lockcta{position:absolute;inset:0;display:grid;place-items:center;background:rgba(11,61,42,.6);color:#fff;font-weight:700;text-align:center;padding:16px}
-.note{font-size:12px;color:var(--mu);margin-top:8px}
-@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.ms{width:1em;height:1em;font-size:20px;fill:currentColor;flex:none;display:inline-block;vertical-align:middle}
+.mono{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.mono.plain{text-transform:none;letter-spacing:0;font-weight:400;font-size:12px}
+.grey{color:var(--text-3)}
+.two{font-weight:700;letter-spacing:-.035em;line-height:1.02}
+.two .lead{color:var(--text-3)}
+.hidden{display:none!important}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;white-space:nowrap;transition:transform .15s var(--ease),background .2s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn.l{height:56px;padding:0 24px;font-size:16px}
+.btn.primary{background:var(--ink);color:var(--on-ink)}
+.btn.primary:hover{background:#262626}
+.btn.secondary{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--strong)}
+.btn.secondary:hover{background:var(--subtle)}
+.btn.ghost:hover{background:var(--tray)}
+.btn.block{width:100%}
+.btn .ms{font-size:18px}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:0 0 0 2px #E7E7E7,0 2px 6px rgba(0,0,0,.12);transition:transform .15s var(--ease)}
+.ib:active{transform:scale(.94)}
+.ib .ms{font-size:20px}
+.ib.on .ms{color:var(--ink)}
+
+/* Chips, pills, tags */
+.chip{height:40px;padding:0 16px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);font-weight:500;font-size:14px;transition:background .2s,color .2s}
+.chip:hover{box-shadow:inset 0 0 0 1px var(--strong)}
+.chip.on{background:var(--ink);color:var(--on-ink);box-shadow:none}
+.chip sup{font-family:var(--mono);font-size:10px;margin-left:3px;color:var(--text-3)}
+.chip.on sup{color:rgba(255,255,255,.55)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.green{background:var(--green-tint);color:var(--green-dark)}
+.pill.amber{background:var(--amber-tint);color:var(--amber)}
+.pill.grey{background:var(--subtle);color:var(--text-2)}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:var(--subtle);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
+
+/* Coins */
+.coin{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);overflow:hidden}
+.coin img{width:62%;height:62%;object-fit:contain}
+.coin.shell{background:#FBCE07}.coin.schneider{background:#3DCD58}.coin.cocacola{background:#F40009}.coin.mtn{background:#FFCB05}
+.coin.siemens img{width:80%}.coin.mtn img{width:100%;height:100%}
+.coin .dot{width:10px;height:10px;border-radius:50%}
+.coin.dotc{background:var(--subtle);box-shadow:none}
+.coin.s52{width:52px;height:52px}.coin.s40{width:40px;height:40px}.coin.s32{width:32px;height:32px}
+
+/* Card-in-tray */
+.tray{background:var(--tray);border-radius:32px;padding:6px}
+.tray-head{display:flex;justify-content:space-between;padding:10px 16px 12px}
+.tray-foot{display:flex;gap:8px;align-items:flex-start;padding:12px 16px 10px;color:var(--text-2);font-size:13px}
+.tray-foot .ms{font-size:15px;margin-top:1px}
+.card{background:var(--surface);border-radius:26px}
+
+/* Toast */
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--on-ink);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;display:flex;gap:8px;align-items:center;opacity:0;pointer-events:none;transition:all .3s var(--ease);z-index:99;box-shadow:var(--shadow-float)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast .ms{font-size:18px;color:#5FD39E}
+
+/* ---------- Public site ---------- */
+.site{max-width:1200px;margin:0 auto;padding:0 24px}
+.topnav{display:flex;align-items:center;justify-content:space-between;padding:24px 0;position:sticky;top:0;z-index:20}
+.topnav::before{content:"";position:absolute;inset:0 -100vw;background:rgba(245,245,245,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:-1}
+.lockup{display:flex;align-items:center;gap:8px;font-weight:700;font-size:24px;letter-spacing:-.04em}
+.lockup svg{width:26px;height:26px}
+.links{display:flex;gap:2px;padding:4px;background:var(--surface);border-radius:999px;box-shadow:inset 0 0 0 1px var(--hair)}
+.links a{padding:9px 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--text-2);transition:background .2s,color .2s}
+.links a:hover{color:var(--ink)}
+.links a.on{background:var(--ink);color:var(--on-ink)}
+.navr{display:flex;gap:8px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair)}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.eyebrow .mono{color:var(--text-2)}
+.hero{display:grid;grid-template-columns:1fr 500px;gap:60px;align-items:center;padding:48px 0 128px}
+.hero h1{font-size:76px;margin:28px 0}
+.hero p.lede{font-size:19px;color:var(--text-2);max-width:520px;letter-spacing:-.012em;line-height:1.45}
+.ctas{display:flex;gap:10px;margin:32px 0 24px}
+.joined{display:flex;align-items:center;gap:12px}
+.stack{display:flex}
+.stack img{width:32px;height:32px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--canvas);margin-left:-8px}
+.stack img:first-child{margin-left:0}
+.joined span{font-size:13px;color:var(--text-2)}
+
+/* Placement pass object */
+.stage{height:600px;border-radius:40px;background:radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.4px) 0 0/18px 18px,var(--green);position:relative;overflow:hidden;perspective:1200px}
+.strap{position:absolute;left:50%;top:-10px;width:40px;height:92px;margin-left:-20px;background:var(--ink);display:flex;align-items:center;justify-content:center}
+.strap span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:rgba(255,255,255,.75)}
+.clip{position:absolute;left:50%;top:76px;width:30px;height:30px;margin-left:-15px;border-radius:8px;background:linear-gradient(#d8d8d8,#9a9a9a);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.2);z-index:3}
+.pass{position:absolute;left:50%;top:96px;width:300px;margin-left:-150px;background:var(--surface);border-radius:24px;padding:22px 20px 18px;box-shadow:0 2px 0 #E7E7E7,0 30px 60px rgba(0,0,0,.14);transform:rotate(3deg);transform-origin:50% 0;transition:transform .5s var(--ease);will-change:transform}
+.pass .slot{width:44px;height:8px;border-radius:4px;background:var(--canvas);box-shadow:inset 0 1px 2px rgba(0,0,0,.12);margin:-6px auto 16px}
+.pass .row{display:flex;justify-content:space-between;align-items:center}
+.pass .brand{display:flex;gap:6px;align-items:center}
+.pass .brand svg{width:16px;height:16px}
+.pass .who{display:flex;gap:14px;margin:18px 0 16px}
+.pass .who img{width:78px;height:96px;border-radius:14px;object-fit:cover}
+.pass .who b{display:block;font-size:19px;letter-spacing:-.02em;margin-bottom:2px}
+.pass .who small{display:block;font-size:12px;color:var(--text-2)}
+.perf{border-top:1.5px dashed var(--strong);margin:0 -20px 14px;position:relative}
+.perf::before,.perf::after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--green)}
+.perf::before{left:-9px}.perf::after{right:-9px}
+.pass .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pass .meta b{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:4px}
+.barcode{height:30px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 12px);border-radius:2px;width:150px}
+.float{position:absolute;background:var(--surface);border-radius:20px;box-shadow:var(--shadow-float);padding:14px 18px 14px 16px;z-index:4}
+.float.q{left:24px;bottom:28px}
+.float.q .h{display:flex;gap:8px;align-items:center;font-weight:600}
+.float.q .ms{color:var(--green)}
+.float.iv{left:24px;top:24px;display:flex;gap:10px;align-items:center;padding:10px 16px 10px 10px;border-radius:18px}
+.float.iv b{display:block;font-size:13px}
+
+section.block{padding-bottom:120px}
+section.block h2{font-size:52px;margin:12px 0 40px;max-width:820px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stats .card{padding:28px}
+.stats .n{font-size:72px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.stats p{color:var(--text-2);font-size:16px;margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.steps .card{padding:24px;display:flex;flex-direction:column;gap:12px;transition:transform .3s var(--ease)}
+.steps .card:hover{transform:translateY(-3px)}
+.mini{height:96px;border-radius:16px;background:var(--subtle);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
+.mini .field{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);font-size:13px;font-weight:500}
+.mini .field .ms{font-size:16px;color:var(--text-2)}.mini .field .ok{color:var(--green)}
+.segs{display:flex;gap:3px}.segs i{width:5px;height:18px;border-radius:3px;background:var(--strong)}.segs i.d{background:var(--ink)}.segs i.c{background:var(--green)}
+.trk{display:flex;align-items:center}.trk i{width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px var(--strong)}.trk i.d{background:var(--green);box-shadow:none}.trk i.p{background:var(--green-tint);box-shadow:none;outline:2px dashed var(--green);outline-offset:-2px}.trk s{width:28px;height:2px;background:var(--strong)}.trk s.d{background:var(--green)}
+.steps h3{font-size:18px;letter-spacing:-.015em}
+.steps p{font-size:15px;color:var(--text-2)}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.plan{border-radius:32px;padding:36px;display:flex;flex-direction:column;gap:16px}
+.plan.free{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair)}
+.plan.pro{background:var(--dark);color:var(--on-ink);position:relative;overflow:hidden}
+.plan .amt{font-size:64px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.plan .amt small{font-size:28px;color:var(--text-3);letter-spacing:-.02em}
+.plan p{color:var(--text-2);font-size:16px}.plan.pro p{color:var(--text-3)}
+.plan hr{border:0;border-top:1px solid var(--hair)}
+.plan.pro hr{border-top:1.5px dashed var(--dark-line);margin:0 -36px;position:relative;overflow:visible}
+.plan ul{list-style:none;display:flex;flex-direction:column;gap:12px;flex:1}
+.plan li{display:flex;gap:10px;align-items:center;font-size:16px}
+.plan li .ms{font-size:18px;color:var(--green)}
+.notch{position:absolute;width:24px;height:24px;border-radius:50%;background:var(--canvas)}
+footer.foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--hair);padding:28px 0 40px}
+footer.foot .l{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--text-2)}
+footer.foot .lockup{font-size:19px}footer.foot .lockup svg{width:21px;height:21px}
+
+/* Universities */
+.uhero{padding:48px 0 96px}
+.uhero h1{font-size:76px;margin:28px 0}
+.calc{display:grid;grid-template-columns:1fr 440px;gap:6px;border-radius:36px}
+.calc .card{padding:36px;border-radius:30px;display:flex;flex-direction:column;gap:32px}
+.sl .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:16px}
+.sl .v{font-family:var(--mono);font-size:14px;padding:5px 10px;border-radius:8px;background:var(--subtle);min-width:72px;text-align:center}
+.sl .mm{display:flex;justify-content:space-between;margin-top:10px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--p),var(--subtle) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;margin-top:-9px;box-shadow:0 0 0 1px var(--strong),0 0 0 3px #E7E7E7,0 2px 6px rgba(0,0,0,.15);transition:transform .15s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--subtle)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px var(--strong),0 2px 6px rgba(0,0,0,.15)}
+.result{background:var(--green)!important;color:var(--on-ink);gap:14px!important;position:relative;overflow:hidden;isolation:isolate}
+.result .big{font-size:80px;font-weight:700;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.result .sub,.result .mono{color:rgba(255,255,255,.72)!important}
+.result .rows{margin-top:auto}
+.result .rows div{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.2);padding:12px 0;font-size:14px;color:rgba(255,255,255,.75)}
+.result .rows b{font-family:var(--mono);font-weight:400;color:var(--on-ink);font-variant-numeric:tabular-nums}
+.result .rows b.g{color:#fff;font-weight:500}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-radius:36px}
+.bento .card{padding:28px;border-radius:30px;display:flex;flex-direction:column;gap:8px}
+.bento .mini{height:132px;justify-content:flex-start;padding:0 20px;margin-bottom:12px;gap:12px;border-radius:20px}
+.bento h3{font-size:20px;letter-spacing:-.02em}.bento p{color:var(--text-2);font-size:16px}
+.statmini{flex:1;background:var(--surface);border-radius:14px;padding:14px 16px}
+.statmini b{display:block;font-size:28px;letter-spacing:-.03em}
+.statmini span{font-size:13px;color:var(--text-2)}
+.coins{display:flex;align-items:center}.coins .coin{margin-left:-10px;box-shadow:0 0 0 3px var(--apricot)}.coins .coin:first-child{margin-left:0}
+.officerow{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:500}
+.officerow .ms{font-size:18px;color:var(--green)}.officerow .mono{margin-left:auto}
+.ctaband{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border-radius:36px;box-shadow:inset 0 0 0 1px var(--hair);padding:48px}
+.ctaband h2{font-size:40px;margin:0!important}
+
+/* ---------- App shell ---------- */
+.app{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:28px 16px 20px}
+.side .lockup{padding:0 10px 28px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;color:var(--text-2);font-weight:500;margin-bottom:2px;transition:background .2s}
+.nav a .ms{color:var(--text-3)}
+.nav a:hover{background:rgba(255,255,255,.6)}
+.nav a.on{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink)}
+.nav a.on .ms{color:var(--ink)}
+.nav a em{margin-left:auto;font-style:normal}
+.nav .protag{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:6px;background:var(--ink);color:#fff}
+.procard{margin-top:auto;background:var(--green);position:relative;overflow:hidden;isolation:isolate;color:var(--on-ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.procard .e{display:flex;gap:6px;align-items:center}.procard .e i{width:6px;height:6px;border-radius:50%;background:#fff}.procard .mono{color:rgba(255,255,255,.75)}
+.procard p{font-size:14px}
+.me{display:flex;align-items:center;gap:10px;padding:16px 4px 0 8px}
+.me img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.me b{display:block;font-size:13px}.me span{font-size:12px;color:var(--text-3)}
+.panel{margin:12px 12px 12px 0;background:var(--surface);border-radius:28px;box-shadow:inset 0 0 0 1px var(--hair);padding:40px 48px;min-height:calc(100vh - 24px)}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px}
+.phead h1{font-size:44px;margin-top:12px}
+.search{display:flex;align-items:center;gap:10px;height:48px;padding:0 10px 0 14px;border-radius:14px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--hair);transition:box-shadow .2s}
+.search:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink),0 0 0 3px rgba(10,10,10,.06)}
+.search .ms{color:var(--text-3);font-size:18px}
+.search input{border:0;background:none;outline:none;flex:1;font-size:15px}
+.search input::placeholder{color:var(--text-3)}
+.kbd{font-family:var(--mono);font-size:11px;color:var(--text-3);box-shadow:inset 0 0 0 1px var(--strong);padding:2px 6px;border-radius:6px}
+.chips{display:flex;gap:8px;margin-bottom:24px}
+.split{display:grid;grid-template-columns:1fr 400px;gap:24px;align-items:start}
+.list{padding:6px;border-radius:22px;background:var(--surface);display:flex;flex-direction:column;gap:2px}
+.lrow{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;cursor:pointer;transition:background .15s;text-align:left;width:100%}
+.lrow:hover{background:#F7F7F7}
+.lrow.on{background:var(--subtle)}
+.lrow .t{flex:1;min-width:0}
+.lrow .t b{display:block;font-size:16px;font-weight:600;letter-spacing:-.015em}
+.lrow .t span{display:block;font-size:14px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .st{width:180px;display:flex;justify-content:flex-end}
+.lrow > .ms{color:var(--text-3);font-size:18px}
+.lrow.on > .ms{color:var(--ink)}
+.empty{padding:40px 20px;text-align:center;color:var(--text-2)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.probanner{display:flex;align-items:center;gap:16px;margin-top:16px;background:var(--green);position:relative;overflow:hidden;isolation:isolate;color:var(--on-ink);border-radius:24px;padding:20px}
+.probanner .ic{width:48px;height:48px;border-radius:14px;background:var(--forest);display:grid;place-items:center}
+.probanner .t{flex:1;min-width:0}.probanner b{display:block;font-size:16px}.probanner .t span{font-size:14px;color:rgba(255,255,255,.78)}
+.cstack{display:flex}.cstack .coin{margin-left:-10px;box-shadow:0 0 0 2px var(--green)}.cstack .coin:first-child{margin-left:0}
+.detail{background:var(--surface);border-radius:26px;box-shadow:inset 0 0 0 1px var(--hair),var(--shadow-card);padding:24px;display:flex;flex-direction:column;gap:16px;position:sticky;top:24px}
+.detail.swap{animation:swap .35s var(--ease)}
+@keyframes swap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.detail .top{display:flex;justify-content:space-between;align-items:center}
+.detail .acts{display:flex;gap:6px}
+.detail h2{font-size:30px}
+.detail .tags{display:flex;gap:6px;flex-wrap:wrap}
+.qual{border-radius:26px;background:var(--tray);padding:4px}
+.qual .in{border-radius:22px;padding:14px;background:linear-gradient(90deg,var(--green-tint),#fff);display:flex;flex-direction:column;gap:10px}
+.qual .in.no{background:linear-gradient(90deg,var(--subtle),#fff)}
+.qual .h{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px}
+.qual .h .ms{color:var(--green)}
+.qual .h .mono{margin-left:auto;color:var(--green-dark)}
+.qual .c{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text-2)}
+.qual .c .ms{font-size:14px;color:var(--green)}
+.qual .f{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 12px;font-size:13px;color:var(--text-2)}
+.qual .f b{color:var(--ink);font-weight:500}
+.qual .f .ms{font-size:14px}
+.qual .f .chev{margin-left:auto;font-size:18px}
+.howto{display:flex;flex-direction:column;gap:12px}
+.howto div{display:flex;align-items:center;gap:10px;font-size:14px}
+.howto i{width:22px;height:22px;border-radius:50%;background:var(--subtle);display:grid;place-items:center;font-family:var(--mono);font-style:normal;font-size:11px;color:var(--text-2);flex:none}
+.howto i.d{background:var(--ink);color:#fff}
+.howto i.ok{background:var(--green);color:#fff}
+.howto i.ok .ms{font-size:14px}
+.howto i.p{background:var(--green-tint);outline:2px dashed var(--green);outline-offset:-2px}
+.mentor{display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;background:var(--canvas)}
+.mentor img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.mentor b{display:block;font-size:14px}.mentor span{font-size:12px;color:var(--text-2)}
+.mentor .ms{margin-left:auto;color:var(--text-3)}
+
+.filters{display:flex;gap:8px;align-items:center;margin-bottom:24px}
+.select{position:relative;display:flex;align-items:center;height:48px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--strong)}
+.select .ms{position:absolute;pointer-events:none;color:var(--text-2);font-size:18px}
+.select .ms.l{left:14px}.select .ms.r{right:12px;color:var(--text-3)}
+.select select{appearance:none;-webkit-appearance:none;border:0;background:none;height:100%;padding:0 38px 0 40px;font-weight:500;cursor:pointer;outline:none;border-radius:14px}
+.select:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.table .thead{display:grid;grid-template-columns:300px 1fr 96px 128px;gap:12px;padding:10px 16px 12px}
+.drow{display:grid;grid-template-columns:300px 1fr 96px 128px;gap:12px;align-items:center;padding:10px;border-radius:16px;transition:background .15s}
+.drow:hover{background:#F7F7F7}
+.drow.on{background:var(--subtle)}
+.drow .co{display:flex;align-items:center;gap:12px;min-width:0}
+.drow .co div{min-width:0}
+.drow .co b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow .co span{font-size:13px;color:var(--text-2)}
+.drow .area{font-size:14px;color:var(--text-2)}
+.ver{display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--green-dark)}
+.ver .ms{font-size:14px;color:var(--green)}
+.drow .btn{height:40px;padding:0 14px;font-size:14px}
+.email{background:var(--surface);border-radius:26px;box-shadow:inset 0 0 0 1px var(--hair),var(--shadow-float);overflow:hidden;position:sticky;top:24px}
+.email .eh{display:flex;justify-content:space-between;align-items:center;padding:18px 14px 14px 20px}
+.email .eh b{font-size:16px}.email .eh span{display:block;font-size:13px;color:var(--text-3)}
+.email .fld{display:flex;gap:12px;align-items:center;border-top:1px solid var(--hair);padding:10px 20px;font-size:13px;font-weight:500}
+.email .fld .mono{width:56px}
+.email .bd{background:var(--canvas);padding:18px 20px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.5}
+.email .bd mark{background:none;color:var(--green-dark);font-weight:600}
+.att{display:flex;gap:6px}
+.att span{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair)}
+.att .ms{font-size:14px;color:var(--green)}
+.email .ea{display:flex;gap:8px;padding:14px 16px 16px}
+.email .ea .btn{flex:1}
+.count{margin-left:auto}
+
+/* ---------- Colour + security print ---------- */
+.gs{background:var(--green)!important;color:#fff;position:relative;overflow:hidden;isolation:isolate}
+.pat{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.ros{position:absolute;z-index:-1;pointer-events:none}
+.mini.sky{background:var(--sky)}.mini.mint{background:var(--green-tint)}.mini.apricot{background:var(--apricot)}.mini.lilac{background:var(--lilac)}
+.c-sky{color:var(--sky-ink)!important}.c-mint{color:var(--green-dark)!important}.c-apricot{color:var(--apricot-ink)!important}.c-lilac{color:var(--lilac-ink)!important}
+.segs.apricot i{background:rgba(180,84,15,.22)}.segs.apricot i.d{background:var(--ink)}.segs.apricot i.c{background:var(--apricot-ink)}
+.stats .card.gs .n{color:#fff}.stats .card.gs p{color:rgba(255,255,255,.82)}
+.spass{position:relative;width:100%;max-width:518px;aspect-ratio:345/150;border-radius:32px;background:var(--green);color:#fff;overflow:hidden;isolation:isolate;transform:rotate(-1.5deg);box-shadow:0 1px 0 rgba(0,0,0,.04),0 18px 40px rgba(0,0,0,.12);transition:transform .5s var(--ease);margin:4px 0 6px}
+.plan.pro:hover .spass{transform:rotate(0) translateY(-3px)}
+.spass .stub{position:absolute;right:0;top:0;bottom:0;width:20.9%;background:var(--forest);z-index:-1}
+.spass .perf{position:absolute;right:20.9%;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.45)}
+.spass .n{position:absolute;right:calc(20.9% - 14px);width:28px;height:28px;border-radius:50%;background:var(--green-tint)}
+.spass .n.t{top:-14px}.spass .n.b{bottom:-14px}
+.spass .eb{position:absolute;left:6%;top:12%;font-family:var(--mono);font-size:15px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;opacity:.78}
+.spass .pr{position:absolute;left:5.4%;top:27%;font-size:68px;font-weight:700;letter-spacing:-.045em;line-height:1}
+.spass .pr span{font-size:23px;font-weight:400;letter-spacing:-.01em;opacity:.72;margin-left:10px}
+.spass .ft{position:absolute;left:6%;right:27%;bottom:12%;display:flex;justify-content:space-between;font-family:var(--mono);font-size:15px;letter-spacing:.06em;text-transform:uppercase;opacity:.72}
+.spass .seal{position:absolute;right:5.4%;top:12%;width:51px;height:51px;border-radius:50%;background:conic-gradient(#E4EFEA,#BFF1D9,#E6DEFF,#FFF0D2,#CDE9FF,#E4EFEA);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);display:grid;place-items:center;color:rgba(0,86,58,.75);transition:transform .8s var(--ease)}
+.plan.pro:hover .seal{transform:rotate(120deg)}
+.spass .seal svg{width:24px;height:24px}
+.spass .admit{position:absolute;right:calc(10.45% - 10px);bottom:12%;writing-mode:vertical-rl;font-family:var(--mono);font-size:15px;letter-spacing:.1em;text-transform:uppercase;opacity:.86}
+.plan.pro{background:var(--green-tint)!important;color:var(--ink)!important}
+.plan.pro .best{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 10px;border-radius:999px;background:#fff;color:var(--green-dark)}
+.plan.pro .best .ms{font-size:12px;color:var(--green)}
+.plan.pro hr{border-top:1px solid rgba(0,135,90,.18)!important;margin:0!important}
+.plan.pro p{color:var(--text-2)!important}
+.plan.pro li .ms{color:var(--green)}
+/* ---------- New views: Prep, Mentors, Applied, Auth, Checkout, Profile ---------- */
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--tray);gap:2px}
+.seg button{height:36px;padding:0 16px;border-radius:999px;font-weight:500;font-size:14px;color:var(--text-2);display:inline-flex;align-items:center;gap:6px}
+.seg button .ms{font-size:16px}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06),inset 0 0 0 1px var(--hair)}
+.split.r380{grid-template-columns:1fr 380px}
+.col{display:flex;flex-direction:column;gap:16px}
+.qcard{background:var(--surface);border-radius:26px;padding:28px;display:flex;flex-direction:column;gap:20px;min-height:470px}
+.qtop{display:flex;align-items:center;gap:12px}
+.qtop .bars{margin-left:auto;display:flex;gap:4px}
+.qtop .bars i{width:22px;height:6px;border-radius:3px;background:var(--subtle)}
+.qtop .bars i.d{background:var(--ink)}.qtop .bars i.c{background:var(--green)}.qtop .bars i.x{background:var(--rose-ink)}.qtop .bars i.l{background:var(--subtle);outline:1px dashed var(--text-3);outline-offset:-1px}
+.cat{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:8px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.cat.Numerical{background:var(--sky);color:var(--sky-ink)}.cat.Mechanical{background:var(--apricot);color:var(--apricot-ink)}.cat.Verbal{background:var(--lilac);color:var(--lilac-ink)}.cat.Logical{background:var(--rose);color:var(--rose-ink)}.cat.Abstract{background:var(--green-tint);color:var(--green-dark)}
+.qtext{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.15;max-width:640px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--hair);text-align:left;font-size:16px;font-weight:500;transition:background .2s,box-shadow .2s,opacity .2s}
+.opt:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--strong);background:#fff}
+.opt .k{width:28px;height:28px;border-radius:9px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:var(--text-2);flex:none}
+.opt .ms{margin-left:auto;font-size:20px}
+.opt.right{background:var(--green-tint);box-shadow:inset 0 0 0 1.5px var(--green)}.opt.right .k{background:var(--green);color:#fff;box-shadow:none}.opt.right .ms{color:var(--green)}
+.opt.wrong{background:var(--rose);box-shadow:inset 0 0 0 1.5px var(--rose-ink)}.opt.wrong .k{background:var(--rose-ink);color:#fff;box-shadow:none}.opt.wrong .ms{color:var(--rose-ink)}
+.opt:disabled{cursor:default}.opt.dim{opacity:.45}
+.explain{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px;border-radius:18px;background:var(--canvas);margin-top:auto}
+.explain .ms{color:var(--apricot-ink);font-size:20px}
+.explain p{flex:1;font-size:14px;color:var(--text-2)}.explain p b{color:var(--ink);font-weight:600}
+.lock{margin-top:auto;border-radius:22px;background:var(--green-tint);padding:20px;display:flex;align-items:center;gap:16px}
+.lock .li{width:48px;height:48px;border-radius:14px;background:var(--green);color:#fff;display:grid;place-items:center;flex:none}
+.lock b{display:block;font-size:16px}.lock span{font-size:14px;color:var(--text-2)}
+.score{border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:6px;min-height:190px}
+.score .big{font-size:64px;font-weight:700;letter-spacing:-.05em;line-height:1;margin-top:auto}
+.score .big span{color:rgba(255,255,255,.55)}
+.score p{font-size:14px;color:rgba(255,255,255,.82)}
+.score .mono{color:rgba(255,255,255,.75)}
+.box{background:var(--surface);border-radius:26px;box-shadow:inset 0 0 0 1px var(--hair);padding:20px;display:flex;flex-direction:column;gap:6px}
+.box h3{font-size:16px;font-weight:600;letter-spacing:-.015em;margin-bottom:4px}
+.crow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--hair);text-align:left;width:100%}
+.crow:first-of-type{border-top:0}
+.crow .t{flex:1;min-width:0}.crow .t b{display:block;font-size:14px;font-weight:600}.crow .t span{font-size:12.5px;color:var(--text-2)}
+.crow > .ms{color:var(--text-3);font-size:18px}
+.done{display:flex;flex-direction:column;gap:18px;flex:1}
+.done h2{font-size:44px}
+.brk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.brk div{border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:18px}
+.brk b{font-size:24px;letter-spacing:-.03em}
+.mock .who{display:flex;align-items:center;gap:12px}
+.mock .who img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.mock .who b{display:block;font-size:14px}.mock .who span{font-size:12.5px;color:var(--text-2)}
+.mock textarea{width:100%;min-height:150px;resize:vertical;border:0;border-radius:18px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--hair);padding:16px;font:inherit;font-size:15px;line-height:1.5;outline:none}
+.mock textarea:focus{box-shadow:inset 0 0 0 1.5px var(--ink),0 0 0 3px rgba(10,10,10,.06)}
+.mock .bar{display:flex;align-items:center;gap:10px}
+.mock .bar .mono{margin-right:auto}
+.fb{border-radius:22px;background:var(--tray);padding:4px}
+.fb .in{border-radius:18px;background:var(--surface);padding:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fb .s{border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:14px;background:var(--canvas);font-size:13px;color:var(--text-2)}
+.fb .s b{font-size:14px;color:var(--ink);display:flex;align-items:center;justify-content:space-between}
+.fb .s.ok{background:var(--green-tint)}.fb .s.ok b .ms{color:var(--green)}
+.fb .s b .ms{font-size:18px;color:var(--text-3)}
+.fb .f{display:flex;align-items:center;gap:10px;padding:12px 14px 8px;font-size:13px;color:var(--text-2)}
+.fb .f b{color:var(--ink)}
+.star{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.star div{border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.star b{font-size:22px;letter-spacing:-.03em}.star span{font-size:12.5px;color:var(--text-2)}
+/* Mentors */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mcard{background:var(--surface);border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.mcard .hd{display:flex;gap:14px;align-items:center}
+.ph{position:relative;flex:none}.ph img{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block}
+.ph .coin{position:absolute;right:-4px;bottom:-4px;box-shadow:0 0 0 3px #fff}
+.mcard h3{font-size:18px;font-weight:600;letter-spacing:-.02em}
+.mcard .sub{font-size:13px;color:var(--text-2)}
+.mcard .meta{display:flex;align-items:center;gap:8px;margin-top:6px}
+.focus{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:8px;font-size:12.5px;font-weight:500}.focus.sky{background:var(--sky);color:var(--sky-ink)}.focus.apricot{background:var(--apricot);color:var(--apricot-ink)}.focus.lilac{background:var(--lilac);color:var(--lilac-ink)}.focus.mint{background:var(--green-tint);color:var(--green-dark)}
+.mcard .meta .mono.plain{color:var(--text-2)}
+.mcard .meta .ms{font-size:14px;color:var(--apricot-ink)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.slot{height:36px;padding:0 10px;justify-content:center;border-radius:12px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--hair);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.slot:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--strong)}
+.slot .d{font-family:var(--mono);font-size:11px;color:var(--text-3)}
+.slot.on{background:var(--ink);color:#fff;box-shadow:none}.slot.on .d{color:rgba(255,255,255,.6)}
+.slot:disabled{opacity:.4;text-decoration:line-through;cursor:default}
+.mcard .ft{display:flex;align-items:center;gap:10px;margin-top:auto}
+.mcard .ft .mono{margin-right:auto}
+.btn:disabled{opacity:.35;cursor:default;transform:none}
+.bk{display:flex;align-items:center;gap:14px;padding:12px;border-radius:20px;background:var(--surface)}
+.cal{width:56px;border-radius:12px;overflow:hidden;flex:none;box-shadow:inset 0 0 0 1px var(--hair);text-align:center;background:#fff}
+.cal .m{display:block;background:var(--green);color:#fff;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:3px 0}
+.cal b{display:block;font-size:24px;letter-spacing:-.03em;line-height:1.15;padding-top:2px}
+.cal .w{display:block;font-family:var(--mono);font-size:10px;color:var(--text-3);padding-bottom:5px;border-top:1px dashed var(--hair);margin:0 8px;text-transform:uppercase}
+.bk .t{flex:1;min-width:0}.bk .t b{display:block;font-size:14px;font-weight:600}.bk .t span{font-size:12.5px;color:var(--text-2)}
+.bk .x{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--text-3)}
+.bk .x:hover{background:var(--subtle);color:var(--ink)}
+.bk .x .ms{font-size:18px}
+/* Applied */
+.stagesum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stagesum div{border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:20px}
+.stagesum b{font-size:32px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.arow{background:var(--surface);border-radius:22px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:16px;margin-bottom:4px;transition:background .3s}
+.arow.offer{background:linear-gradient(90deg,var(--green-tint),#fff)}
+.arow .hd{display:flex;align-items:center;gap:14px}
+.arow .hd .t{flex:1;min-width:0}.arow .hd .t b{display:block;font-size:16px;font-weight:600;letter-spacing:-.015em}.arow .hd .t span{font-size:13.5px;color:var(--text-2)}
+.track{display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.track::before{content:"";position:absolute;left:12.5%;right:12.5%;top:13px;height:2px;background:var(--subtle)}
+.track .fill{position:absolute;left:12.5%;top:13px;height:2px;background:var(--ink);transition:width .4s var(--ease)}
+.track.of .fill{background:var(--green)}
+.track button{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;color:var(--text-3);font-weight:500}
+.track button i{width:28px;height:28px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px var(--subtle);display:grid;place-items:center;transition:background .3s,box-shadow .3s}
+.track button i .ms{font-size:16px;color:#fff}
+.track button.d{color:var(--ink)}.track button.d i{background:var(--ink);box-shadow:none}
+.track button.c{color:var(--ink)}.track button.c i{background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink)}
+.track button.c i::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.track.of button.d i{background:var(--green)}
+.track button:hover i{box-shadow:inset 0 0 0 2px var(--strong)}
+.arow .mentor{background:var(--canvas)}
+.next{border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.next .row{display:flex;gap:14px;align-items:center}
+.next .cal{box-shadow:none}
+.next .cal .m{background:var(--forest)}
+.next h3{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.next p{font-size:13px;color:rgba(255,255,255,.8)}
+.next .mono{color:rgba(255,255,255,.75)}
+.chk{display:flex;flex-direction:column;gap:10px}
+.chk div{display:flex;align-items:center;gap:10px;font-size:14px}
+.chk i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1.5px var(--strong)}
+.chk i.ok{background:var(--green);box-shadow:none;color:#fff}.chk i .ms{font-size:14px}
+.chk span.mono{margin-left:auto}
+/* Auth */
+.auth{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.auth .fside{display:flex;flex-direction:column;padding:32px 48px}
+.auth .fside .top{display:flex;justify-content:space-between;align-items:center}
+.auth .fside .top a.sw{font-size:14px;color:var(--text-2)}.auth .fside .top a.sw b{color:var(--ink);font-weight:600}
+.auth form{width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:16px;padding:40px 0}
+.auth h1{font-size:48px;margin:10px 0 4px}
+.auth .lede{font-size:15px;color:var(--text-2);margin-bottom:8px}
+.fld2{display:flex;flex-direction:column;gap:6px}
+.fld2 label{font-size:13px;font-weight:500;color:var(--text-2)}
+.inp{display:flex;align-items:center;height:52px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--strong);padding:0 6px 0 16px;transition:box-shadow .2s}
+.inp:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink),0 0 0 3px rgba(10,10,10,.06)}
+.inp.err{box-shadow:inset 0 0 0 1.5px var(--red)}
+.inp input{flex:1;border:0;background:none;outline:none;font-size:15px;height:100%}
+.inp input::placeholder{color:var(--text-3)}
+.inp .eye{height:40px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:600;color:var(--text-2)}
+.inp .eye:hover{background:var(--subtle)}
+.select.f{height:52px;background:var(--surface)}.select.f select{padding-left:16px;width:100%;font-weight:400}
+.two-c{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lvl{display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:14px;background:var(--tray);gap:2px}
+.lvl button{height:42px;border-radius:11px;font-weight:500;font-size:14px;color:var(--text-2)}
+.lvl button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06),inset 0 0 0 1px var(--hair)}
+.partner{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:var(--green-tint)}
+.partner .ms{color:var(--green);font-size:22px}
+.partner b{display:block;font-size:14px}.partner span{font-size:13px;color:var(--text-2)}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--text-2);cursor:pointer}
+.agree input{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--strong);flex:none;margin-top:1px;display:grid;place-items:center;cursor:pointer}
+.agree input:checked{background:var(--ink);box-shadow:none}
+.agree input:checked::after{content:"";width:10px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.ferr{font-size:13px;color:var(--red);min-height:0}
+.flink{font-size:14px;color:var(--text-2);text-align:center}.flink a,.flink button{color:var(--ink);font-weight:600}
+.demo{font-size:12px;color:var(--text-3)}
+.aside{margin:12px;border-radius:32px;background:radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.4px) 0 0/18px 18px,var(--green);color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:48px}
+.aside .q{font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1.05;max-width:520px}
+.aside .q span{color:rgba(255,255,255,.6)}
+.aside .obj{display:flex;justify-content:center}
+.aside .obj .spass{max-width:460px;box-shadow:0 30px 60px rgba(0,0,0,.25);transform:rotate(-4deg)}
+.aside .obj .spass .n{background:var(--green)}
+.aside .who{display:flex;align-items:center;gap:12px}
+.aside .who .faces{display:flex}.aside .who .faces img{width:36px;height:36px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--green);margin-left:-8px}.aside .who .faces img:first-child{margin-left:0}
+.aside .who span{font-size:14px;color:rgba(255,255,255,.85)}
+/* Modal: checkout */
+.scrim{position:fixed;inset:0;background:rgba(10,10,10,.32);display:grid;place-items:center;z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{width:520px;max-height:calc(100vh - 48px);overflow:auto;background:var(--surface);border-radius:32px;box-shadow:var(--shadow-float);padding:28px;display:flex;flex-direction:column;gap:18px;transform:translateY(12px) scale(.98);transition:transform .35s var(--ease)}
+.scrim.open .sheet{transform:none}
+.sheet .hd{display:flex;justify-content:space-between;align-items:flex-start}
+.sheet h2{font-size:30px}
+.sheet .passw{display:flex;justify-content:center;padding:6px 0 2px}
+.sheet .passw .spass{max-width:464px;transform:rotate(-1.5deg)}
+.sheet .passw .spass .n{background:#fff}
+.pm{display:flex;flex-direction:column;gap:6px;padding:4px;border-radius:22px;background:var(--tray)}
+.pm label{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;cursor:pointer;transition:background .2s}
+.pm label:hover{background:rgba(255,255,255,.6)}
+.pm label.on{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair)}
+.pm input{display:none}
+.pm .pi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.pm .t{flex:1}.pm .t b{display:block;font-size:15px;font-weight:600}.pm .t span{font-size:13px;color:var(--text-2)}
+.pm .r{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--strong);flex:none}
+.pm label.on .r{box-shadow:inset 0 0 0 6px var(--ink)}
+.paid{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:12px 0 4px}
+.stamp{width:120px;height:120px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate;animation:pop .5s var(--ease)}
+.stamp .ms{font-size:52px}
+@keyframes pop{from{transform:scale(.6) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.paid h2{font-size:36px}
+.paid p{color:var(--text-2);font-size:15px;max-width:360px}
+.rcpt{width:100%;display:flex;flex-direction:column;border-radius:18px;background:var(--canvas);padding:6px 16px}
+.rcpt div{display:flex;justify-content:space-between;padding:10px 0;font-size:14px;border-top:1px dashed var(--strong)}
+.rcpt div:first-child{border-top:0}
+.rcpt span{color:var(--text-2)}
+/* Profile popover */
+.me{cursor:pointer;border-radius:14px;padding:12px 8px 8px;margin-top:8px;transition:background .2s}
+.me:hover{background:rgba(255,255,255,.6)}
+.pop{position:fixed;left:16px;bottom:84px;width:280px;background:var(--surface);border-radius:24px;box-shadow:var(--shadow-float),inset 0 0 0 1px var(--hair);padding:8px;z-index:50;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .25s var(--ease)}
+.pop.open{opacity:1;transform:none;pointer-events:auto}
+.pop .pr{display:flex;gap:12px;align-items:center;padding:12px}
+.pop .pr img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.pop .pr b{display:block;font-size:16px;letter-spacing:-.015em}.pop .pr span{font-size:12.5px;color:var(--text-2)}
+.pop .pplan{margin:0 4px 6px;padding:12px;border-radius:16px;background:var(--canvas);display:flex;align-items:center;gap:10px;font-size:13px}
+.pop .pplan.pro{background:var(--green-tint)}
+.pop .pplan b{font-weight:600}.pop .pplan button{margin-left:auto;font-weight:600;font-size:13px;color:var(--green-dark)}
+.pop a,.pop .pb{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:500;width:100%;text-align:left}
+.pop a:hover,.pop .pb:hover{background:var(--canvas)}
+.pop a .ms,.pop .pb .ms{font-size:18px;color:var(--text-2)}
+.pop hr{border:0;border-top:1px solid var(--hair);margin:4px 8px}
+.procard.on{background:var(--green-tint);color:var(--ink)}.procard.on .mono{color:var(--green-dark)}.procard.on .e i{background:var(--green)}.procard.on .pat{display:none}
+
+
+/* ---- added: accounts, directory lock ---- */
+.av{width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.pr .av{width:48px;height:48px;font-size:17px}
+.qual.no .h{color:var(--amber)}
+.dlock{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.dsearch{width:360px}
+.drow .co b{white-space:normal}
+/* ---- phones and small tablets ---- */
+@media (max-width:980px){
+ .site{padding:0 16px}
+ .topnav{padding:14px 0}.topnav .links{display:none}.navr .btn{height:40px;padding:0 14px;font-size:14px}
+ .hero{grid-template-columns:minmax(0,1fr);gap:32px;padding:20px 0 64px}
+ .hero h1{font-size:clamp(38px,11vw,56px);margin:20px 0;overflow-wrap:break-word}
+ .hero p.lede{font-size:17px}
+ .stage{height:auto;min-height:440px;aspect-ratio:auto}
+ .stats,.steps{grid-template-columns:minmax(0,1fr)}
+ .stats .n{font-size:56px}
+ h2.two,.sec h2{font-size:clamp(30px,8.5vw,44px)!important}
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;z-index:40;flex-direction:row;align-items:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -1px 0 var(--hair)}
+ .side>.lockup,.side .procard{display:none}
+ .side .nav{display:flex;flex-direction:row;flex:1;gap:0;justify-content:space-around}
+ .side .nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 2px;margin:0;min-width:0;flex:1;justify-content:center;align-items:center;text-align:center;border-radius:12px}
+ .side .nav a em{display:none}
+ .side .me{flex:none;padding:4px;margin:0;gap:0}.side .me>div,.side .me>.ms{display:none}
+ .panel{margin:0;border-radius:0;box-shadow:none;padding:20px 16px 110px;min-height:100vh;min-width:0}
+ .phead{flex-wrap:wrap;gap:12px;align-items:flex-start}.phead h1{font-size:32px}
+ .split,.split.r380,.split[style]{grid-template-columns:minmax(0,1fr)!important}
+ .filters{flex-wrap:wrap}.filters .search,.dsearch{width:100%!important}.filters .select{flex:1;min-width:0}
+ .lrow .st{width:auto}
+ .drow{grid-template-columns:minmax(0,1fr) auto}.drow .area,.drow .ver,.thead{display:none}
+ .email{position:static}
+ .auth{grid-template-columns:minmax(0,1fr)}.auth>.aside{display:none}.auth .fside{padding:20px 16px}.auth h1{font-size:36px}
+ .sheet{width:calc(100vw - 24px);padding:20px}
+ .pop{left:auto!important;right:10px!important;top:auto!important;bottom:76px!important}
+ .foot{flex-direction:column;gap:10px;align-items:flex-start}
+ #toast{bottom:84px}
+ .chips,.ctas,.qtop{flex-wrap:wrap}
+ .filters .select select{width:100%;min-width:0}.filters .count{width:100%}
+ .mgrid,.tray.calc,.plans,.ucards,.bento{grid-template-columns:minmax(0,1fr)!important}
+ .price{grid-template-columns:minmax(0,1fr)!important}
+ .spass{max-width:100%}
+ .uhero h1{font-size:clamp(36px,10vw,56px)!important}
+ html{overflow-x:clip}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 
-<style>
-nav.top{position:sticky;top:0;z-index:30;background:rgba(247,245,239,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
-nav.top .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:12px}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:23px;letter-spacing:-.03em;color:var(--g)}
-.logo i{font-style:normal;color:var(--y);font-size:14px;align-self:flex-end;margin:0 0 5px -6px}
-.tabs{display:flex;gap:4px}
-.tabs a{padding:8px 12px;border-radius:10px;font-weight:600;font-size:14px;color:var(--mu)}
-.tabs a.on{background:var(--m);color:var(--g)}
-.me{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
-.me b{width:34px;height:34px;border-radius:50%;background:var(--y);color:var(--d);display:grid;place-items:center}
-nav.bot{display:none}
-@media(max-width:900px){.tabs{display:none}nav.bot{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--ln);justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
-nav.bot a{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;color:var(--mu);min-width:56px;padding:4px}
-nav.bot a span{font-size:18px;line-height:1.2}nav.bot a.on{color:var(--g)}body{padding-bottom:72px}}
-</style>
-<nav class="top"><div class="wrap">
-  <a href="#home" class="logo" aria-label="GetIN home"><svg width="25" height="29" viewBox="0 0 410 470" aria-hidden="true"><path d="M50 0H370Q410 0 410 40V230L345 170V80Q345 60 325 60H45Z" fill="#115E3F"/><path d="M345 300L410 240V430Q410 460 380 460H370Q345 460 345 435Z" fill="#115E3F"/><path d="M0 70Q0 50 25 55L155 90Q175 95 175 115V385Q175 405 155 410L25 445Q0 450 0 425Z" fill="#115E3F"/><circle cx="95" cy="262" r="22" fill="#fff"/><path d="M175 220H270L250 170Q245 150 265 150L375 255L265 360Q245 360 250 340L270 290H175Z" fill="#F2B50F"/></svg>GetIn<i>NG</i></a>
-  <div class="tabs" id="tabs"></div>
-  <div class="me" id="me"></div>
-</div></nav>
-<nav class="bot" id="bot" aria-label="App sections"></nav>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="mark" viewBox="0 0 48 48"><path fill="currentColor" fill-rule="evenodd" d="M12 0H36C42.627 0 48 5.373 48 12V36C48 42.627 42.627 48 36 48H34V10H14V48H12C5.373 48 0 42.627 0 36V12C0 5.373 5.373 0 12 0ZM16.5 10L27 15V43L16.5 48V10Z"/></symbol></defs></svg>
 
-<main id="view"></main>
+<div id="root"></div>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Upgrade to Pro"></div></div>
+<div class="pop" id="pop"></div>
+<div id="toast"><svg class="ms" viewBox="0 -960 960 960"><path d="m424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/></svg><span id="toastText"></span></div>
 
-<style>
-.hero{background:var(--d);color:#fff}
-.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;padding:64px 18px}
-.hero p{font-size:18px;opacity:.86;margin:18px 0 28px;max-width:520px}
-.hero em{font-style:normal;color:var(--y)}
-.pill{display:inline-block;background:rgba(242,181,15,.16);color:var(--y);font-weight:700;font-size:13px;padding:6px 12px;border-radius:20px;margin-bottom:18px}
-.phone{width:310px;margin:0 auto;background:#082c1e;border-radius:42px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
-.screen{background:var(--c);border-radius:32px;padding:20px 14px;color:var(--ink)}
-.ban{background:var(--g);color:#fff;border-radius:16px;padding:14px;margin:12px 0}.ban span{color:var(--y);font-size:12px;font-weight:600}
-sec{display:block;padding:72px 0}
-.kpi b{display:block;font-size:40px;font-weight:800;color:var(--g);letter-spacing:-.03em}
-.step .n{width:34px;height:34px;border-radius:10px;background:var(--y);color:var(--d);font-weight:800;display:grid;place-items:center;margin-bottom:12px}
-.pg{padding-top:28px;padding-bottom:56px}
-.pg h2{margin-bottom:6px}
-.plan.pro{background:var(--d);color:#fff;border:none}
-.plan ul{list-style:none;margin:16px 0 22px}.plan li{padding:7px 0 7px 26px;position:relative}
-.plan li::before{content:"✓";position:absolute;left:0;color:var(--g);font-weight:800}.plan.pro li::before{color:var(--y)}
-.price{font-size:42px;font-weight:800;letter-spacing:-.03em}
-.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
-.stages button{border:none;background:var(--ln);height:8px;border-radius:4px;cursor:pointer;padding:0}
-.stages button.on{background:var(--g)}
-.slbl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mu);margin-top:6px}
-.opt{display:block;width:100%;text-align:left;padding:13px 14px;border:1px solid var(--ln);border-radius:12px;background:#fff;cursor:pointer;margin-top:8px;font-weight:500}
-.opt.right{background:var(--m);border-color:var(--g);color:var(--g);font-weight:700}.opt.wrong{background:#FDECEA;border-color:var(--red);color:var(--red)}
-.bar{height:8px;background:var(--m);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g)}
-.slot{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--ln);background:#fff;font-weight:600;cursor:pointer}
-.slot.on{background:var(--y);border-color:var(--y);color:var(--d)}
-.modal{position:fixed;inset:0;background:rgba(10,25,18,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
-.modal.open{display:flex}
-.sheet{background:var(--c);border-radius:22px;max-width:540px;width:100%;padding:24px;max-height:92vh;overflow:auto}
-.x{float:right;background:none;border:none;font-size:26px;cursor:pointer;color:var(--mu);min-width:44px;min-height:44px}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--d);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:70;display:none;max-width:90vw;text-align:center}
-.dl-open{color:var(--g);font-weight:700}.dl-closed{color:var(--red);font-weight:700}
-pre.tpl{white-space:pre-wrap;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:14px;font:14px/1.55 "Plus Jakarta Sans",sans-serif}
-@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr);padding:44px 18px}.phone{width:280px}.stages,.slbl{gap:4px}}
-</style>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
-<div class="toast" id="toast" role="status"></div>
-<footer style="background:var(--d);color:rgba(255,255,255,.7);padding:28px 0;font-size:14px"><div class="wrap row sb wrapf"><span>© 2026 GetIN · Putting you on, every step of the way.</span><span>Listings checked 18 Dec 2026 · Always confirm on the official site</span></div></footer>
-
+<script src="firebase-config.js"></script>
 <script>
-{
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const KEY="getin-v1";
-let S={user:null,pro:false,saved:[],alerts:[],applied:{},bookings:[],best:0,mock:[]};
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S={...S,...s}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncUp();try{ACC.saveLocal()}catch(e){}};
-// ---------- Accounts ----------
+/* ---------------- Data ---------------- */
+const DEMO_ME={name:'Tolu Bakare',course:'Mechanical Engineering',level:'400L',school:'University of Ilorin',grade:'Second Class Upper (2:1)'};
+let ME={...DEMO_ME};
+const KEY='getin-v2';
 const FB=window.GETIN_FIREBASE||{};const LIVE=!!FB.apiKey;let AU=null,fbA=null,fbF=null,auth=null,db=null,upT=null;
+const blank=()=>({user:null,pro:false,saved:[],bookings:[],stage:{},apps:[],alerts:[]});
+let S=blank();try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)S={...S,...x}}catch(e){}
 const signedIn=()=>LIVE?!!AU:!!S.session;
-const blank=()=>({user:null,pro:false,saved:[],alerts:[],applied:{},bookings:[],best:0,mock:[]});
-function syncUp(){if(!LIVE||!AU||!db)return;clearTimeout(upT);upT=setTimeout(()=>{const d={...S};delete d.session;fbF.setDoc(fbF.doc(db,"users",AU.uid),{...d,updated:Date.now()},{merge:true}).catch(()=>{})},600)}
-const ERR={"auth/invalid-email":"That email address doesn't look right.","auth/email-already-in-use":"An account already uses this email. Sign in instead.","auth/weak-password":"Use at least 8 characters.","auth/invalid-credential":"Email or password is wrong.","auth/wrong-password":"Email or password is wrong.","auth/user-not-found":"No account uses this email.","auth/too-many-requests":"Too many tries. Wait a few minutes and try again.","auth/network-request-failed":"No internet connection. Check your data and try again."};
-const errMsg=e=>ERR[e?.code]||e?.message||"Something went wrong. Try again.";
-async function hash(t){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("getin:"+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(t)}}
-const accts=()=>{try{return JSON.parse(localStorage.getItem("getin-accounts")||"{}")}catch(e){return{}}};
-const putAccts=a=>{try{localStorage.setItem("getin-accounts",JSON.stringify(a))}catch(e){}};
+const accts=()=>{try{return JSON.parse(localStorage.getItem('getin-accounts')||'{}')}catch(e){return{}}};
+const putAccts=a=>{try{localStorage.setItem('getin-accounts',JSON.stringify(a))}catch(e){}};
+async function hash(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('getin:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(t)}}
+const ERR={'auth/invalid-email':'That email address doesn’t look right.','auth/email-already-in-use':'An account already uses this email. Sign in instead.','auth/weak-password':'Use at least 8 characters.','auth/invalid-credential':'Email or password is wrong.','auth/wrong-password':'Email or password is wrong.','auth/user-not-found':'No account uses this email.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'No internet connection. Check your data and try again.'};
+const errMsg=e=>ERR[e?.code]||e?.message||'Something went wrong. Try again.';
+function syncUp(){if(!LIVE||!AU||!db)return;clearTimeout(upT);upT=setTimeout(()=>{const d={...S};delete d.session;fbF.setDoc(fbF.doc(db,'users',AU.uid),{...d,updated:Date.now()},{merge:true}).catch(()=>{})},600)}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(!LIVE&&S.session){const a=accts();if(a[S.session]){const d={...S};delete d.session;a[S.session].data=d;putAccts(a)}}syncUp();}
 const ACC={
- async init(){if(!LIVE)return;const v="10.12.2";try{
+ async init(){if(!LIVE)return;const v='10.12.2';try{
   const [ap,a,f]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${v}/firebase-auth.js`),import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`)]);
   fbA=a;fbF=f;const app=ap.initializeApp(FB);auth=a.getAuth(app);db=f.getFirestore(app);
-  a.onAuthStateChanged(auth,async u=>{AU=u;if(u){try{const sn=await f.getDoc(f.doc(db,"users",u.uid));if(sn.exists()){const d=sn.data();delete d.updated;S={...blank(),...d}}else{S={...S};syncUp()}}catch(e){}}else{S=blank()}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()})}catch(e){toast("Couldn't reach the sign-in service")}},
- async signUp(email,pw){email=email.trim().toLowerCase();
-  if(LIVE){const c=await fbA.createUserWithEmailAndPassword(auth,email,pw);try{await fbA.sendEmailVerification(c.user)}catch(e){}return}
-  const a=accts();if(a[email])throw{code:"auth/email-already-in-use"};a[email]={h:await hash(pw),data:blank()};putAccts(a);S={...blank(),session:email}},
+  a.onAuthStateChanged(auth,async u=>{AU=u;if(u){try{const sn=await f.getDoc(f.doc(db,'users',u.uid));if(sn.exists()){const d=sn.data();delete d.updated;S={...blank(),...d}}else syncUp()}catch(e){}}else S=blank();hydrate();store();render()})}catch(e){toast('Couldn’t reach the sign-in service')}},
+ async signUp(email,pw,user){email=email.trim().toLowerCase();
+  if(LIVE){const c=await fbA.createUserWithEmailAndPassword(auth,email,pw);S={...blank(),user};AU=c.user;store();try{await fbA.sendEmailVerification(c.user)}catch(e){}return}
+  const a=accts();if(a[email])throw{code:'auth/email-already-in-use'};S={...blank(),user,session:email};a[email]={h:await hash(pw),data:{...S}};putAccts(a);store()},
  async signIn(email,pw){email=email.trim().toLowerCase();
   if(LIVE){await fbA.signInWithEmailAndPassword(auth,email,pw);return}
-  const a=accts()[email];if(!a||a.h!==await hash(pw))throw{code:"auth/invalid-credential"};S={...blank(),...a.data,session:email}},
- async reset(email){if(!LIVE)throw{message:"Password reset emails start when GetIN accounts go live. On this device, create a new account instead."};await fbA.sendPasswordResetEmail(auth,email.trim())},
- async resend(){if(LIVE&&AU)await fbA.sendEmailVerification(AU)},
- async signOut(){if(LIVE){await fbA.signOut(auth)}else{const a=accts();if(S.session&&a[S.session]){const d={...S};delete d.session;a[S.session].data=d;putAccts(a)}S=blank()}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},
- saveLocal(){if(!LIVE&&S.session){const a=accts();if(a[S.session]){const d={...S};delete d.session;a[S.session].data=d;putAccts(a)}}},
- email(){return LIVE?AU?.email:S.session},
- verified(){return LIVE?!!AU?.emailVerified:true}};
-const _save=save;
-const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2600)};
-const COURSES=["Mechanical Engineering","Electrical/Electronics Engineering","Mechatronics Engineering","Chemical Engineering","Civil Engineering","Computer Engineering","Biomedical Engineering","Agricultural Engineering","Materials and Metallurgical Engineering","Water Resources and Environmental Engineering","Food Engineering"];
-const UNIS=["University of Ilorin (UNILORIN)","University of Lagos (UNILAG)","University of Ibadan (UI)","Obafemi Awolowo University (OAU)","Federal University of Technology, Akure (FUTA)","Other Nigerian university"];
-
-// Real internships, checked 18 Dec 2026
+  const a=accts()[email];if(!a||a.h!==await hash(pw))throw{code:'auth/invalid-credential'};S={...blank(),...a.data,session:email};store()},
+ async reset(email){if(!LIVE)throw{message:'Password reset emails start when GetIN accounts go live. For now, create a new account on this device.'};await fbA.sendPasswordResetEmail(auth,email.trim())},
+ async signOut(){if(LIVE)await fbA.signOut(auth);else store();S=blank();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},
+ email(){return LIVE?AU?.email:S.session}};
+const initials=n=>n.split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+const avatar=()=>signedIn()?`<span class="av">${initials(ME.name)}</span>`:`<img src="assets/photos/tolu.jpg" alt="">`;
+const shortCourse=c=>c.replace('Engineering','Eng.').replace('Electrical/Electronics','Elect.');
+const GSHORT={'First Class':'First','Second Class Upper (2:1)':'2:1','Second Class Lower (2:2)':'2:2','Third Class / Pass':'Third'};
 const JOBS=[
- {id:"shell",i:"SH",co:"Shell Nigeria",role:"SIWES internship",city:"Nigeria",pay:"Paid",dur:"SIWES",dl:"Open · no closing date stated",open:1,
-  rule:{levels:[200,300,400,500],cgpa:0,courses:null},elig:"Full-time undergraduates at a Nigerian university or polytechnic",docs:"SIWES letter, CV, academic records",
-  steps:["Go to shell.com.ng/careers/students","Register and submit your SIWES application","Watch your email for next steps"],url:"https://www.shell.com.ng/careers/students"},
- {id:"aradel",i:"AR",co:"Aradel Holdings",role:"2027 Undergraduate Internship",city:"Lagos or Port Harcourt",pay:"Monthly stipend",dur:"Up to 6 months",dl:"Open · no closing date stated",open:1,
-  rule:{levels:[300,400],cgpa:0,courses:null},elig:"Full-time 300L or 400L undergraduates with school approval for an internship",docs:"School authorisation letter, CV",
-  steps:["Go to the Aradel 2027 Internship Program page","Select Apply Now and complete the form","Attach your school's approval"],url:"https://careers.aradel.com/content/2027-Internship-Program/"},
- {id:"egbin",i:"EG",co:"Egbin Power",role:"PowerUp Internship (SIWES), Jan–Jun 2027",city:"Ikorodu, Lagos",pay:"Paid",dur:"6 months",dl:"Closed 30 Nov 2026",open:0,
-  rule:{levels:[200,300,400,500],cgpa:2,courses:["Mechanical Engineering","Electrical/Electronics Engineering","Mechatronics Engineering","Chemical Engineering","Computer Engineering"]},elig:"Second Class Upper (2:1); Mechanical, Electrical, Mechatronics, Chemical or Computer Engineering",docs:"SIWES letter, CV",
-  steps:["The next cohort has opened around May–June in past years","Turn on an alert to hear the day it opens"],url:"https://www.opportunitiesforafricans.com/the-egbin-powerup-internship-programme-siwes-2027/"},
- {id:"chevron",i:"CH",co:"Chevron Nigeria",role:"NMA Undergraduate Internship (SIWES) 2027",city:"Lekki, Lagos",pay:"Paid",dur:"Starts Feb–Mar 2027",dl:"Closed 1 Dec 2026",open:0,
-  rule:{levels:[200,300,400,500],cgpa:0,courses:null},elig:"BSc, ND or HND students who need industrial training",docs:"Signed SIWES letter, CV",
-  steps:["The undergraduate window has opened around May and November in past years","Turn on an alert to hear the day it opens"],url:"https://jobs.chevron.com/"}];
-const CG={0:"Third class / Pass",1:"Second Class Lower (2:2)",2:"Second Class Upper (2:1)",3:"First Class"};
-function qualifies(j){const u=S.user;if(!u)return null;const r=j.rule;
- if(!r.levels.includes(+u.level))return false;if(+u.cgpa<r.cgpa)return false;if(r.courses&&!r.courses.includes(u.course))return false;return true}
+ {id:'shell',url:'https://www.shell.com.ng/careers/students',rule:{levels:[200,300,400,500],cg:0,courses:null},elig:'Full-time undergraduates at a Nigerian university or polytechnic',co:'Shell Nigeria',role:'SIWES internship',place:'Port Harcourt',coin:'shell',tags:['Paid','SIWES','6 months'],paid:true,status:'open',label:'Open · no closing date',
+  checks:['Mechanical Engineering is on the list','400L, full-time undergraduate','SIWES letter from UNILORIN'],note:['Shell sets an aptitude test.','Practise with Pro'],
+  how:'About 15 min',steps:['Register at shell.com.ng/careers','Upload CV, SIWES letter and transcript','Watch your inbox for the test invite'],cta:['Apply on shell.com','north_east']},
+ {id:'aradel',url:'https://careers.aradel.com/content/2027-Internship-Program/',rule:{levels:[300,400],cg:0,courses:null},elig:'Full-time 300L or 400L undergraduates with school approval',co:'Aradel Holdings',role:'2027 Undergraduate Internship',place:'Lagos/PH',dot:'#1C4E9D',tags:['Stipend','300–400L'],paid:true,status:'open',label:'Open · no closing date',
+  checks:['Engineering courses accepted','300–400L undergraduate','Letter from your department'],note:['Interviews are usually panel-style.','Rehearse with a mentor'],
+  how:'About 10 min',steps:['Apply on the Aradel careers page','Attach CV and department letter','Shortlisted students are invited to interview'],cta:['Apply on aradel.com','north_east']},
+ {id:'egbin',url:'https://www.opportunitiesforafricans.com/the-egbin-powerup-internship-programme-siwes-2027/',rule:{levels:[200,300,400,500],cg:2,courses:['Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Chemical Engineering','Computer Engineering']},elig:'2:1 or better in Mechanical, Electrical, Mechatronics, Chemical or Computer Engineering',co:'Egbin Power',role:'PowerUp SIWES Jan–Jun 2027',place:'Ikorodu',dot:'#E8590C',tags:['Paid','SIWES','6 months'],paid:true,status:'closed',label:'Closed 30 Nov',
+  checks:['Mechanical and Electrical accepted','SIWES-eligible level','Lagos-based placement'],note:['This round has closed.','We’ll tell you when it reopens'],
+  how:'Reopens next year',steps:['Turn on a reopening alert','Prepare your CV and SIWES letter now','Apply on the first day it opens'],cta:['Alert me when it reopens','notifications']},
+ {id:'chevron',url:'https://jobs.chevron.com/',rule:{levels:[200,300,400,500],cg:0,courses:null},elig:'BSc, ND or HND students who need industrial training',co:'Chevron Nigeria',role:'NMA Undergraduate Internship 2027',place:'Lekki',coin:'chevron',tags:['Paid','3 months'],paid:true,status:'applied',label:'Interview 12 Feb',
+  checks:['Mechanical Engineering is on the list','400L, full-time undergraduate','CGPA above the cut-off'],
+  tracker:[['ok','Applied','14 Oct'],['ok','Aptitude test','Passed · 72%'],['p','Panel interview','Fri 12 Feb · 10:00'],['','Offer','']],cta:['Book a mock interview','videocam']}
+];
+const DIR=[
+ {co:'Aero Contractors of Nigeria',sector:'Aviation',area:'Ikeja',dot:'#1C7ED6'},
+ {co:'Crown Flour Mill, Olam pasta',sector:'Manufacturing',area:'Ikorodu',dot:'#C2410C'},
+ {co:'Dangote Sinotruk',sector:'Manufacturing',area:'Ikeja',dot:'#0B7285'},
+ {co:'Schneider Electric',sector:'Energy',area:'Victoria Island',coin:'schneider'},
+ {co:'Siemens Energy',sector:'Energy',area:'Ikoyi',coin:'siemens'},
+ {co:'Nigerian Breweries',sector:'Manufacturing',area:'Iganmu',dot:'#862E9C'},
+ {co:'Coca-Cola HBC',sector:'Manufacturing',area:'Ikeja',coin:'cocacola'}
+];
+const state={filter:'all',q:'',sel:'shell',saved:new Set(['shell']),dq:'',dsel:-1,area:'Lagos',course:'Mechanical Engineering',calc:{s:4000,p:10,u:20}};
 
+/* ---------------- Helpers ---------------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICONS={"credit_card":"M80-160v-640h800v640H80Zm80-320h640v-160H160v160Z","account_balance":"M200-280v-280h80v280h-80Zm240 0v-280h80v280h-80ZM80-120v-80h800v80H80Zm600-160v-280h80v280h-80ZM80-640v-80l400-200 400 200v80H80Z","dialpad":"M480-40q-33 0-56.5-23.5T400-120q0-33 23.5-56.5T480-200q33 0 56.5 23.5T560-120q0 33-23.5 56.5T480-40ZM240-760q-33 0-56.5-23.5T160-840q0-33 23.5-56.5T240-920q33 0 56.5 23.5T320-840q0 33-23.5 56.5T240-760Zm0 240q-33 0-56.5-23.5T160-600q0-33 23.5-56.5T240-680q33 0 56.5 23.5T320-600q0 33-23.5 56.5T240-520Zm0 240q-33 0-56.5-23.5T160-360q0-33 23.5-56.5T240-440q33 0 56.5 23.5T320-360q0 33-23.5 56.5T240-280Zm480-480q-33 0-56.5-23.5T640-840q0-33 23.5-56.5T720-920q33 0 56.5 23.5T800-840q0 33-23.5 56.5T720-760ZM480-280q-33 0-56.5-23.5T400-360q0-33 23.5-56.5T480-440q33 0 56.5 23.5T560-360q0 33-23.5 56.5T480-280Zm240 0q-33 0-56.5-23.5T640-360q0-33 23.5-56.5T720-440q33 0 56.5 23.5T800-360q0 33-23.5 56.5T720-280Zm0-240q-33 0-56.5-23.5T640-600q0-33 23.5-56.5T720-680q33 0 56.5 23.5T800-600q0 33-23.5 56.5T720-520Zm-240 0q-33 0-56.5-23.5T400-600q0-33 23.5-56.5T480-680q33 0 56.5 23.5T560-600q0 33-23.5 56.5T480-520Zm0-240q-33 0-56.5-23.5T400-840q0-33 23.5-56.5T480-920q33 0 56.5 23.5T560-840q0 33-23.5 56.5T480-760Z","logout":"M120-120v-720h360v80H200v560h280v80H120Zm520-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z","edit":"M120-120v-170l585-583 167 171-582 582H120Zm584-528 56-56-56-56-56 56 56 56Z","refresh":"M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z","lightbulb":"M480-80q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM320-200v-80h320v80H320Zm10-120q-69-41-109.5-110T180-580q0-125 87.5-212.5T480-880q125 0 212.5 87.5T780-580q0 81-40.5 150T630-320H330Z","timer":"M360-840v-80h240v80H360Zm80 440h80v-240h-80v240Zm40 320q-74 0-139.5-28.5T226-186q-49-49-77.5-114.5T120-440q0-74 28.5-139.5T226-694q49-49 114.5-77.5T480-800q62 0 119 20t107 58l56-56 56 56-56 56q38 50 58 107t20 119q0 74-28.5 139.5T734-186q-49 49-114.5 77.5T480-80Z","mic":"M480-400q-50 0-85-35t-35-85v-240q0-50 35-85t85-35q50 0 85 35t35 85v240q0 50-35 85t-85 35Zm-40 280v-123q-104-14-172-93t-68-184h80q0 83 58.5 141.5T480-320q83 0 141.5-58.5T680-520h80q0 105-68 184t-172 93v123h-80Z","person":"M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Z","schedule":"m612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z","calendar_month":"M440-400v-80h80v80h-80Zm-160 0v-80h80v80h-80Zm320 0v-80h80v80h-80ZM440-240v-80h80v80h-80Zm-160 0v-80h80v80h-80Zm320 0v-80h80v80h-80ZM120-80v-720h120v-80h80v80h320v-80h80v80h120v720H120Zm80-80h560v-400H200v400Z","visibility":"M480-320q75 0 127.5-52.5T660-500q0-75-52.5-127.5T480-680q-75 0-127.5 52.5T300-500q0 75 52.5 127.5T480-320Zm0-72q-45 0-76.5-31.5T372-500q0-45 31.5-76.5T480-608q45 0 76.5 31.5T588-500q0 45-31.5 76.5T480-392Zm0 192q-146 0-266-81.5T40-500q54-137 174-218.5T480-800q146 0 266 81.5T920-500q-54 137-174 218.5T480-200Z","star":"m233-120 65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Z","arrow_forward": "M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z", "check_circle": "m424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z", "school": "M840-280v-276L480-360 40-600l440-240 440 240v320h-80ZM480-120 200-272v-200l280 152 280-152v200L480-120Z", "check": "M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z", "verified": "m344-60-76-128-144-32 14-148-98-112 98-112-14-148 144-32 76-128 136 58 136-58 76 128 144 32-14 148 98 112-98 112 14 148-144 32-76 128-136-58-136 58Zm94-278 226-226-56-58-170 170-86-84-56 56 142 142Z", "notifications": "M160-200v-80h80v-280q0-83 50-147.5T420-792v-88h120v88q80 20 130 84.5T720-560v280h80v80H160ZM480-80q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80Z", "apartment": "M120-120v-560h160v-160h400v320h160v400H520v-160h-80v160H120Zm80-80h80v-80h-80v80Zm0-160h80v-80h-80v80Zm0-160h80v-80h-80v80Zm160 160h80v-80h-80v80Zm0-160h80v-80h-80v80Zm0-160h80v-80h-80v80Zm160 320h80v-80h-80v80Zm0-160h80v-80h-80v80Zm0-160h80v-80h-80v80Zm160 480h80v-80h-80v80Zm0-160h80v-80h-80v80Z", "chevron_right": "M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z", "bookmark": "M200-120v-720h560v720L480-240 200-120Z", "bookmark_o": "M200-120v-720h560v720L480-240 200-120Zm80-122 200-86 200 86v-518H280v518Zm0-518h400-400Z", "ios_share": "M160-40v-600h200v80H240v440h480v-440H600v-80h200v600H160Zm280-280v-447l-64 64-56-57 160-160 160 160-56 57-64-64v447h-80Z", "lock": "M160-80v-560h120v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h120v560H160Zm320-200q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80Z", "videocam": "M80-160v-640h640v260l160-160v440L720-420v260H80Z", "expand_more": "M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z", "work": "M80-120v-600h240v-160h320v160h240v600H80Zm320-600h160v-80H400v80Z", "home": "M160-120v-480l320-240 320 240v480H560v-280H400v280H160Z", "quiz": "M560-360q17 0 29.5-12.5T602-402q0-17-12.5-29.5T560-444q-17 0-29.5 12.5T518-402q0 17 12.5 29.5T560-360Zm-30-128h60q0-29 6-42.5t28-35.5q30-30 40-48.5t10-43.5q0-45-31.5-73.5T560-760q-41 0-71.5 23T446-676l54 22q9-25 24.5-37.5T560-704q24 0 39 13.5t15 36.5q0 14-8 26.5T578-596q-33 29-40.5 45.5T530-488ZM240-240v-640h640v640H240ZM80-80v-640h80v560h560v80H80Z", "groups": "M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Z", "search": "M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z", "location_on": "M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 400Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Z", "bolt": "m320-80 40-280H160l360-520h80l-40 320h240L400-80h-80Z", "workspace_premium": "m387-412 35-114-92-74h114l36-112 36 112h114l-93 74 35 114-92-71-93 71ZM240-40v-309q-38-42-59-96t-21-115q0-134 93-227t227-93q134 0 227 93t93 227q0 61-21 115t-59 96v309l-240-80-240 80Zm240-280q100 0 170-70t70-170q0-100-70-170t-170-70q-100 0-170 70t-70 170q0 100 70 170t170 70Z", "mail": "M80-160v-640h800v640H80Zm400-280 320-200v-80L480-520 160-720v80l320 200Z", "close": "m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z", "north_east": "m216-160-56-56 464-464H360v-80h400v400h-80v-264L216-160Z"};
+const ms=(n,cls='')=>{const k=cls==='o'&&n==='bookmark'?'bookmark_o':n;return `<svg class="ms ${cls}" viewBox="0 -960 960 960" aria-hidden="true"><path d="${ICONS[k]||''}"/></svg>`;};
+const mark=(s=26)=>`<svg width="${s}" height="${s}"><use href="#mark"/></svg>`;
+const lockup=()=>`<a class="lockup" href="#/">${mark()}<span>GetIN</span></a>`;
+function guil(w,h,n,op=.13,amp=5,per=140){let d='';for(let i=0;i<n;i++){const y0=h*(i+.5)/n;let p='';for(let x=0;x<=w;x+=4){const y=y0+amp*Math.sin(x/per*2*Math.PI+i*.55)+amp*.45*Math.sin(x/(per*.43)*2*Math.PI+i*1.3);p+=(x?'L':'M')+x+' '+y.toFixed(1);}d+=`<path d="${p}"/>`;}return `<svg class="pat" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity="${op}" stroke-width="1" vector-effect="non-scaling-stroke">${d}</g></svg>`;}
+function ros(size,style,op=.22){const R=12,r=7,dd=5,N=3000,k=size/2/(R-r+dd);let p='';for(let i=0;i<=N;i++){const t=i/N*2*Math.PI*r;const x=((R-r)*Math.cos(t)+dd*Math.cos((R-r)/r*t))*k+size/2,y=((R-r)*Math.sin(t)-dd*Math.sin((R-r)/r*t))*k+size/2;p+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}return `<svg class="ros" style="${style}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><path d="${p}" fill="none" stroke="#fff" stroke-opacity="${op}" stroke-width=".7"/></svg>`;}
+function spass(){return `<div class="spass">${guil(518,225,17,.14)}${ros(196,'left:208px;top:15px',.2)}<i class="stub"></i><i class="perf"></i><i class="n t"></i><i class="n b"></i><span class="eb">GetIN Pro · Semester pass</span><div class="pr">₦1,000<span>/ semester</span></div><div class="ft"><span>2026/27 · 2nd semester</span><span>№ 0418</span></div><span class="seal">${mark(24)}</span><span class="admit">Admit one</span></div>`;}
+const naira=n=>'₦'+Math.round(n).toLocaleString('en-NG');
+function coin(o,size=''){if(o.coin)return `<span class="coin ${o.coin} ${size}"><img src="assets/logos/${o.coin}.svg" alt=""></span>`;return `<span class="coin dotc ${size}"><i class="dot" style="background:${o.dot}"></i></span>`;}
+let tt;function toast(t){$('#toastText').textContent=t;$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),2400);}
+const CGN={'Third Class / Pass':0,'Second Class Lower (2:2)':1,'Second Class Upper (2:1)':2,'First Class':3};
+function qualifies(j){const r=j.rule,lv=parseInt(ME.level);return r.levels.includes(lv)&&(CGN[ME.grade]??2)>=r.cg&&(!r.courses||r.courses.includes(ME.course));}
+function qualChecks(j){const r=j.rule,lv=parseInt(ME.level);return [
+ [!r.courses||r.courses.includes(ME.course),r.courses?`${ME.course} ${r.courses.includes(ME.course)?'is':'isn’t'} on the list`:`${ME.course} is accepted`],
+ [r.levels.includes(lv),`${ME.level} ${r.levels.includes(lv)?'can':'can’t'} apply`],
+ [(CGN[ME.grade]??2)>=r.cg,r.cg?`Needs a 2:1 or better · you have ${GSHORT[ME.grade]||ME.grade}`:'No minimum class of degree']];}
+const pillFor=j=>`<span class="pill ${j.status==='open'?'green':j.status==='applied'?'amber':'grey'}">${j.label}</span>`;
+
+/* ---------------- Public pages ---------------- */
+function topnav(active){
+ const L=[['Internships','#/internships'],['Directory','#/directory'],['Prep','#/prep'],['Mentors','#/mentors'],['Universities','#/universities']];
+ return `<nav class="topnav">${lockup()}<div class="links">${L.map(([l,h])=>`<a href="${h}" class="${l===active?'on':''}">${l}</a>`).join('')}</div>
+ <div class="navr">${signedIn()?`<a class="btn primary" href="#/internships">Open GetIN ${ms('arrow_forward')}</a>`:`<a class="btn ghost" href="#/signin">Log in</a><a class="btn primary" href="#/signup">Get started</a>`}</div></nav>`;}
+const foot=()=>`<footer class="foot"><div class="l">${lockup()}<span>© 2026 GetIN · Putting you on, every step of the way.</span></div><span class="mono">Listings checked 18 Dec 2026</span></footer>`;
+
+function home(){return `<div class="site">${topnav()}
+<section class="hero">
+ <div>
+  <span class="eyebrow"><i></i><span class="mono">Piloting at UNILORIN Engineering</span></span>
+  <h1 class="two"><span class="lead">Paid internships<br>shouldn’t depend</span><br>on who you know.</h1>
+  <p class="lede">GetIN partners with your university to show engineering undergraduates real, paid internships, checks if you qualify, and prepares you to win them.</p>
+  <div class="ctas"><a class="btn primary l" href="#/signup">Get started free ${ms('arrow_forward')}</a><a class="btn secondary l" href="#/universities">For universities</a></div>
+  <div class="joined"><div class="stack"><img src="assets/photos/tolu.jpg" alt=""><img src="assets/photos/femi.jpg" alt=""><img src="assets/photos/kelechi.jpg" alt=""><img src="assets/photos/ada.jpg" alt=""></div><span>1,240 UNILORIN engineers already in · Pro is ₦1,000 a semester</span></div>
+ </div>
+ <div class="stage" id="stage">
+  <div class="strap"></div><div class="clip"></div>
+  <div class="pass" id="pass">
+   <div class="slot"></div>
+   <div class="row"><span class="brand">${mark(16)}<span class="mono" style="color:var(--ink)">Placement pass</span></span><span class="mono">SIWES 2027</span></div>
+   <div class="who"><img src="assets/photos/tolu.jpg" alt="Tolu Bakare"><div><b>Tolu Bakare</b><small>Mechanical Eng. · 400L</small><small>University of Ilorin</small><div style="margin-top:10px"><span class="pill green">Placed</span></div></div></div>
+   <div class="perf"></div>
+   <div class="meta"><div><span class="mono">Placed at</span><b>${coin({coin:'shell'},'s32').replace('s32','" style="width:20px;height:20px')} Shell Nigeria</b></div><div><span class="mono">Duration</span><b>6 months</b></div></div>
+   <div class="row"><div class="barcode"></div><span class="mono plain">GIN-27-0418</span></div>
+  </div>
+  <div class="float iv">${coin({coin:'chevron'},'s32')}<div><b>Interview booked</b><span class="mono plain">Fri 12 Feb · 10:00</span></div></div>
+  <div class="float q"><div class="h">${ms('check_circle')} You qualify <span class="mono plain" style="color:var(--green-dark)">3/3</span></div><span style="font-size:13px;color:var(--text-2)">Shell Nigeria · SIWES · Paid</span></div>
+ </div>
+</section>
+<section class="block">
+ <span class="mono">From our survey of 67 students</span>
+ <h2 class="two"><span class="lead">Most students never get</span><br>a high-paying internship.</h2>
+ <div class="tray stats">
+  <div class="card gs">${ros(240,"right:-70px;top:-70px")}<div class="n" data-count="82" data-suf="%">0%</div><p>have never had one</p></div>
+  <div class="card"><div class="n" data-count="71" data-suf="%">0%</div><p>of those giving a reason lack connections</p></div>
+  <div class="card"><div class="n">2.75<span class="grey">/5</span></div><p>rating for university career services</p></div>
+ </div>
+</section>
+<section class="block">
+ <span class="mono">How it works</span>
+ <h2 class="two"><span class="lead">Four steps,</span><br>one semester.</h2>
+ <div class="tray steps">
+  <div class="card"><span class="mono c-sky">01</span><div class="mini sky"><span class="field">${ms('school')} University of Ilorin ${ms('check_circle','ok')}</span></div><h3>Join with your school</h3><p>Your university, course and level. Takes a minute.</p></div>
+  <div class="card"><span class="mono c-mint">02</span><div class="mini mint"><span class="pill green">You qualify</span><span class="mono plain" style="color:var(--green-dark)">3/3</span></div><h3>See if you qualify</h3><p>Every listing checks your course and level for you.</p></div>
+  <div class="card"><span class="mono c-apricot">03</span><div class="mini apricot"><span class="segs apricot">${Array.from({length:18},(_,i)=>`<i class="${i<8?'d':i===8?'c':''}"></i>`).join('')}</span></div><h3>Prepare to win</h3><p>Past questions, mentors and mock interviews.</p></div>
+  <div class="card"><span class="mono c-lilac">04</span><div class="mini lilac"><span class="trk"><i class="d"></i><s class="d"></s><i class="d"></i><s></s><i class="p"></i><s></s><i></i></span></div><h3>Track to your offer</h3><p>Every application, from applied to offer.</p></div>
+ </div>
+</section>
+<section class="block">
+ <span class="mono">Pricing</span>
+ <h2 class="two"><span class="lead">Free to start.</span><br>₦1,000 a semester to win.</h2>
+ <div class="price">
+  <div class="plan free"><span class="mono" style="color:var(--text-2)">Free</span><div class="amt">₦0</div><p>Everything you need to find and apply.</p><hr>
+   <ul>${['Real, open internships','Eligibility check for your profile','How to apply, step by step','Reopening alerts','Application tracker'].map(s=>`<li>${ms('check')}${s}</li>`).join('')}</ul>
+   <a class="btn secondary l block" href="#/internships">Start free</a></div>
+  <div class="plan pro"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mono" style="color:var(--green-dark)">Pro</span><span class="best mono">${ms('star')}Most students pick this</span></div>
+   ${spass()}<p>About ₦167 a month. Everything you need to win.</p><hr>
+   <ul>${['500+ engineering placement companies','Past questions from 50+ companies','Mentor sessions with past interns','Mock interviews with feedback','Company contacts and email templates'].map(s=>`<li>${ms('check_circle')}${s}</li>`).join('')}</ul>
+   <button class="btn primary l block" data-upgrade>Get Pro · ₦1,000 ${ms('arrow_forward')}</button></div></div>
+ </div>
+</section>
+${foot()}</div>`;}
+
+function universities(){const {s,p,u}=state.calc;return `<div class="site">${topnav('Universities')}
+<section class="uhero">
+ <span class="eyebrow"><i></i><span class="mono">For universities · partner programme</span></span>
+ <h1 class="two"><span class="lead">Fund career support.</span><br>Place more students.</h1>
+ <p class="lede" style="font-size:19px;color:var(--text-2);max-width:600px">GetIN shares revenue with every partner faculty, and gives your career office a live view of sign-ups, applications and placements.</p>
+ <div class="ctas"><button class="btn primary l" data-toast="We’ll reach out within two working days">Partner with GetIN ${ms('arrow_forward')}</button><button class="btn secondary l" onclick="document.getElementById('calc').scrollIntoView({behavior:'smooth'})">Try the calculator</button></div>
+</section>
+<section class="block" id="calc">
+ <span class="mono">Revenue calculator</span>
+ <h2 class="two"><span class="lead">Move the numbers.</span><br>See your share.</h2>
+ <div class="tray calc">
+  <div class="card">
+   ${slider('s','Engineering students',0,10000,100,s,v=>v.toLocaleString('en-NG'),'0','10,000')}
+   ${slider('p','Students on Pro',0,50,1,p,v=>v+'%','0%','50%')}
+   ${slider('u','University’s share',0,50,1,u,v=>v+'%','0%','50%')}
+  </div>
+  <div class="card result">${guil(440,420,30,.13)}${ros(230,"right:-70px;top:-50px")}
+   <span class="mono">Per semester at ₦1,000 per student</span>
+   <span class="sub">Your faculty earns</span>
+   <div class="big" id="r-big"></div>
+   <span class="mono plain" id="r-math" style="color:var(--text-3)"></span>
+   <div class="rows"><div>Total revenue<b id="r-total"></b></div><div>Into your career fund<b class="g" id="r-fund"></b></div><div>Paid out<b>Every semester</b></div></div>
+  </div>
+ </div>
+</section>
+<section class="block">
+ <span class="mono">What partners get</span>
+ <h2 class="two"><span class="lead">More than</span><br>a revenue share.</h2>
+ <div class="tray bento">
+  <div class="card"><div class="mini mint"><div><span class="mono" style="color:var(--green-dark)">Career fund · this semester</span><div style="font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1.1">₦93,000</div><span style="font-size:13px;color:var(--text-2)">30% of 310 Pro sign-ups</span></div></div><h3>A share of every Pro subscription</h3><p>Paid into your career fund each semester.</p></div>
+  <div class="card"><div class="mini sky" style="gap:8px"><div class="statmini"><b>1,240</b><span>Students</span></div><div class="statmini"><b>310</b><span>On Pro</span></div><div class="statmini"><b>42</b><span>Placed</span></div></div><h3>A live dashboard</h3><p>Sign-ups, applications and placements, by sector.</p></div>
+  <div class="card"><div class="mini apricot"><div class="coins">${['shell','chevron','siemens','schneider','mtn'].map(c=>coin({coin:c},'s52')).join('')}</div><span class="mono plain">+ 500 more</span></div><h3>Students ready for top employers</h3><p>Past questions and mock interviews for real panels.</p></div>
+  <div class="card"><div class="mini lilac" style="flex-direction:column;align-items:stretch;justify-content:center;gap:6px"><div class="officerow">${ms('check_circle')}SIWES letters<span class="mono">Sent automatically</span></div><div class="officerow">${ms('check_circle')}Placement list<span class="mono">Updated weekly</span></div></div><h3>Less pressure on your career office</h3><p>SIWES letters and placement lists, handled.</p></div>
+ </div>
+</section>
+<section class="block"><div class="ctaband"><h2 class="two"><span class="lead">UNILORIN Engineering is first.</span><br>Your faculty could be next.</h2><button class="btn primary l" data-toast="We’ll reach out within two working days">Partner with GetIN ${ms('arrow_forward')}</button></div></section>
+${foot()}</div>`;}
+function slider(k,label,min,max,step,val,fmt,mn,mx){return `<div class="sl"><div class="h"><span>${label}</span><span class="v" id="v-${k}">${fmt(val)}</span></div>
+ <input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}"><div class="mm"><span class="mono">${mn}</span><span class="mono">${mx}</span></div></div>`;}
+function calcUpdate(){const {s,p,u}=state.calc;const on=Math.round(s*p/100),total=on*1000,fund=total*u/100;
+ $('#r-big').textContent=naira(fund);$('#r-math').textContent=`${on.toLocaleString('en-NG')} students on Pro × ₦1,000 × ${u}%`;$('#r-total').textContent=naira(total);$('#r-fund').textContent=naira(fund);
+ $('#v-s').textContent=s.toLocaleString('en-NG');$('#v-p').textContent=p+'%';$('#v-u').textContent=u+'%';
+ document.querySelectorAll('input[type=range]').forEach(r=>r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%'));}
+
+/* ---------------- App ---------------- */
+function shell(active,inner){
+ const N=[['home','Home','#/'],['work','Internships','#/internships'],['apartment','Directory','#/directory','pro'],['quiz','Prep','#/prep'],['groups','Mentors','#/mentors'],['check_circle','Applied','#/applied',String(APPS.length)]];
+ return `<div class="app"><aside class="side">${lockup()}<nav class="nav">${N.map(([i,l,h,t])=>`<a href="${h}" class="${l===active?'on':''}">${ms(i)}${l}${t==='pro'?'<em class="protag">PRO</em>':t?`<em class="mono plain">${t}</em>`:''}</a>`).join('')}</nav>
+ <div class="procard ${state.pro?'on':''}">${guil(224,150,14,.14)}<span class="e"><i></i><span class="mono">${state.pro?'Pro · until 31 Jul':'GetIN Pro'}</span></span><p>${state.pro?'Everything is unlocked this semester.':'Past questions, mentors and 500+ companies.'}</p>${state.pro?'<a class="btn secondary block" href="#/prep">Open Prep</a>':'<button class="btn secondary block" data-upgrade>Upgrade · ₦1,000</button>'}</div>
+ <div class="me" data-me>${avatar()}<div style="flex:1;min-width:0"><b>${signedIn()?esc(ME.name):'Sample profile'}</b><span>${signedIn()?shortCourse(ME.course)+' · '+ME.level:'Sign in to use yours'}</span></div>${ms('expand_more','grey')}</div></aside>
+ <main class="panel">${inner}</main></div>`;}
+
+function visibleJobs(){const q=state.q.trim().toLowerCase();return JOBS.filter(j=>{
+ if(state.filter==='open'&&j.status!=='open')return false;if(state.filter==='saved'&&!state.saved.has(j.id))return false;if(state.filter==='paid'&&!j.paid)return false;
+ if(q&&!(j.co+' '+j.role+' '+j.place).toLowerCase().includes(q))return false;return true;});}
+function internships(){const open=JOBS.filter(j=>j.status==='open').length;
+ const F=[['all','All',JOBS.length],['open','Open now',open],['qualify','I qualify',JOBS.length],['saved','Saved',state.saved.size],['paid','Paid',JOBS.filter(j=>j.paid).length]];
+ return shell('Internships',`<div class="phead"><div><span class="mono">Internships · checked 18 Dec 2026</span><h1 class="two"><span class="lead">${JOBS.length} internships fit you,</span><br>${open} open now.</h1></div>
+ <div style="display:flex;gap:8px;align-items:center"><label class="search" style="width:320px">${ms('search')}<input id="q" placeholder="Search companies or roles" value="${esc(state.q)}"><span class="kbd">⌘K</span></label><button class="ib" data-toast="You’re all caught up">${ms('notifications')}</button></div></div>
+ <div class="chips">${F.map(([k,l,n])=>`<button class="chip ${state.filter===k?'on':''}" data-filter="${k}">${l}<sup>${n}</sup></button>`).join('')}</div>
+ <div class="split"><div><div class="tray" style="border-radius:26px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Company and role</span><span class="mono" style="color:var(--text-2)">Status</span></div>
+  <div class="list" id="jlist">${jobRows()}</div>
+  <div class="tray-foot">${ms('verified')}Real openings. Always confirm dates on the official site.</div></div>
+  <div class="probanner">${guil(800,90,10,.13)}<span class="ic">${ms('apartment')}</span><div class="t"><b>500+ placement companies</b><span>Search by state and course with Pro.</span></div><span class="cstack">${['shell','chevron','siemens','schneider'].map(c=>coin({coin:c},'s32')).join('')}</span><a class="btn secondary" href="#/directory">Open directory</a></div></div>
+  <div id="detail">${detail()}</div></div>`);}
+function jobRows(){const L=visibleJobs();if(!L.length)return `<div class="empty"><b>Nothing here yet</b>${state.filter==='saved'?'Save a role with the bookmark and it shows up here.':'Try a different search.'}</div>`;
+ return L.map(j=>`<button class="lrow ${j.id===state.sel?'on':''}" data-job="${j.id}">${coin(j)}<span class="t"><b>${j.co}</b><span>${j.role} · ${j.place}</span></span><span class="st">${pillFor(j)}</span>${ms('chevron_right')}</button>`).join('');}
+function detail(){const j=JOBS.find(x=>x.id===state.sel);const saved=state.saved.has(j.id);
+ const QC=qualChecks(j),ok=QC.filter(c=>c[0]).length;
+ const qual=signedIn()?`<div class="qual ${ok<3?'no':''}"><div class="in"><div class="h">${ms(ok===3?'check_circle':'close')}${ok===3?'You qualify':'You may not qualify'}<span class="mono plain">${ok}/3</span></div>${QC.map(c=>`<div class="c">${ms(c[0]?'check':'close')}${c[1]}</div>`).join('')}</div>`
+ :`<div class="qual"><div class="in"><div class="h">${ms('school')}Who can apply</div><div class="c">${ms('check')}${j.elig}</div><a class="c" href="#/signup" style="text-decoration:underline">Create an account to check if you qualify</a></div>`;
+ const qual2=`
+  `;
+ const note=j.note?(j.status==='closed'?`<button class="f" data-alert="${j.id}">${ms('notifications')}${S.alerts.includes(j.id)?'Alert is on. We’ll tell you when it reopens.':j.note[0]+' <b>Turn on an alert</b>'}${ms('chevron_right','chev')}</button>`:`<a class="f" href="#/prep">${ms(state.pro?'quiz':'lock')}${j.note[0]} <b>${j.note[1]}</b>${ms('chevron_right','chev')}</a>`):'';
+ const q3=qual+note+'</div>';
+ let lower;
+ if(j.tracker&&!signedIn()){lower=`<span class="mono">Your application</span><div class="howto">${j.tracker.map(([s,a,b],i)=>`<div><i class="${s==='ok'?'ok':s}">${s==='ok'?ms('check'):s==='p'?'':i+1}</i><span style="flex:1">${a}</span><span class="mono plain grey">${b}</span></div>`).join('')}</div>
+  <div class="mentor"><img src="assets/photos/tunde.jpg" alt="Tunde Adeyemi"><div><b>Rehearse with Tunde, ex-Chevron</b><span>45 min video mock interview · Mon 21 Dec</span></div>${ms('chevron_right')}</div>`;}
+ else lower=`<span class="mono">How to apply · ${j.how}</span><div class="howto">${j.steps.map((s,i)=>`<div><i class="${i===0?'d':''}">${i+1}</i>${s}</div>`).join('')}</div>`;
+ return `<div class="detail swap"><div class="top">${coin(j,'s52')}<div class="acts"><button class="ib ${saved?'on':''}" data-save="${j.id}" aria-label="Save">${ms('bookmark',saved?'':'o')}</button><button class="ib" data-toast="Link copied">${ms('ios_share')}</button></div></div>
+ <span class="mono">${j.co} · ${j.place}</span><h2 class="two"><span class="lead">${j.co}</span><br>${j.role}</h2>
+ <div class="tags">${pillFor(j)}${j.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>${q3}${lower}
+ ${j.status==='closed'?`<button class="btn primary l block" data-alert="${j.id}">${S.alerts.includes(j.id)?'Alert is on':'Alert me when it reopens'} ${ms('notifications')}</button><a class="btn secondary l block" href="${j.url}" target="_blank" rel="noopener">See the last round ${ms('north_east')}</a>`
+ :`<a class="btn primary l block" href="${j.url}" target="_blank" rel="noopener">${j.cta[0]} ${ms(j.cta[1])}</a><button class="btn secondary l block" data-markapp="${j.id}">${S.apps.some(a=>a.id===j.id)?'In your tracker ✓':'I’ve applied · add to tracker'} ${ms('check_circle')}</button>`}</div>`;}
+
+let ALLDIR=[],DIRSTATES=[],DIRLOAD=false;const DOTS=['#1C7ED6','#C2410C','#0B7285','#862E9C','#2B8A3E','#E8590C','#5F3DC4','#A61E4D'];
+async function loadDir(){if(DIRLOAD)return;DIRLOAD=true;try{const rs=await Promise.all(['directory-1.json','directory-2.json'].map(f=>fetch(f).then(r=>r.json())));
+ ALLDIR=rs.flat().map((d,i)=>({co:d.n,sector:d.k,area:d.c+(d.s&&d.s!==d.c?', '+d.s:''),st:d.s,addr:d.a,dot:DOTS[i%DOTS.length]}));
+ const c={};ALLDIR.forEach(d=>c[d.st]=(c[d.st]||0)+1);DIRSTATES=Object.keys(c).sort((a,b)=>c[b]-c[a]);
+ DIR.length=0;DIR.push(...ALLDIR);if(location.hash==='#/directory')render();}catch(e){DIRLOAD=false;}}
+const FREE_DIR=3;
+function visibleDir(){const q=state.dq.trim().toLowerCase();return DIR.filter(d=>(state.area==='All states'||d.st===state.area)&&(state.course==='All courses'||d.sector===state.course)&&(!q||(d.co+' '+d.area+' '+d.sector+' '+(d.addr||'')).toLowerCase().includes(q)));}
+function directory(){const sel=(o,v,icon)=>`<label class="select">${ms(icon,'l')}<select data-sel="${v}">${o.map(x=>`<option ${x===state[v]?'selected':''}>${x}</option>`).join('')}</select>${ms('expand_more','r')}</label>`;
+ return shell('Directory',`<div class="phead"><div><span class="mono">Placement directory · Nigeria and the UK</span><h1 class="two"><span class="lead">505 companies,</span><br>ready for your email.</h1></div>
+ <span style="display:flex;gap:6px;align-items:center;padding:6px 12px 6px 10px;border-radius:999px;background:var(--ink);color:#fff">${ms('workspace_premium')}<span class="mono" style="color:#fff">Pro</span></span></div>
+ <div class="filters"><label class="search dsearch">${ms('search')}<input id="dq" placeholder="Search company or area" value="${esc(state.dq)}"><span class="kbd">⌘K</span></label>
+ ${sel(['All states',...DIRSTATES],'area','location_on')}${sel(['All courses','Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Civil Engineering','Computer Engineering','Biomedical Engineering'],'course','bolt')}
+ <span class="mono plain count" id="dcount"></span></div>
+ <div class="split" style="grid-template-columns:1fr 380px"><div class="tray table" style="border-radius:26px;padding:4px"><div class="thead"><span class="mono" style="color:var(--text-2)">Company</span><span class="mono" style="color:var(--text-2)">Area</span><span class="mono" style="color:var(--text-2)">Contact</span><span></span></div>
+ <div class="list" id="dlist"></div>
+ <div class="tray-foot">${ms('lock')}Names and addresses come from a 2023 SIWES placement list. Personal phone numbers are not shown.</div></div>
+ <div id="email"></div></div>`);}
+function dirRender(){if(!DIR.length||!DIR[0].st){$('#dcount').textContent='Loading…';$('#dlist').innerHTML='<div class="empty"><b>Loading 505 companies…</b></div>';loadDir();return;}
+ const A=visibleDir(),L=state.pro?A:A.slice(0,FREE_DIR);$('#dcount').textContent=`${A.length} of ${DIR.length} companies`;
+ $('#dlist').innerHTML=L.length?L.map(d=>{const i=DIR.indexOf(d);return `<div class="drow ${i===state.dsel?'on':''}"><div class="co">${coin(d,'s40')}<div><b>${esc(d.co)}</b><span>${esc(d.sector)}</span></div></div><span class="area">${esc(d.area)}</span><span class="ver">${ms('verified')}Verified</span><button class="btn ${i===state.dsel?'primary':'secondary'}" data-tpl="${i}">Template ${ms('mail')}</button></div>`;}).join('')
+ :`<div class="empty"><b>No companies for ${esc(state.area)} · ${esc(state.course)}</b>Try another state or “All courses”.</div>`;
+ if(!state.pro&&A.length>FREE_DIR)$('#dlist').innerHTML+=`<div class="empty dlock">${ms('lock')}<b>${A.length-FREE_DIR} more companies here with Pro</b>Pro unlocks all ${DIR.length} companies and the email template, for ₦1,000 a semester.<button class="btn primary" data-upgrade style="margin-top:10px">Upgrade · ₦1,000</button></div>`;
+ emailRender();}
+function emailBody(d){return [`Dear HR team,`,`I’m ${ME.name}, a ${ME.level} ${ME.course} student at the ${ME.school}. I’d like to request a six-month SIWES placement at ${d.co} from January 2027.`,`I’ve attached my CV and SIWES letter. Thank you for your time.`,`Kind regards,\n${ME.name}`];}
+function emailRender(){const box=$('#email');const d=DIR[state.dsel];if(state.dsel<0||!visibleDir().includes(d)){box.innerHTML='';return;}
+ const hl=s=>{let h=esc(s);for(const v of [ME.name,ME.level,ME.course,ME.school,d.co,'January 2027'])h=h.split(esc(v)).join(`<mark>${esc(v)}</mark>`);return h;};
+ const b=emailBody(d);
+ box.innerHTML=`<div class="email swap"><div class="eh"><div><b>Email template</b><span>Filled in from your profile</span></div><button class="ib" data-close aria-label="Close">${ms('close')}</button></div>
+ <div class="fld"><span class="mono">To</span>HR team · ${esc(d.co)}${d.addr?'<br><span style="color:var(--text-2);font-size:13px">'+esc(d.addr)+', '+esc(d.area)+'</span>':''}</div><div class="fld"><span class="mono">Subject</span>SIWES placement request, ${esc(shortCourse(ME.course))}</div>
+ <div class="bd">${b.slice(0,3).map(p=>`<p>${hl(p)}</p>`).join('')}<div class="att"><span class="mono">${ms('check')}CV.pdf</span><span class="mono">${ms('check')}SIWES letter.pdf</span></div></div>
+ <div class="ea"><button class="btn secondary" data-copy>Copy</button><button class="btn primary" data-mail>Open in Mail ${ms('mail')}</button></div></div>`;}
+
+/* ---------------- Prep, Mentors, Applied, Auth, Checkout, Profile ---------------- */
 const QS=[
- {q:"A pump delivers 20 L/s. How long does it take to fill a 3,600 L tank?",o:["2 min","3 min","4 min","5 min"],a:1,t:"Numerical",e:"3,600 ÷ 20 = 180 s = 3 min."},
- {q:"A gear with 20 teeth drives a gear with 60 teeth. If the driver turns at 300 rpm, how fast does the driven gear turn?",o:["900 rpm","150 rpm","100 rpm","60 rpm"],a:2,t:"Mechanical",e:"Speed ratio = 20/60, so 300 × 1/3 = 100 rpm."},
- {q:"Which word is closest in meaning to 'mitigate'?",o:["Worsen","Reduce","Ignore","Measure"],a:1,t:"Verbal",e:"To mitigate is to make less severe."},
- {q:"Next in the series: 2, 6, 12, 20, 30, ?",o:["40","42","44","36"],a:1,t:"Abstract",e:"Differences rise by 2 (4, 6, 8, 10, 12), so 30 + 12 = 42."},
- {q:"A 12 V supply drives 2 A through a resistor. What is its resistance?",o:["24 Ω","6 Ω","10 Ω","14 Ω"],a:1,t:"Numerical",e:"R = V ÷ I = 12 ÷ 2 = 6 Ω."},
- {q:"If all valves are fittings and some fittings are steel, which must be true?",o:["All valves are steel","Some valves are steel","No valves are steel","None of these must be true"],a:3,t:"Logical",e:"Nothing links the steel fittings to the valves."},
- {q:"A plant's output rose from 800 to 1,000 units. What is the percentage increase?",o:["20%","25%","200%","80%"],a:1,t:"Numerical",e:"200 ÷ 800 = 25%."},
- {q:"Pressure in a static fluid increases with…",o:["Container width","Depth","Surface area","Temperature only"],a:1,t:"Mechanical",e:"P = ρgh, so it rises with depth."}];
+ {q:'A pump delivers 20 L/s. How long does it take to fill a 3,600 L tank?',o:['2 minutes','3 minutes','4 minutes','5 minutes'],a:1,t:'Numerical',e:'3,600 ÷ 20 = 180 s, which is <b>3 minutes</b>.'},
+ {q:'A gear with 20 teeth drives a gear with 60 teeth at 300 rpm. How fast does the driven gear turn?',o:['900 rpm','150 rpm','100 rpm','60 rpm'],a:2,t:'Mechanical',e:'The speed ratio is 20/60, so 300 × ⅓ = <b>100 rpm</b>.'},
+ {q:'Which word is closest in meaning to “mitigate”?',o:['Worsen','Reduce','Ignore','Measure'],a:1,t:'Verbal',e:'To mitigate is to make something <b>less severe</b>.'},
+ {q:'What comes next: 2, 6, 12, 20, 30, …?',o:['40','42','44','36'],a:1,t:'Abstract',e:'The gaps grow by 2 (4, 6, 8, 10, 12), so 30 + 12 = <b>42</b>.'},
+ {q:'A 12 V supply drives 2 A through a resistor. What is its resistance?',o:['24 Ω','6 Ω','10 Ω','14 Ω'],a:1,t:'Numerical',e:'R = V ÷ I = 12 ÷ 2 = <b>6 Ω</b>.'},
+ {q:'All valves are fittings and some fittings are steel. Which must be true?',o:['All valves are steel','Some valves are steel','No valves are steel','None of these'],a:3,t:'Logical',e:'Nothing links the steel fittings to the valves, so <b>none</b> must be true.'},
+ {q:'A plant’s output rose from 800 to 1,000 units. What is the increase?',o:['20%','25%','200%','80%'],a:1,t:'Numerical',e:'200 ÷ 800 = <b>25%</b>.'},
+ {q:'Pressure in a still fluid increases with…',o:['Container width','Depth','Surface area','Temperature only'],a:1,t:'Mechanical',e:'Pressure = ρgh, so it rises with <b>depth</b>.'}];
+const FREE_Q=3;
+const MOCKQ=['Tell us about yourself and why you chose engineering.','Describe a time you solved a difficult technical problem.','Tell us about a time you worked in a team that disagreed.','Why do you want to intern with Chevron?','Where do you see yourself in five years?'];
 const MENTORS=[
- {i:"AO",n:"Ada O.",r:"Ex-Shell intern · Mechanical Engineering",t:"CV and profile reviews",c:"#115E3F"},
- {i:"TA",n:"Tunde A.",r:"Ex-Chevron intern · Petroleum Engineering",t:"Aptitude tests and interviews",c:"#B07D00"},
- {i:"FB",n:"Fatima B.",r:"Ex-Egbin intern · Electrical Engineering",t:"SIWES letters and applications",c:"#0B3D2A"}];
-const SLOTS=["Mon 4pm","Wed 6pm","Thu 7pm","Sat 10am","Sun 5pm"];
-const MOCKQ=["Tell us about yourself and why you chose engineering.","Describe a time you solved a difficult technical problem.","Tell us about a time you worked in a team that disagreed.","Why do you want to intern with this company?","Where do you see yourself in five years?"];
+ {id:'ada',n:'Ada Okafor',img:'ada',co:'shell',r:'Ex-Shell intern · Mech. Eng., UNILAG',f:'CV and profile reviews',fc:'sky',rt:'4.9 · 32 sessions',cat:'cv'},
+ {id:'tunde',n:'Tunde Adeyemi',img:'tunde',co:'chevron',r:'Ex-Chevron intern · Petroleum Eng., UNIBEN',f:'Aptitude tests and interviews',fc:'apricot',rt:'4.8 · 21 sessions',cat:'int'},
+ {id:'kelechi',n:'Kelechi Nwosu',img:'kelechi',co:'siemens',r:'Ex-Siemens Energy intern · Electrical Eng., FUTO',f:'Technical interviews',fc:'lilac',rt:'4.9 · 17 sessions',cat:'int'},
+ {id:'femi',n:'Femi Balogun',img:'femi',dot:'#E8590C',r:'Ex-Egbin Power intern · Mech. Eng., UNILORIN',f:'SIWES letters and applications',fc:'mint',rt:'4.7 · 12 sessions',cat:'siwes'}];
+const SLOTS=[['Sat','19','10am'],['Sun','20','5pm'],['Mon','21','4pm'],['Wed','23','6pm'],['Thu','24','7pm'],['Sat','26','10am']];
+const SAMPLE_APPS=[
+ {id:'chevron',co:'Chevron Nigeria',coin:'chevron',role:'SIWES internship',when:'Applied 14 Oct',dates:['14 Oct','Passed · 72%','Fri 12 Feb',''],place:'Lekki'},
+ {id:'schneider',co:'Schneider Electric',coin:'schneider',role:'Maintenance intern',when:'Applied 6 Nov',dates:['6 Nov','Sat 9 Jan','',''],place:'Lagos'},
+ {id:'dangote',co:'Dangote Sinotruk',dot:'#1C4E9D',role:'Plant intern',when:'Applied 2 Dec',dates:['2 Dec','','',''],place:'Lagos'}];
+let APPS=SAMPLE_APPS;
+const ST=['Applied','Test','Interview','Offer'];
+Object.assign(state,{pro:false,prepTab:'test',qi:0,pick:-1,res:[],mi:0,ans:'',fb:null,mcat:'all',slot:{},bookings:[{m:'tunde',s:2}],stage:{chevron:2,schneider:1,dangote:0},pay:'Card',paid:false,lvl:'400L'});
 
-let DIR=null;async function loadDir(){if(DIR)return DIR;try{const rs=await Promise.all(["directory-1.json","directory-2.json"].map(f=>fetch(f).then(r=>r.json())));DIR=rs.flat()}catch(e){DIR=[]}return DIR}
+function prep(){
+ const tabs=`<div class="seg"><button class="${state.prepTab==='test'?'on':''}" data-ptab="test">${ms('quiz')}Aptitude test</button><button class="${state.prepTab==='mock'?'on':''}" data-ptab="mock">${ms('mic')}Mock interview</button></div>`;
+ return shell('Prep',`<div class="phead"><div><span class="mono">Prep · ${state.prepTab==='test'?'Chevron-style aptitude set':'interview practice with feedback'}</span><h1 class="two"><span class="lead">Practise until</span><br>test day feels easy.</h1></div>${tabs}</div>
+ <div class="split r380"><div class="tray" style="border-radius:32px;padding:4px" id="pmain">${state.prepTab==='test'?quiz():mock()}</div><div class="col" id="pside">${prepSide()}</div></div>`);}
+function quiz(){
+ const n=QS.length,i=state.qi;
+ const bars=QS.map((_,k)=>{const r=state.res[k];return `<i class="${r===true?'c':r===false?'x':k===i?'d':(!state.pro&&k>=FREE_Q)?'l':''}"></i>`;}).join('');
+ if(i>=n){const sc=state.res.filter(Boolean).length;const by={};QS.forEach((q,k)=>{by[q.t]=by[q.t]||[0,0];by[q.t][1]++;if(state.res[k])by[q.t][0]++;});
+  const col={Numerical:'sky',Mechanical:'apricot',Verbal:'lilac',Logical:'rose',Abstract:'mint'};
+  return `<div class="qcard"><div class="qtop"><span class="cat Abstract">Set complete</span><span class="bars">${bars}</span></div><div class="done"><h2 class="two"><span class="lead">You scored</span><br>${sc} of ${n}.</h2>
+  <div class="brk">${Object.entries(by).map(([k,[a,b]])=>`<div class="mini ${col[k]}" style="height:auto"><span class="mono c-${col[k]==='rose'?'lilac':col[k]}" style="${col[k]==='rose'?'color:var(--rose-ink)!important':''}">${k}</span><b>${a}/${b}</b></div>`).join('')}</div>
+  <p style="color:var(--text-2);font-size:15px">Chevron’s cut-off is usually around 70%. ${sc/n>=.7?'You’re above it. Keep the streak going.':'Two more sets this week should get you there.'}</p>
+  <div style="display:flex;gap:8px;margin-top:auto"><button class="btn primary" data-qagain>Start a new set ${ms('refresh')}</button><button class="btn secondary" data-ptab="mock">Try a mock interview</button></div></div></div>
+  <div class="tray-foot">${ms('verified')}Written by GetIN to match common test styles, not copied from any company’s test.</div>`;}
+ const q=QS[i];
+ if(!state.pro&&i>=FREE_Q)return `<div class="qcard"><div class="qtop"><span class="cat ${q.t}">${q.t}</span><span class="mono">Question ${i+1} of ${n}</span><span class="bars">${bars}</span></div>
+  <p class="qtext" style="filter:blur(6px);user-select:none" aria-hidden="true">${q.q}</p><div class="opts" style="filter:blur(5px);pointer-events:none" aria-hidden="true">${q.o.map((o,k)=>`<div class="opt"><span class="k">${'ABCD'[k]}</span>${o}</div>`).join('')}</div>
+  <div class="lock"><span class="li">${ms('lock')}</span><div style="flex:1"><b>That’s your 3 free questions for today</b><span>Pro unlocks every set, past questions from 50+ companies and mock interviews.</span></div><button class="btn primary" data-upgrade>Get Pro · ₦1,000</button></div></div>
+  <div class="tray-foot">${ms('verified')}Written by GetIN to match common test styles, not copied from any company’s test.</div>`;
+ const p=state.pick,ans=p>=0;
+ return `<div class="qcard"><div class="qtop"><span class="cat ${q.t}">${q.t}</span><span class="mono">Question ${i+1} of ${n}</span><span class="bars">${bars}</span></div>
+ <p class="qtext">${q.q}</p>
+ <div class="opts">${q.o.map((o,k)=>{const c=ans?(k===q.a?'right':k===p?'wrong':'dim'):'';return `<button class="opt ${c}" data-opt="${k}" ${ans?'disabled':''}><span class="k">${'ABCD'[k]}</span>${o}${c==='right'?ms('check_circle'):c==='wrong'?ms('close'):''}</button>`;}).join('')}</div>
+ ${ans?`<div class="explain">${ms('lightbulb')}<p>${p===q.a?'<b>Correct.</b> ':'<b>Not quite.</b> '}${q.e}</p><button class="btn primary" data-qnext>${i<n-1?'Next question':'See my score'} ${ms('arrow_forward')}</button></div>`:`<div class="explain">${ms('timer')}<p>Take your time. Most aptitude tests give you <b>about 45 seconds</b> a question.</p></div>`}</div>
+ <div class="tray-foot">${ms('verified')}Written by GetIN to match common test styles, not copied from any company’s test.</div>`;}
+function prepSide(){
+ if(state.prepTab==='mock')return `<div class="box"><h3>How we score your answer</h3><p style="font-size:13px;color:var(--text-2)">Interviewers listen for a clear story. We check for the four parts of STAR.</p>
+ <div class="star"><div class="mini sky" style="height:auto"><span class="mono c-sky">S</span><b>Situation</b><span>Where and when</span></div><div class="mini mint" style="height:auto"><span class="mono c-mint">T</span><b>Task</b><span>What you had to do</span></div><div class="mini apricot" style="height:auto"><span class="mono c-apricot">A</span><b>Action</b><span>What you did</span></div><div class="mini lilac" style="height:auto"><span class="mono c-lilac">R</span><b>Result</b><span>With a number</span></div></div></div>
+ <a class="mentor" href="#/mentors" style="background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:22px;padding:14px"><img src="assets/photos/tunde.jpg" alt="Tunde Adeyemi"><div><b>Rehearse live with Tunde, ex-Chevron</b><span>45 min video mock · Mon 21 Dec, 4:00 pm</span></div>${ms('chevron_right')}</a>`;
+ const done=state.res.filter(x=>x!==undefined).length,sc=state.res.filter(Boolean).length;
+ return `<div class="score gs">${guil(380,200,16,.13)}${ros(220,'right:-70px;top:-70px')}<span class="mono">This set</span><div class="big">${sc}<span>/${done||0}</span></div><p>Best score 72% · Chevron cut-off about 70%</p></div>
+ <div class="box"><h3>Practise by company</h3>${[['chevron','Chevron','Numerical, verbal, logical · 40 Qs'],['shell','Shell','Numerical and mechanical · 30 Qs'],['siemens','Siemens Energy','Technical and abstract · 35 Qs'],['mtn','MTN','Abstract reasoning · 25 Qs']].map(([c,n,d],k)=>`<button class="crow" ${k?'data-upgrade':'data-qagain'}>${coin({coin:c},'s40')}<span class="t"><b>${n}</b><span>${d}</span></span>${k?`<span class="tag">Pro</span>`:'<span class="pill green">Playing</span>'}${ms('chevron_right')}</button>`).join('')}</div>`;}
+function mock(){
+ const i=state.mi,n=MOCKQ.length;
+ if(i>=n)return `<div class="qcard mock"><div class="done"><h2 class="two"><span class="lead">Interview done.</span><br>Nice work.</h2><p style="color:var(--text-2)">You answered all ${n} questions. The strongest answers named a place, what you had to do, what you did and a number at the end.</p><div style="display:flex;gap:8px;margin-top:auto"><button class="btn primary" data-magain>Start again ${ms('refresh')}</button><a class="btn secondary" href="#/mentors">Rehearse with a mentor</a></div></div></div>`;
+ const w=state.ans.trim().split(/\s+/).filter(Boolean).length;
+ return `<div class="qcard mock"><div class="qtop"><div class="who"><img src="assets/photos/tunde.jpg" alt=""><div><b>Tunde asks</b><span>Chevron panel interview style</span></div></div><span class="mono" style="margin-left:auto">Question ${i+1} of ${n}</span></div>
+ <p class="qtext">“${MOCKQ[i]}”</p>
+ <textarea id="ans" placeholder="At my 300L SIWES at… I had to… so I… which cut downtime by 20%.">${esc(state.ans)}</textarea>
+ <div class="bar"><span class="mono plain" id="wc">${w} words · aim for 120–200</span>${state.fb?`<button class="btn secondary" data-mnext>${i<n-1?'Next question':'Finish'} ${ms('arrow_forward')}</button>`:''}<button class="btn primary" data-mfb ${w<5?'disabled':''}>Get feedback</button></div>
+ <div id="fbx">${fbView()}</div></div>`;}
+function star(t){const L=t.toLowerCase();return [
+ ['Situation','Where and when',/\b(when|during|while|at my|in my|last (year|semester)|siwes|project)\b/.test(L)],
+ ['Task','What you had to do',/\b(had to|needed to|my (job|role|task)|goal|asked to|responsible)\b/.test(L)],
+ ['Action','What you did',(L.match(/\bi (built|designed|led|fixed|made|wrote|tested|checked|organi[sz]ed|spoke|calculated|replaced|used|decided|suggested|set up|ran|found|took)\b/g)||[]).length>0],
+ ['Result','With a number',/\d/.test(L)&&/\b(result|so |which|saved|reduced|cut|increased|improved|finished|passed|%|percent)/.test(L)]];}
+function fbView(){if(!state.fb)return '';const s=state.fb,sc=s.filter(x=>x[2]).length;const miss=s.find(x=>!x[2]);
+ return `<div class="fb swap"><div class="in">${s.map(([a,b,ok])=>`<div class="s ${ok?'ok':''}"><b>${a}${ok?ms('check_circle'):ms('close')}</b>${b}</div>`).join('')}</div>
+ <div class="f">${ms('lightbulb')}<span><b>${sc}/4.</b> ${miss?`Add the ${miss[0].toLowerCase()}: ${({Situation:'say where and when it happened.',Task:'say what you were asked to do.',Action:'start a sentence with “I” and a verb.',Result:'end with a number, like time or money saved.'})[miss[0]]}`:'Clear story with a measurable result. That’s what panels remember.'}</span></div></div>`;}
 
-const TABS=[["home","Home","⌂"],["explore","Internships","◎"],["directory","Directory","☰"],["prep","Prep","✎"],["mentors","Mentors","◉"],["applied","Applied","✓"],["university","Universities","▦"]];
-function nav(){const h=(location.hash||"#home").slice(1).split("/")[0];
- $("#tabs").innerHTML=TABS.map(([k,l])=>`<a href="#${k}" class="${h===k?"on":""}">${l}</a>`).join("");
- $("#bot").innerHTML=TABS.filter(t=>t[0]!=="university").map(([k,l,ic])=>`<a href="#${k}" class="${h===k?"on":""}"><span aria-hidden="true">${ic}</span>${l}</a>`).join("");
- $("#me").innerHTML=signedIn()&&S.user?`${S.pro?'<span class="tag tk">PRO</span>':""}<button class="bg btn" style="min-height:40px;padding:6px" onclick="GI.profile()"><b>${esc(S.user.name[0]||"?")}</b></button>`:(signedIn()?`<a class="btn bp" style="min-height:40px;padding:8px 14px" href="#signup">Finish profile</a>`:`<a class="btn bg" style="min-height:40px;padding:8px 12px" href="#signin">Sign in</a><a class="btn bp" style="min-height:40px;padding:8px 14px" href="#signup">Sign up</a>`)}
-function lockBox(inner,msg){return `<div class="lock card" style="padding:0"><div class="blur" style="padding:16px">${inner}</div><div class="lockcta"><div>🔒 ${msg}<br><button class="btn by" style="margin-top:12px" onclick="GI.upgrade()">Unlock Pro · ₦1,000/semester</button></div></div></div>`}
-function head(t,s){return `<div class="wrap pg"><h2>${t}</h2>${s?`<p class="mu" style="max-width:640px">${s}</p>`:""}`}
+function mentors(){
+ const F=[['all','All'],['cv','CV reviews'],['int','Tests and interviews'],['siwes','SIWES letters']];
+ const L=MENTORS.filter(m=>state.mcat==='all'||m.cat===state.mcat);
+ return shell('Mentors',`<div class="phead"><div><span class="mono">Mentors · 12 free slots this week</span><h1 class="two"><span class="lead">Learn from people</span><br>who got in.</h1></div><div class="chips" style="margin:0">${F.map(([k,l])=>`<button class="chip ${state.mcat===k?'on':''}" data-mcat="${k}">${l}</button>`).join('')}</div></div>
+ <div class="split r380"><div class="tray" style="border-radius:32px;padding:4px"><div class="mgrid">${L.map(mcard).join('')}</div><div class="tray-foot">${ms('verified')}Every mentor interned at the company we name. We check their offer letters.</div></div>
+ <div class="col"><div class="tray" style="border-radius:28px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Your sessions</span><span class="mono plain">${state.bookings.length} booked</span></div><div class="col" style="gap:4px" id="bks">${bookings()}</div>
+ <div class="tray-foot">${ms('schedule')}Sessions are 45 minutes on video. Cancel up to 2 hours before.</div></div>
+ ${state.pro?'':`<div class="box" style="background:var(--green-tint);box-shadow:none"><h3>Your partner-school session is free</h3><p style="font-size:13px;color:var(--text-2)">UNILORIN engineers get one free session. Pro gives you unlimited bookings for the semester.</p><button class="btn primary" style="margin-top:10px;align-self:flex-start" data-upgrade>Get Pro · ₦1,000</button></div>`}</div></div>`);}
+function mcard(m){const taken=state.bookings.filter(b=>b.m===m.id).map(b=>b.s);const sel=state.slot[m.id];
+ return `<div class="mcard"><div class="hd"><span class="ph"><img src="assets/photos/${m.img}.jpg" alt="${m.n}">${coin(m.co?{coin:m.co}:{dot:m.dot},'s32')}</span><div><h3>${m.n}</h3><div class="sub">${m.r}</div><div class="meta"><span class="focus ${m.fc}">${m.f}</span></div></div></div>
+ <div><span class="mono" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Pick a time</span><span class="mono plain" style="color:var(--text-2)">${ms('star')} ${m.rt}</span></span><div class="slots">${SLOTS.map(([d,n,t],k)=>`<button class="slot ${sel===k?'on':''}" data-slot="${m.id}:${k}" ${taken.includes(k)?'disabled':''}><span class="d">${d} ${n}</span>${t}</button>`).join('')}</div></div>
+ <div class="ft"><span class="mono plain">45 min · video</span><button class="btn ${sel!==undefined?'primary':'secondary'}" data-book="${m.id}" ${sel===undefined?'disabled':''}>${taken.length&&sel===undefined?'Booked':'Book session'}</button></div></div>`;}
+function bookings(){if(!state.bookings.length)return `<div class="empty" style="background:var(--surface);border-radius:20px;padding:28px 16px"><b>No sessions yet</b>Pick a time on any mentor to book one.</div>`;
+ return state.bookings.map((b,k)=>{const m=MENTORS.find(x=>x.id===b.m),[d,n,t]=SLOTS[b.s];return `<div class="bk swap"><span class="cal"><span class="m">Dec</span><b>${n}</b><span class="w">${d}</span></span><div class="t"><b>${m.n}</b><span>${t} · ${m.f}</span></div><button class="x" data-cancel="${k}" aria-label="Cancel">${ms('close')}</button></div>`;}).join('');}
 
-const V={};
-V.home=()=>`<header class="hero"><div class="wrap">
- <div><span class="pill">Piloting at UNILORIN Engineering</span>
- <h1>Paid internships shouldn't depend on <em>who you know.</em></h1>
- <p>GetIN partners with your university to show engineering undergraduates real, paid internships, checks if you qualify, and prepares you to win them.</p>
- <div class="row wrapf"><a class="btn by" href="#${S.user?"explore":"signup"}">${S.user?"See internships":"Get started free"}</a><a class="btn" style="color:#fff;border-color:rgba(255,255,255,.4)" href="#university">For universities</a></div>
- <p class="xs" style="margin-top:18px;opacity:.7">Putting you on, every step of the way. Works in any browser on your phone or Windows PC.</p></div>
- <div class="phone" aria-hidden="true"><div class="screen"><b style="font-size:18px">Good morning${S.user?", "+esc(S.user.name.split(" ")[0]):""}</b>
-  <div class="ban"><b>2 engineering internships open now</b><br><span>Updated 18 Dec 2026</span></div>
-  ${JOBS.slice(0,2).map(j=>`<div class="card" style="margin-bottom:10px"><div class="row"><div class="av">${j.i}</div><div><b>${j.co}</b><div class="xs mu">${j.role}</div></div></div><div style="margin-top:8px"><span class="tag tp">${j.pay}</span> <span class="xs dl-open">Open now</span></div></div>`).join("")}
- </div></div></div></header>
- <sec><div class="wrap"><h2>Most Nigerian students never get a high-paying internship.</h2><p class="mu" style="margin-top:10px">From our survey of 67 students.</p>
- <div class="grid3" style="margin-top:28px"><div class="card kpi"><b>82%</b><span class="mu">have never had one</span></div><div class="card kpi"><b>71%</b><span class="mu">of those giving a reason lack connections</span></div><div class="card kpi"><b>2.75/5</b><span class="mu">rating for university career services</span></div></div></div></sec>
- <sec style="padding-top:0"><div class="wrap"><h2>How it works</h2><div class="grid2" style="margin-top:24px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
- ${[["Join with your school","Your university, course, level and CGPA."],["See if you qualify","Real internships, checked against your profile."],["Prepare to win","Past questions, mentors and mock interviews."],["Track to your offer","Every application, from applied to offer."]].map((s,i)=>`<div class="card step"><div class="n">${i+1}</div><h3>${s[0]}</h3><p class="mu sm">${s[1]}</p></div>`).join("")}</div></div></sec>
- <sec style="padding-top:0"><div class="wrap"><h2>Free to start. ₦1,000 a semester to win.</h2>${plans()}</div></sec>`;
-function plans(){return `<div class="grid2" style="margin-top:24px;max-width:860px">
- <div class="card plan"><h3>Free</h3><div class="price">₦0</div><ul><li>Real open internships</li><li>Eligibility check for your profile</li><li>How to apply, step by step</li><li>Reopening alerts</li><li>Application tracker</li></ul><a class="btn bs w100" href="#${S.user?"explore":"signup"}">${S.user?"You're on Free":"Start free"}</a></div>
- <div class="card plan pro"><h3 style="color:var(--y)">Pro</h3><div class="price">₦1,000 <span style="font-size:16px;opacity:.7">/ semester</span></div><ul><li>500+ engineering placement companies, Nigeria and abroad</li><li>Aptitude practice tests</li><li>Mentor sessions with past interns</li><li>Mock interviews with feedback</li><li>Cold-email templates for companies</li></ul><button class="btn by w100" onclick="GI.upgrade()">${S.pro?"You're on Pro ✓":"Get Pro"}</button><p class="xs" style="text-align:center;opacity:.7;margin-top:10px">Card · Bank transfer · USSD</p></div></div>`}
+function applied(){
+ const n=APPS.length,cnt=ST.map((_,k)=>APPS.filter(a=>state.stage[a.id]>=k).length);
+ const iv=APPS.filter(a=>state.stage[a.id]===2).length,of=cnt[3];
+ const col=['sky','apricot','lilac','mint'];
+ return shell('Applied',`<div class="phead"><div><span class="mono">Applied · ${n} active</span><h1 class="two"><span class="lead">${n} application${n===1?'':'s'},</span><br>${of?`${of} offer${of>1?'s':''}.`:`${iv} interview${iv===1?'':'s'}.`}</h1></div><a class="btn secondary" href="#/internships">${ms('search')}Find more</a></div>
+ <div class="split r380"><div><div class="stagesum">${ST.map((s,k)=>`<div class="mini ${col[k]}" style="height:auto"><span class="mono c-${col[k]}">${s}</span><b>${cnt[k]}</b></div>`).join('')}</div>
+ <div class="tray" style="border-radius:28px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Company and stage</span><span class="mono" style="color:var(--text-2)">Tap a stage to update it</span></div>${APPS.map(arow).join('')}
+ <div class="tray-foot">${ms('lock')}Only you can see this tracker. Companies never see your stages.</div></div></div>
+ <div class="col">${nextUp()}</div></div>`);}
+function arow(a){const s=state.stage[a.id],of=s===3;
+ const pill=of?'<span class="pill green">Offer</span>':s===2?'<span class="pill amber">Interview · 12 Feb</span>':s===1?`<span class="pill grey">Test${a.dates[1]?' · '+a.dates[1].replace('Sat ',''):''}</span>`:'<span class="pill grey">Waiting to hear</span>';
+ return `<div class="arow ${of?'offer':''}"><div class="hd">${coin(a.coin?{coin:a.coin}:{dot:a.dot})}<div class="t"><b>${a.co}</b><span>${a.role} · ${a.when}</span></div>${pill}</div>
+ <div class="track ${of?'of':''}"><span class="fill" style="width:${s*25}%"></span>${ST.map((st,k)=>`<button class="${k<s||of?'d':k===s?'c':''}" data-stage="${a.id}:${k}" aria-label="Move to ${st}"><i>${k<s||of?ms('check'):''}</i>${st}</button>`).join('')}</div>
+ ${a.id==='chevron'&&s===2?`<a class="mentor" href="#/mentors">${'<img src="assets/photos/tunde.jpg" alt="Tunde Adeyemi">'}<div><b>Rehearse it with Tunde, ex-Chevron</b><span>45 min video mock interview · Mon 21 Dec, 4:00 pm</span></div>${ms('chevron_right')}</a>`:''}</div>`;}
+function nextUp(){const s=state.stage.chevron;
+ const card=s===2?`<div class="next gs">${guil(380,300,20,.13)}${ros(230,'right:-80px;top:-80px')}<span class="mono">Up next · in 8 weeks</span><div class="row"><span class="cal"><span class="m">Feb</span><b>12</b><span class="w">Fri</span></span><div><h3>Chevron panel interview</h3><p>10:00 am · Lekki, Lagos</p></div></div>
+  <a class="btn secondary block" href="#/prep" data-gomock>${ms('mic')}Practise interview questions</a></div>`
+  :`<div class="next gs">${guil(380,240,16,.13)}<span class="mono">Up next</span><h3>${s===3?'Accept your Chevron offer':'Nothing scheduled'}</h3><p>${s===3?'Reply within 7 days and ask HR for your start date.':'Move a company to Interview to plan for it here.'}</p></div>`;
+ return card+`<div class="box"><h3>Before the interview</h3><div class="chk">
+ <div><i class="ok">${ms('check')}</i>Passed the aptitude test<span class="mono plain">72%</span></div>
+ <div><i class="${state.bookings.some(b=>b.m==='tunde')?'ok':''}">${state.bookings.some(b=>b.m==='tunde')?ms('check'):''}</i>Mock interview with Tunde<span class="mono plain">Mon 21 Dec</span></div>
+ <div><i></i>Read Chevron’s NMA brief<span class="mono plain">10 min</span></div>
+ <div><i></i>Prepare 3 STAR stories<span class="mono plain">Prep</span></div></div></div>`;}
 
-V.signup=()=>head(signedIn()?"Your profile":"Create your account","GetIN works with your university to bring you verified, paid internships.")+`
- <form id="su" class="card" style="max-width:560px" novalidate>
- ${signedIn()?`<p class="sm mu">Signed in as <b>${esc(ACC.email())}</b></p>`:`<label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" required placeholder="you@students.unilorin.edu.ng">
- <label for="a-pw">Password</label><div class="row"><input id="a-pw" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"><button type="button" class="btn bg" style="min-height:48px" onclick="GI.pw('a-pw',this)">Show</button></div>
- <label for="a-pw2">Confirm password</label><input id="a-pw2" type="password" autocomplete="new-password" required>
- <hr style="border:none;border-top:1px solid var(--ln);margin:20px 0 4px">`}
- <label for="f-name">Full name</label><input id="f-name" required value="${esc(S.user?.name)}">
- <label for="f-uni">University</label><select id="f-uni">${UNIS.map(u=>`<option ${S.user?.uni===u?"selected":""}>${u}</option>`).join("")}</select>
- <label for="f-course">Course</label><select id="f-course">${COURSES.map(c=>`<option ${S.user?.course===c?"selected":""}>${c}</option>`).join("")}</select>
- <div class="grid2"><div><label for="f-level">Level</label><select id="f-level">${[200,300,400,500].map(l=>`<option value="${l}" ${+S.user?.level===l?"selected":""}>${l}L</option>`).join("")}</select></div>
- <div><label for="f-cgpa">Class of degree (current)</label><select id="f-cgpa">${Object.entries(CG).map(([k,v])=>`<option value="${k}" ${+S.user?.cgpa===+k?"selected":""}>${v}</option>`).join("")}</select></div></div>
- <div class="card" style="background:var(--m);border:none;margin-top:16px"><b style="color:var(--g)">Partner school</b><p class="sm mu">UNILORIN engineering students get their first month of Pro free.</p></div>
- <p class="sm" id="su-err" role="alert" style="color:var(--red);margin-top:12px"></p>
- <label class="row sm" style="font-weight:500">${signedIn()?"":'<input type="checkbox" id="a-terms" required style="width:auto"> I agree to GetIN using my details to match me with internships.'}</label>
- <button class="btn bp w100" style="margin-top:12px">${signedIn()?(S.user?"Save profile":"Save and continue"):"Create account"}</button></form>
- ${signedIn()?"":`<p class="sm" style="margin-top:14px">Already have an account? <a class="dl-open" href="#signin">Sign in</a></p>`}
- ${LIVE?"":'<p class="note">Demo mode: accounts are saved on this device until GetIN connects its account service.</p>'}</div>`;
-V.signin=()=>head("Welcome back","Sign in to see your internships, saved items and applications on any device.")+`
- <form id="si" class="card" style="max-width:480px" novalidate>
- <label for="s-email">Email</label><input id="s-email" type="email" autocomplete="email" required>
- <label for="s-pw">Password</label><div class="row"><input id="s-pw" type="password" autocomplete="current-password" required><button type="button" class="btn bg" style="min-height:48px" onclick="GI.pw('s-pw',this)">Show</button></div>
- <p class="sm" id="si-err" role="alert" style="color:var(--red);margin-top:12px"></p>
- <button class="btn bp w100" style="margin-top:8px">Sign in</button>
- <button type="button" class="btn bg w100" onclick="GI.forgot()">Forgot password?</button></form>
- <p class="sm" style="margin-top:14px">New to GetIN? <a class="dl-open" href="#signup">Create an account</a></p>
- ${LIVE?"":'<p class="note">Demo mode: accounts are saved on this device until GetIN connects its account service.</p>'}</div>`;
+function authAside(up){return `<aside class="aside"><p class="q">${up?'<span>UNILORIN engineers get</span><br>their first month of Pro free.':'<span>Pick up where</span><br>you left off.'}</p>
+ <div class="obj">${spass()}</div>
+ <div class="who"><span class="faces">${['ada','tunde','kelechi','femi'].map(p=>`<img src="assets/photos/${p}.jpg" alt="">`).join('')}</span><span>1,240 UNILORIN engineers already in</span></div></aside>`;}
+function signin(){return `<div class="auth"><div class="fside"><div class="top">${lockup()}<a class="sw" href="#/signup">New to GetIN? <b>Create an account</b></a></div>
+ <form id="fsi" novalidate><span class="mono">Sign in</span><h1 class="two"><span class="lead">Welcome</span><br>back, engineer.</h1><p class="lede">See your internships, saved roles and applications on any device.</p>
+ <div class="fld2"><label for="si-e">School email</label><div class="inp"><input id="si-e" type="email" placeholder="you@students.unilorin.edu.ng" value="tolu.bakare@students.unilorin.edu.ng" autocomplete="email"></div></div>
+ <div class="fld2"><label for="si-p">Password</label><div class="inp"><input id="si-p" type="password" placeholder="At least 8 characters" autocomplete="current-password"><button type="button" class="eye" data-eye="si-p">Show</button></div></div>
+ <div class="ferr" id="si-err"></div>
+ <button class="btn primary l block" type="submit">Sign in ${ms('arrow_forward')}</button>
+ <p class="flink"><button type="button" data-forgot>Forgot password?</button></p>
+ ${LIVE?'<p class="demo">We’ll send you an email to confirm your address.</p>':'<p class="demo">Test mode: your account is saved on this device only.</p>'}</form></div>${authAside(false)}</div>`;}
+function signup(){const sel=(id,o,v)=>`<label class="select f"><select id="${id}">${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>${ms('expand_more','r')}</label>`;
+ return `<div class="auth"><div class="fside"><div class="top">${lockup()}<a class="sw" href="#/signin">Already have an account? <b>Sign in</b></a></div>
+ <form id="fsu" novalidate><span class="mono">Create your account · 1 minute</span><h1 class="two"><span class="lead">Find the internship.</span><br>Get in.</h1>
+ <div class="fld2"><label for="su-n">Full name</label><div class="inp"><input id="su-n" placeholder="Tolu Bakare" autocomplete="name"></div></div>
+ <div class="fld2"><label for="su-e">School email</label><div class="inp"><input id="su-e" type="email" placeholder="you@students.unilorin.edu.ng" autocomplete="email"></div></div>
+ <div class="fld2"><label for="su-p">Password</label><div class="inp"><input id="su-p" type="password" placeholder="At least 8 characters" autocomplete="new-password"><button type="button" class="eye" data-eye="su-p">Show</button></div></div>
+ <div class="fld2"><label>University</label>${sel('su-u',['University of Ilorin (UNILORIN)','University of Lagos (UNILAG)','University of Ibadan (UI)','Obafemi Awolowo University (OAU)','Federal University of Technology, Akure (FUTA)','Other Nigerian university'],'University of Ilorin (UNILORIN)')}</div>
+ <div class="two-c"><div class="fld2"><label>Course</label>${sel('su-c',['Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Chemical Engineering','Civil Engineering','Computer Engineering','Biomedical Engineering','Agricultural Engineering'],'Mechanical Engineering')}</div>
+ <div class="fld2"><label>Class of degree</label>${sel('su-g',['First Class','Second Class Upper (2:1)','Second Class Lower (2:2)','Third Class / Pass'],'Second Class Upper (2:1)')}</div></div>
+ <div class="fld2"><label>Level</label><div class="lvl">${['200L','300L','400L','500L'].map(l=>`<button type="button" class="${state.lvl===l?'on':''}" data-lvl="${l}">${l}</button>`).join('')}</div></div>
+ <div class="partner" id="partner">${ms('verified')}<div><b>Partner school</b><span>UNILORIN engineering students get their first month of Pro free.</span></div></div>
+ <label class="agree"><input type="checkbox" id="su-a">I agree to GetIN using my course and level to match me with internships.</label>
+ <div class="ferr" id="su-err"></div>
+ <button class="btn primary l block" type="submit">Create account ${ms('arrow_forward')}</button>
+ <p class="demo">Demo mode: nothing leaves this browser.</p></form></div>${authAside(true)}</div>`;}
 
-V.explore=()=>{const f=GI.f||"all";let list=JOBS.filter(j=>f==="all"||(f==="open"&&j.open)||(f==="me"&&qualifies(j))||(f==="saved"&&S.saved.includes(j.id)));
- return head("Internships for engineering undergraduates","Real openings, checked 18 Dec 2026. Always confirm dates on the official site.")+
- `${S.user?"":`<div class="card" style="background:var(--ys);border:none;margin-bottom:14px">Sign up to see which internships you qualify for. <a class="btn bg" href="#signup">Sign up</a></div>`}
- <div class="row wrapf" style="margin:8px 0 16px">${[["all","All"],["open","Open now"],["me","I qualify"],["saved","Saved"]].map(([k,l])=>`<button class="chip ${f===k?"on":""}" onclick="GI.filt('${k}')">${l}</button>`).join("")}</div>
- <div class="grid2">${list.map(j=>{const q=qualifies(j);return `<div class="card" style="cursor:pointer" onclick="GI.job('${j.id}')"><div class="row"><div class="av">${j.i}</div><div style="flex:1"><b>${j.co}</b><div class="sm mu">${j.role} · ${j.city}</div></div><button class="bg btn" style="min-height:44px;padding:4px 10px;font-size:20px" aria-label="Save" onclick="event.stopPropagation();GI.star('${j.id}')">${S.saved.includes(j.id)?"★":"☆"}</button></div>
- <div class="row wrapf" style="margin-top:10px;gap:6px"><span class="tag tp">${j.pay}</span><span class="tag tg">${j.dur}</span>${q===true?'<span class="tag tg">✓ You qualify</span>':q===false?'<span class="tag tr">Not eligible</span>':""}<span class="xs ${j.open?"dl-open":"dl-closed"}">${j.dl}</span></div></div>`}).join("")||'<p class="mu">Nothing here yet.</p>'}</div>
- <div class="card" style="background:var(--d);color:#fff;margin-top:18px"><div class="row sb wrapf"><div><b>500+ engineering placement companies</b><div class="sm" style="color:var(--y)">Search them all by state and course with Pro</div></div><a class="btn by" href="#directory">Open directory</a></div></div></div>`};
+function checkout(){const M=[['Card','credit_card','Visa, Mastercard or Verve','sky'],['Bank transfer','account_balance','From any Nigerian bank app','apricot'],['USSD','dialpad','*737#, *894# and others','lilac']];
+ if(state.paid)return `<div class="paid"><span class="stamp">${ros(160,'left:-20px;top:-20px',.25)}${ms('check')}</span><h2 class="two"><span class="lead">You’re on Pro.</span><br>Go get in.</h2><p>Past questions, mentors, mock interviews and all 505 companies are unlocked until 31 Jul 2027.</p>
+ <div class="rcpt"><div><span>Plan</span><b>GetIN Pro · 2nd semester</b></div><div><span>Paid with</span><b>${state.pay}</b></div><div><span>Amount</span><b>₦1,000</b></div><div><span>Receipt</span><b class="mono plain" style="color:var(--ink)">№ 0418 · 18 Dec 2026</b></div></div>
+ <a class="btn primary l block" href="#/prep" data-closem>Start practising ${ms('arrow_forward')}</a></div>`;
+ return `<div class="hd"><div><span class="mono">Upgrade · 2026/27 second semester</span><h2 class="two" style="margin-top:8px"><span class="lead">One semester,</span><br>everything unlocked.</h2></div><button class="ib" data-closem aria-label="Close">${ms('close')}</button></div>
+ <div class="passw">${spass()}</div>
+ <div class="pm">${M.map(([m,i,d,c])=>`<label class="${state.pay===m?'on':''}" data-pay="${m}"><input type="radio" name="pm" ${state.pay===m?'checked':''}><span class="pi mini ${c}" style="height:40px">${ms(i)}</span><span class="t"><b>${m}</b><span>${d}</span></span><span class="r"></span></label>`).join('')}</div>
+ <button class="btn primary l block" data-paynow>Pay ₦1,000 ${ms('lock')}</button>
+ <p class="demo" style="text-align:center">Demo checkout: no money is taken.</p>`;}
+function openCheckout(){state.paid=false;$('#sheet').innerHTML=checkout();$('#scrim').classList.add('open');}
+function closeModal(){$('#scrim').classList.remove('open');}
+function profilePop(){if(!signedIn())return `<div class="pr">${avatar()}<div><b>You’re not signed in</b><span>You’re looking at a sample profile.</span></div></div><a href="#/signin">${ms('person')}Sign in</a><a href="#/signup">${ms('edit')}Create an account</a>`;
+ return `<div class="pr">${avatar()}<div><b>${esc(ME.name)}</b><span>${shortCourse(ME.course)} · ${ME.level} · ${GSHORT[ME.grade]||''}<br>${esc(ME.school)}</span><span style="font-size:12px">${esc(ACC.email()||'')}</span></div></div>
+ <div class="pplan ${state.pro?'pro':''}">${ms(state.pro?'workspace_premium':'person')}<span>${state.pro?'<b>Pro</b> until 31 Jul 2027':'<b>Free plan</b>'}</span>${state.pro?'':'<button data-upgrade>Upgrade</button>'}</div>
+ <button class="pb" data-toast="Alerts on for new openings in ${esc(ME.course)}">${ms('notifications')}Opening alerts</button><hr><a href="#/" data-signout>${ms('logout')}Sign out</a>`;}
 
-V.directory=()=>head("Placement directory","500+ engineering placement companies from the GetIN list, across Nigeria and the UK.")+`
- <div class="grid3" style="margin-bottom:14px"><input id="dq" placeholder="Search company or area" aria-label="Search directory" value="${esc(GI.dq||"")}"><select id="ds" aria-label="State"><option value="">All states</option></select><select id="dc" aria-label="Course"><option value="">All courses</option></select></div>
- <p class="sm mu" id="dcount">Loading…</p><div id="dlist" class="stack" style="margin-top:12px"></div>
- <p class="note">Names and addresses come from a 2023 SIWES placement list and may have changed. Personal phone numbers are not shown.</p></div>`;
-async function drawDir(){const d=await loadDir();const ds=$("#ds"),dc=$("#dc");if(!ds)return;
- if(ds.options.length<2){[...new Set(d.map(x=>x.s).filter(Boolean))].sort().forEach(s=>ds.add(new Option(s,s)));[...new Set(d.map(x=>x.k))].sort().forEach(s=>dc.add(new Option(s,s)));ds.value=GI.ds||"";dc.value=GI.dc||""}
- const q=($("#dq").value||"").toLowerCase();GI.dq=$("#dq").value;GI.ds=ds.value;GI.dc=dc.value;
- const r=d.filter(x=>(!ds.value||x.s===ds.value)&&(!dc.value||x.k===dc.value)&&(x.n+" "+x.c+" "+x.a).toLowerCase().includes(q));
- $("#dcount").textContent=`${r.length} companies${S.pro?"":" · showing 5 free"}`;
- const row=x=>`<div class="card"><div class="row sb wrapf"><div><b>${esc(x.n)}</b><div class="sm mu">${esc(x.c)}${x.s?", "+esc(x.s):""} · ${esc(x.k)}</div><div class="xs mu">${esc(x.a)}</div></div>${S.pro?`<button class="btn bs" style="min-height:40px" data-n="${esc(x.n)}">Email template</button>`:""}</div></div>`;
- const free=r.slice(0,5).map(row).join(""),rest=r.slice(5,S.pro?200:8).map(row).join("");
- $("#dlist").innerHTML=free+(S.pro?rest+(r.length>200?`<p class="sm mu">Showing 200 of ${r.length}. Narrow your search.</p>`:""):(r.length>5?lockBox(rest,`${r.length-5} more companies with Pro`):""));
- $("#dlist").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>GI.tpl(b.dataset.n))}
+/* ---------------- Saving ---------------- */
+function hydrate(){const on=signedIn();ME=on&&S.user?{...DEMO_ME,...S.user}:{...DEMO_ME};
+ state.pro=!!S.pro&&on;state.saved=new Set(on?S.saved:['shell']);state.bookings=on?[...S.bookings]:[{m:'tunde',s:2}];
+ state.course=ME.course;
+ if(on){APPS=S.apps.map(a=>{const j=JOBS.find(x=>x.id===a.id)||{};return {id:a.id,co:j.co,coin:j.coin,dot:j.dot,role:j.role,place:j.place,when:'Applied '+a.d,dates:[a.d,'','','']};});state.stage={...S.stage};}
+ else{APPS=SAMPLE_APPS;state.stage={chevron:2,schneider:1,dangote:0};}}
+function persist(){if(!signedIn())return;S.pro=state.pro;S.saved=[...state.saved];S.bookings=state.bookings;S.stage=state.stage;store();}
+const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 
-V.prep=()=>{const inner=`<div class="card"><div class="row sb"><b>Aptitude practice · ${QS.length} questions</b><span class="sm mu">Best: ${S.best||0}/${QS.length}</span></div><div class="bar" style="margin:10px 0"><i style="width:${(S.best||0)/QS.length*100}%"></i></div><div id="quiz"></div></div>`;
- return head("Prep","Practise the kinds of questions engineering internship tests use: numerical, mechanical, verbal and logical.")+(S.pro?inner:lockBox(inner,"Aptitude practice is a Pro feature"))+
- `<h3 style="margin-top:28px">Mock interview</h3><p class="sm mu">Answer common internship interview questions and get instant feedback on structure.</p>`+(S.pro?`<div class="card" id="mock" style="margin-top:12px"></div>`:lockBox('<div style="height:120px"></div>',"Mock interviews are a Pro feature"))+
- `<p class="note">Practice questions are written by GetIN to match common test styles, not copied from any company's test.</p></div>`};
-let QI=0,SC=0;function drawQuiz(){const el=$("#quiz");if(!el)return;
- if(QI>=QS.length){S.best=Math.max(S.best||0,SC);save();el.innerHTML=`<h3>You scored ${SC}/${QS.length}</h3><p class="mu sm">${SC>=6?"Strong. You're test-ready.":"Keep practising: aim for 6 or more."}</p><button class="btn bp" style="margin-top:12px" id="again">Try again</button>`;$("#again").onclick=()=>{QI=0;SC=0;drawQuiz()};return}
- const q=QS[QI];el.innerHTML=`<p class="xs" style="color:var(--br);font-weight:700">QUESTION ${QI+1} OF ${QS.length} · ${q.t.toUpperCase()}</p><p style="font-weight:600;margin:6px 0">${q.q}</p>${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}<p id="exp" class="sm mu" style="margin-top:10px"></p>`;
- el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;el.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.i===q.a)x.classList.add("right")});if(i!==q.a)b.classList.add("wrong");else SC++;
-  $("#exp").innerHTML=q.e+`<br><button class="btn bp" style="margin-top:10px" id="nx">${QI<QS.length-1?"Next question":"See score"}</button>`;$("#nx").onclick=()=>{QI++;drawQuiz()}})}
-let MI=0;function drawMock(){const el=$("#mock");if(!el)return;
- if(MI>=MOCKQ.length){const a=S.mock||[];const avg=a.length?Math.round(a.reduce((s,x)=>s+x.sc,0)/a.length):0;el.innerHTML=`<h3>Interview complete · ${avg}/4 average</h3><p class="sm mu">Scores reward clear structure: situation, task, action and result, with a measurable outcome.</p><button class="btn bp" style="margin-top:12px" id="mag">Start again</button>`;$("#mag").onclick=()=>{MI=0;S.mock=[];save();drawMock()};return}
- el.innerHTML=`<p class="xs" style="color:var(--br);font-weight:700">QUESTION ${MI+1} OF ${MOCKQ.length}</p><p style="font-weight:600;margin:6px 0 10px">“${MOCKQ[MI]}”</p><label for="ans">Your answer</label><textarea id="ans" rows="5" placeholder="Situation, task, action, result…"></textarea><button class="btn bp" style="margin-top:10px" id="sub">Get feedback</button><div id="fb"></div>`;
- $("#sub").onclick=()=>{const t=$("#ans").value.trim();const w=t.split(/\s+/).filter(Boolean).length;const L=t.toLowerCase();
-  const ck=[["Enough detail (60+ words)",w>=60],["Sets the scene",/when|during|at my|in my|while/.test(L)],["Shows your action",/\bi (led|built|designed|fixed|solved|organi[sz]ed|calculated|tested|made|decided|worked)/.test(L)],["Gives a result",/\d|result|so that|which led|saved|improved|reduced|increased/.test(L)]];
-  const sc=ck.filter(c=>c[1]).length;S.mock=[...(S.mock||[]),{q:MI,sc}];save();
-  $("#fb").innerHTML=`<div class="card" style="margin-top:12px;background:var(--c)"><b>${sc}/4</b> ${ck.map(c=>`<div class="sm">${c[1]?"✓":"✗"} ${c[0]}</div>`).join("")}<button class="btn bp" style="margin-top:10px" id="mn">Next question</button></div>`;$("#mn").onclick=()=>{MI++;drawMock()}}}
+/* ---------------- Router + events ---------------- */
+function render(){persist();const r=location.hash.replace('#','')||'/';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
+ if(r==='/internships'){$('#root').innerHTML=internships();}
+ else if(r==='/directory'){$('#root').innerHTML=directory();dirRender();}
+ else if(r==='/universities'){$('#root').innerHTML=universities();calcUpdate();}
+ else if(r==='/prep'){$('#root').innerHTML=prep();}
+ else if(r==='/mentors'){$('#root').innerHTML=mentors();}
+ else if(r==='/applied'){$('#root').innerHTML=applied();}
+ else if(r==='/signin'){$('#root').innerHTML=signin();}
+ else if(r==='/signup'){$('#root').innerHTML=signup();}
+ else if(r==='calc'){return;}
+ else {$('#root').innerHTML=home();initHome();}}
+function initHome(){
+ const st=$('#stage'),ps=$('#pass');
+ st.addEventListener('pointermove',e=>{const b=st.getBoundingClientRect();const x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;ps.style.transform=`rotate(${3+x*6}deg) rotateX(${-y*8}deg) rotateY(${x*10}deg)`;});
+ st.addEventListener('pointerleave',()=>ps.style.transform='rotate(3deg)');
+ const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target,to=+el.dataset.count,t0=performance.now();io.unobserve(el);setTimeout(()=>el.textContent=to+el.dataset.suf,1000);
+  const step=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e)+el.dataset.suf;if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}),{threshold:.6});
+ document.querySelectorAll('[data-count]').forEach(el=>io.observe(el));}
+function refreshJobs(){persist();$('#jlist').innerHTML=jobRows();$('#detail').innerHTML=detail();document.querySelectorAll('[data-filter]').forEach(c=>c.classList.toggle('on',c.dataset.filter===state.filter));
+ const sv=document.querySelector('[data-filter="saved"] sup');if(sv)sv.textContent=state.saved.size;}
 
-V.mentors=()=>{const inner=`<div class="grid3">${MENTORS.map((m,k)=>`<div class="card"><div class="row"><div class="av" style="background:${m.c};color:#fff;border-radius:50%">${m.i}</div><div><b>${m.n}</b><div class="xs mu">${m.r}</div></div></div><span class="tag tg" style="margin-top:10px">${m.t}</span><div class="row wrapf" style="gap:6px;margin-top:12px">${SLOTS.map(s=>`<button class="slot" data-m="${k}" data-s="${s}">${s}</button>`).join("")}</div></div>`).join("")}</div>
- <h3 style="margin-top:24px">Your bookings</h3><div id="bk" class="stack" style="margin-top:10px">${(S.bookings||[]).map(b=>`<div class="card row sb"><span><b>${esc(b.m)}</b> · ${esc(b.s)}</span><button class="btn bg" data-x="${esc(b.m+b.s)}">Cancel</button></div>`).join("")||'<p class="sm mu">No sessions booked yet.</p>'}</div>`;
- return head("Mentors","Book a 20-minute session with a student who got in.")+(S.pro?inner:lockBox(inner,"Mentor sessions are a Pro feature"))+`<p class="note">Sample mentor profiles for the pilot.</p></div>`};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-toast],[data-filter],[data-job],[data-save],[data-tpl],[data-close],[data-copy],[data-mail]');if(!t)return;
+ if(t.dataset.toast){toast(t.dataset.toast);return;}
+ if(t.dataset.filter){state.filter=t.dataset.filter;refreshJobs();return;}
+ if(t.dataset.job){state.sel=t.dataset.job;refreshJobs();return;}
+ if(t.dataset.save){const id=t.dataset.save;state.saved.has(id)?state.saved.delete(id):state.saved.add(id);refreshJobs();toast(state.saved.has(id)?'Saved':'Removed from saved');return;}
+ if(t.dataset.tpl!==undefined){if(!state.pro){openCheckout();return;}state.dsel=+t.dataset.tpl;dirRender();setTimeout(()=>$('#email')?.scrollIntoView({behavior:'smooth',block:'nearest'}),50);return;}
+ if(t.hasAttribute('data-close')){state.dsel=-1;dirRender();return;}
+ const d=DIR[state.dsel];
+ if(t.hasAttribute('data-copy')){const txt='Subject: SIWES placement request, '+shortCourse(ME.course)+'\n\n'+emailBody(d).join('\n\n');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Email copied'),()=>toast('Copy isn’t allowed in this browser'));return;}
+ if(t.hasAttribute('data-mail')){location.href='mailto:?subject='+encodeURIComponent('SIWES placement request, '+shortCourse(ME.course))+'&body='+encodeURIComponent(emailBody(d).join('\n\n'));return;}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='q'){state.q=e.target.value;$('#jlist').innerHTML=jobRows();}
+ if(e.target.id==='dq'){state.dq=e.target.value;dirRender();}
+ if(e.target.type==='range'){state.calc[e.target.dataset.k]=+e.target.value;calcUpdate();}
+});
+document.addEventListener('change',e=>{if(e.target.dataset.sel){state[e.target.dataset.sel]=e.target.value;dirRender();}});
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){const s=$('#q')||$('#dq');if(s){e.preventDefault();s.focus();s.select();}}});
 
-V.applied=()=>{const ids=Object.keys(S.applied||{});const st=["Applied","Test","Interview","Offer"];
- return head("My applications","Tap a stage to update it as you move toward an offer.")+(ids.length?`<div class="stack">${ids.map(id=>{const j=JOBS.find(x=>x.id===id);const n=S.applied[id];return j?`<div class="card"><div class="row sb"><div><b>${j.co}</b><div class="sm mu">${j.role}</div></div><span class="tag ${n>=3?"tp":"tg"}">${st[n]}</span></div><div class="stages">${st.map((s,i)=>`<button aria-label="${s}" class="${i<=n?"on":""}" onclick="GI.stage('${id}',${i})"></button>`).join("")}</div><div class="slbl">${st.map(s=>`<span>${s}</span>`).join("")}</div></div>`:""}).join("")}</div>`:`<div class="card"><p>No applications yet. Open an internship and tap <b>Apply on official site</b> to start tracking it.</p><a class="btn bp" href="#explore" style="margin-top:12px">See internships</a></div>`)+
- (S.alerts?.length?`<h3 style="margin-top:24px">Reopening alerts</h3><div class="stack" style="margin-top:10px">${S.alerts.map(id=>{const j=JOBS.find(x=>x.id===id);return j?`<div class="card row sb"><span>🔔 <b>${j.co}</b> · ${j.dl}</span><button class="btn bg" onclick="GI.alert('${id}')">Remove</button></div>`:""}).join("")}</div>`:"")+"</div>"};
-
-V.university=()=>head("For universities","Fund career support and place more students. GetIN shares revenue with every partner faculty.")+`
- <div class="grid2"><div class="card"><h3>Revenue calculator</h3>
- <label for="u-n">Engineering students</label><input id="u-n" type="number" min="0" value="4000">
- <label for="u-p">Students on Pro (%)</label><input id="u-p" type="number" min="0" max="100" value="10">
- <label for="u-s">University's share (%)</label><input id="u-s" type="number" min="0" max="100" value="20">
- <div class="card" style="background:var(--g);color:#fff;margin-top:16px;border:none"><span class="sm" style="color:var(--y);font-weight:600">Per semester at ₦1,000 per student</span><div id="u-out" style="font-size:22px;font-weight:800;margin-top:4px"></div></div>
- <p class="note">Change the numbers to match your faculty. The share is set in each partnership agreement.</p></div>
- <div class="card"><h3>What partners get</h3><ul style="list-style:none;margin-top:10px">${["A share of every Pro subscription","A dashboard of sign-ups, applications and placements","Students prepared for top engineering employers","Less pressure on an understaffed career office"].map(x=>`<li style="padding:10px 0;border-bottom:1px solid var(--ln)">✓ ${x}</li>`).join("")}</ul>
- <a class="btn bp w100" style="margin-top:18px" href="mailto:partners@getin.example" onclick="GI.toast('Partnership requests open soon');return false">Partner with GetIN</a></div></div></div>`;
-function drawUni(){const f=()=>{const n=+$("#u-n").value||0,p=(+$("#u-p").value||0)/100,s=(+$("#u-s").value||0)/100;const tot=n*p*1000;$("#u-out").innerHTML=`Total ₦${Math.round(tot).toLocaleString("en-NG")}<br><span style="font-size:16px;opacity:.85">University earns ₦${Math.round(tot*s).toLocaleString("en-NG")}</span>`};["u-n","u-p","u-s"].forEach(i=>$("#"+i).oninput=f);f()}
-
-function render(){const h=(location.hash||"#home").slice(1).split("/")[0];const fn=V[h]||V.home;$("#view").innerHTML=fn();nav();window.scrollTo(0,0);
- if(h==="signup")$("#su").onsubmit=async e=>{e.preventDefault();const g=i=>$("#"+i).value;const er=$("#su-err");er.textContent="";const btn=e.target.querySelector("button.bp");
-  const prof={name:g("f-name").trim(),uni:g("f-uni"),course:g("f-course"),level:g("f-level"),cgpa:g("f-cgpa")};
-  if(!prof.name){er.textContent="Enter your full name.";return}
-  try{btn.disabled=true;
-   if(!signedIn()){const em=g("a-email").trim(),p1=g("a-pw"),p2=g("a-pw2");
-    if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent="Enter a valid email address.";return}
-    if(p1.length<8){er.textContent="Use at least 8 characters for your password.";return}
-    if(p1!==p2){er.textContent="The passwords don't match.";return}
-    if(!$("#a-terms").checked){er.textContent="Tick the box to agree before creating your account.";return}
-    await ACC.signUp(em,p1);prof.email=em}
-   else prof.email=ACC.email();
-   const first=!S.user;S.user=prof;save();toast(first?(LIVE?"Account created. Check your email to verify it.":"Welcome to GetIN!"):"Profile saved");location.hash="explore"}
-  catch(x){er.textContent=errMsg(x)}finally{btn.disabled=false}};
- if(h==="signin")$("#si").onsubmit=async e=>{e.preventDefault();const er=$("#si-err");er.textContent="";const btn=e.target.querySelector("button.bp");
-  try{btn.disabled=true;await ACC.signIn($("#s-email").value,$("#s-pw").value);save();toast("Signed in");location.hash=S.user?"explore":"signup"}catch(x){er.textContent=errMsg(x)}finally{btn.disabled=false}};
- if(LIVE&&AU&&!AU.emailVerified&&!$("#vb")){const v=document.createElement("div");v.id="vb";v.className="wrap";v.innerHTML='<div class="card" style="background:var(--ys);border:none;margin-top:16px">Check your inbox to verify your email. <button class="btn bg" onclick="GI.resend()">Resend email</button></div>';$("#view").prepend(v)}
- if(h==="directory"){drawDir();["dq","ds","dc"].forEach(i=>$("#"+i)[i==="dq"?"oninput":"onchange"]=drawDir)}
- if(h==="prep"){QI=0;SC=0;drawQuiz();MI=0;S.mock=[];drawMock()}
- if(h==="mentors")document.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{if(!S.pro)return;const m=MENTORS[+b.dataset.m].n,s=b.dataset.s;if(S.bookings.some(x=>x.m===m&&x.s===s))return;S.bookings.push({m,s});save();toast(`Booked ${m}, ${s}`);render()}),
-  document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{S.bookings=S.bookings.filter(x=>x.m+x.s!==b.dataset.x);save();render()});
- if(h==="university")drawUni()}
-
-const modal=$("#modal"),sheet=$("#sheet");
-function open(html){sheet.innerHTML='<button class="x" aria-label="Close" id="cl">×</button>'+html;modal.classList.add("open");$("#cl").onclick=close}
-function close(){modal.classList.remove("open")}
-modal.onclick=e=>{if(e.target===modal)close()};document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
-
-window.GI={toast,
- filt(k){GI.f=k;render()},
- star(id){S.saved=S.saved.includes(id)?S.saved.filter(x=>x!==id):[...S.saved,id];save();render()},
- alert(id){S.alerts=S.alerts.includes(id)?S.alerts.filter(x=>x!==id):[...S.alerts,id];save();toast(S.alerts.includes(id)?"We'll alert you when it reopens":"Alert removed");close();render()},
- stage(id,i){S.applied[id]=i;save();render()},
- job(id){const j=JOBS.find(x=>x.id===id);const q=qualifies(j);
-  open(`<span class="tag ${j.open?"tg":"tr"}">${j.open?"Open":"Closed"}</span><h3 style="font-size:24px;margin-top:8px">${j.role}</h3><p class="mu">${j.co} · ${j.city}</p>
-  ${q===true?'<div class="card" style="background:var(--m);border:none;margin-top:12px"><b style="color:var(--g)">You qualify ✓</b><p class="sm mu">Your course, level and grade meet the requirements.</p></div>':q===false?'<div class="card" style="background:#FDECEA;border:none;margin-top:12px"><b style="color:var(--red)">You may not qualify</b><p class="sm mu">Check the requirements below against your profile.</p></div>':'<p class="sm" style="margin-top:12px"><a href="#signup" class="dl-open" onclick="document.getElementById(\'modal\').classList.remove(\'open\')">Sign up</a> to check if you qualify.</p>'}
-  <div class="card" style="margin-top:12px"><b>Eligibility</b><p class="sm mu">${j.elig}<br>Documents: ${j.docs}<br>${j.dl}</p></div>
-  <div class="card" style="margin-top:12px"><b>How to apply</b><p class="sm mu">${j.steps.map((s,i)=>`${i+1}. ${s}`).join("<br>")}</p></div>
-  <div class="stack" style="margin-top:16px">${j.open?`<a class="btn bp w100" href="${j.url}" target="_blank" rel="noopener" onclick="GI.track('${j.id}')">Apply on official site</a>`:`<button class="btn bp w100" onclick="GI.alert('${j.id}')">${S.alerts.includes(j.id)?"Remove reopening alert":"Alert me when it reopens"}</button>`}
-  <button class="btn bs w100" onclick="location.hash='prep';document.getElementById('modal').classList.remove('open')">Prepare with GetIN Pro</button>
-  <a class="xs mu" style="text-align:center;display:block" href="${j.url}" target="_blank" rel="noopener">Source</a></div>`)},
- track(id){if(!(id in S.applied)){S.applied[id]=0;save();toast("Added to My applications")}},
- upgrade(){if(!signedIn()){toast("Create an account first");location.hash="signup";close();return}if(S.pro){toast("You're already on Pro");return}
-  open(`<span class="tag tk">PRO</span><h3 style="font-size:24px;margin-top:10px">Upgrade to GetIN Pro</h3><p class="mu">₦1,000 for this semester.</p>
-  <div class="stack" style="margin-top:14px">${["Card","Bank transfer","USSD"].map((m,i)=>`<label class="card row" style="margin:0;cursor:pointer"><input type="radio" name="pm" value="${m}" ${i===0?"checked":""} style="width:auto"> ${m}</label>`).join("")}</div>
-  <div class="card" style="background:var(--ys);border:none;margin-top:14px"><p class="sm"><b>Demo checkout.</b> No money is taken. Payments go live when GetIN connects a payment provider.</p></div>
-  <button class="btn by w100" style="margin-top:14px" id="pay">Pay ₦1,000 (demo)</button>`);
-  $("#pay").onclick=()=>{S.pro=true;save();close();toast("You're on Pro! Everything is unlocked.");render()}},
- tpl(name){const u=S.user||{name:"[Your name]",course:"[Your course]",level:"[level]",uni:"[University]"};
-  const t=`Subject: SIWES industrial training request – ${u.course} student
-
-Dear Hiring Manager,
-
-My name is ${u.name}, a ${u.level}L ${u.course} student at ${u.uni}. I am writing to ask whether ${name} can host me for my Students Industrial Work Experience Scheme (SIWES) placement.
-
-I am keen to apply what I have learned in class to real engineering work, and ${name}'s projects match my interests. I have attached my CV and my school's SIWES letter.
-
-I would be grateful for the chance to discuss a placement at your convenience.
-
-Kind regards,
-${u.name}`;
-  open(`<h3>Email template</h3><p class="sm mu">For ${esc(name)}. Find the company's official HR or careers email on its website.</p><pre class="tpl" id="tp">${esc(t)}</pre><button class="btn bp w100" style="margin-top:12px" id="cp">Copy</button>`);
-  $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(t);toast("Copied")}catch(e){toast("Select the text and copy it")}}},
- profile(){const u=S.user;open(`<h3>${esc(u.name)}</h3><p class="mu sm">${esc(u.course)} · ${esc(u.level)}L · ${esc(CG[u.cgpa])}<br>${esc(u.uni)}</p><p style="margin-top:10px">${S.pro?'<span class="tag tk">PRO</span> Active this semester':'Free plan'}</p>
-  <div class="stack" style="margin-top:16px"><a class="btn bs w100" href="#signup" id="ed">Edit profile</a>${S.pro?"":'<button class="btn by w100" onclick="GI.upgrade()">Upgrade to Pro</button>'}<button class="btn bg w100" id="lo">Sign out</button></div><p class="note">Signed in as ${esc(ACC.email()||"")}</p>`);
-  $("#ed").onclick=close;$("#lo").onclick=async()=>{await ACC.signOut();close();toast("Signed out");location.hash="home";render()}},
- pw(id,b){const i=document.getElementById(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Show":"Hide"},
- async forgot(){const em=$("#s-email").value.trim();const er=$("#si-err");if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent="Type your email above first, then tap Forgot password.";return}try{await ACC.reset(em);er.style.color="var(--g)";er.textContent="If an account uses this email, a reset link is on its way."}catch(x){er.textContent=errMsg(x)}},
- async resend(){try{await ACC.resend();toast("Verification email sent")}catch(x){toast(errMsg(x))}}};
-
-addEventListener("hashchange",render);render();ACC.init();try{navigator.serviceWorker?.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{})}catch(e){}
-
-addEventListener("claude:export",e=>e.detail.setRows("#view",JOBS.map(j=>({Company:j.co,Role:j.role,Location:j.city,Status:j.dl,Eligibility:j.elig,Link:j.url}))));
-}
+function rerenderPrep(){$('#pmain').innerHTML=state.prepTab==='test'?quiz():mock();$('#pside').innerHTML=prepSide();}
+document.addEventListener('click',e=>{
+ const pop=$('#pop');if(pop.classList.contains('open')&&!e.target.closest('#pop,[data-me]'))pop.classList.remove('open');
+ const t=e.target.closest('[data-upgrade],[data-closem],[data-pay],[data-paynow],[data-me],[data-ptab],[data-opt],[data-qnext],[data-qagain],[data-mfb],[data-mnext],[data-magain],[data-mcat],[data-slot],[data-book],[data-cancel],[data-stage],[data-eye],[data-lvl],[data-forgot],[data-signout],[data-gomock]');
+ if(!t){if(e.target.id==='scrim')closeModal();return;}
+ const d=t.dataset;
+ if('upgrade' in d){e.preventDefault();pop.classList.remove('open');if(state.pro){toast('You’re already on Pro');return;}if(!signedIn()){closeModal();location.hash='#/signup';setTimeout(()=>toast('Create a free account first, then upgrade'),80);return;}openCheckout();return;}
+ if('closem' in d){closeModal();if(state.paid)render();return;}
+ if(d.pay){state.pay=d.pay;$('#sheet').innerHTML=checkout();return;}
+ if('paynow' in d){t.disabled=true;t.innerHTML='Processing…';setTimeout(()=>{state.pro=true;state.paid=true;persist();$('#sheet').innerHTML=checkout();},900);return;}
+ if('me' in d){pop.innerHTML=profilePop();pop.classList.toggle('open');return;}
+ if('signout' in d){e.preventDefault();ACC.signOut().then(()=>{hydrate();location.hash='#/';render();toast('Signed out')});return;}
+ if('gomock' in d){state.prepTab='mock';return;}
+ if(d.ptab){state.prepTab=d.ptab;render();return;}
+ if(d.opt!==undefined){const k=+d.opt;state.pick=k;state.res[state.qi]=k===QS[state.qi].a;rerenderPrep();return;}
+ if('qnext' in d){state.qi++;state.pick=-1;rerenderPrep();return;}
+ if('qagain' in d){state.qi=0;state.pick=-1;state.res=[];state.prepTab='test';rerenderPrep();return;}
+ if('mfb' in d){state.ans=$('#ans').value;state.fb=star(state.ans);rerenderPrep();return;}
+ if('mnext' in d){state.mi++;state.ans='';state.fb=null;rerenderPrep();return;}
+ if('magain' in d){state.mi=0;state.ans='';state.fb=null;rerenderPrep();return;}
+ if(d.mcat){state.mcat=d.mcat;render();return;}
+ if(d.slot){const [m,k]=d.slot.split(':');state.slot[m]=state.slot[m]===+k?undefined:+k;render();return;}
+ if(d.book){const m=d.book,k=state.slot[m];if(k===undefined)return;
+  if(!signedIn()){location.hash='#/signup';setTimeout(()=>toast('Create a free account to book a mentor'),80);return;}if(!state.pro&&state.bookings.length>=1){openCheckout();return;}
+  state.bookings.push({m,s:k});state.slot[m]=undefined;const M=MENTORS.find(x=>x.id===m),S=SLOTS[k];render();toast(`Booked ${M.n.split(' ')[0]} · ${S[0]} ${S[1]} Dec, ${S[2]}`);return;}
+ if(d.cancel!==undefined){const b=state.bookings.splice(+d.cancel,1)[0];render();toast(`Cancelled your session with ${MENTORS.find(x=>x.id===b.m).n.split(' ')[0]}`);return;}
+ if(d.stage){const [id,k]=d.stage.split(':');state.stage[id]=+k;render();if(+k===3)toast(`Offer from ${APPS.find(a=>a.id===id).co}. Well done.`);return;}
+ if(d.eye){const i=document.getElementById(d.eye);i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'Show':'Hide';return;}
+ if(d.lvl){state.lvl=d.lvl;document.querySelectorAll('[data-lvl]').forEach(b=>b.classList.toggle('on',b.dataset.lvl===d.lvl));return;}
+ if('forgot' in d){const v=$('#si-e').value.trim();if(!v.includes('@')){$('#si-err').textContent='Enter your email first, then tap Forgot password.';return;}ACC.reset(v).then(()=>toast('Reset link sent to '+v),er=>$('#si-err').textContent=errMsg(er));return;}
+});
+document.addEventListener('input',e=>{if(e.target.id==='ans'){state.ans=e.target.value;const w=state.ans.trim().split(/\s+/).filter(Boolean).length;$('#wc').textContent=`${w} words · aim for 120–200`;const b=document.querySelector('[data-mfb]');if(b)b.disabled=w<5;}
+ if(e.target.closest('.inp'))e.target.closest('.inp').classList.remove('err');});
+document.addEventListener('change',e=>{if(e.target.id==='su-u'){$('#partner').style.display=e.target.value.includes('UNILORIN')?'':'none';}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ const bad=(id,msg,err)=>{document.getElementById(id).closest('.inp').classList.add('err');$(err).textContent=msg;};
+ const busy=(on)=>{const b=f.querySelector('button[type=submit]');if(b){b.disabled=on;b.style.opacity=on?.6:1;}};
+ if(f.id==='fsi'){const em=$('#si-e').value.trim(),pw=$('#si-p').value;if(!em.includes('@'))return bad('si-e','Enter the email you signed up with.','#si-err');if(pw.length<8)return bad('si-p','Passwords are at least 8 characters.','#si-err');
+  busy(true);ACC.signIn(em,pw).then(()=>{hydrate();location.hash='#/internships';render();setTimeout(()=>toast(`Welcome back, ${ME.name.split(' ')[0]}`),60);},er=>{busy(false);$('#si-err').textContent=errMsg(er);});}
+ if(f.id==='fsu'){const n=$('#su-n').value.trim(),em=$('#su-e').value.trim(),pw=$('#su-p').value;
+  if(n.split(/\s+/).length<2)return bad('su-n','Add your first and last name.','#su-err');
+  if(!em.includes('@'))return bad('su-e','Enter a valid email, ideally your school one.','#su-err');
+  if(pw.length<8)return bad('su-p','Use at least 8 characters.','#su-err');
+  if(!$('#su-a').checked){$('#su-err').textContent='Tick the box so we can match you with internships.';return;}
+  const sc=$('#su-u').value.replace(/ \(.*\)/,'');const user={name:n,level:state.lvl,course:$('#su-c').value,grade:$('#su-g').value,school:sc};
+  busy(true);ACC.signUp(em,pw,user).then(()=>{hydrate();if(LIVE)store();location.hash='#/internships';render();const k=JOBS.filter(j=>j.status==='open'&&qualifies(j)).length;setTimeout(()=>toast(`Welcome, ${n.split(' ')[0]}. ${k} open internship${k===1?'':'s'} fit you.`),60);},er=>{busy(false);$('#su-err').textContent=errMsg(er);});}
+});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-alert],[data-markapp]');if(!t)return;
+ if(!signedIn()){location.hash='#/signup';setTimeout(()=>toast('Create a free account to use this'),80);return;}
+ if(t.dataset.alert){const id=t.dataset.alert;S.alerts.includes(id)?S.alerts.splice(S.alerts.indexOf(id),1):S.alerts.push(id);store();refreshJobs();toast(S.alerts.includes(id)?'Alert on. We’ll tell you when it reopens':'Alert off');return;}
+ if(t.dataset.markapp){const id=t.dataset.markapp;if(S.apps.some(a=>a.id===id)){location.hash='#/applied';return;}S.apps.push({id,d:today()});S.stage[id]=0;hydrate();store();refreshJobs();toast('Added to your tracker');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('#pop').classList.remove('open');}});
+window.addEventListener('hashchange',()=>{if(location.hash==='#calc'){document.getElementById('calc')?.scrollIntoView({behavior:'smooth'});return;}render();});
+hydrate();render();ACC.init();
 </script>
 </body>
 </html>
