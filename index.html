@@ -700,6 +700,16 @@ function topnav(active){
  <div class="navr">${signedIn()?`<a class="btn primary" href="#/internships">Open GetIN ${ms('arrow_forward')}</a>`:`<a class="btn ghost" href="#/signin">Log in</a><a class="btn primary" href="#/signup">Get started</a>`}</div></nav>`;}
 const foot=()=>`<footer class="foot"><div class="l">${lockup()}<span>© 2026 GetIN · Putting you on, every step of the way.</span></div><span class="mono">Listings checked 18 Dec 2026</span></footer>`;
 
+/* Survey figures, read live from the Google Sheet (answer columns only, no emails) */
+let SV={n:67,never:82,conn:71,rate:'2.75'};
+const SHEET='https://docs.google.com/spreadsheets/d/1DkHBlGrGApIbVUBihLBuTciPeipYtYpG1gfWZVI_d7c/gviz/tq?tqx=out:csv&tq='+encodeURIComponent('select C,J,L');
+function parseCSV(t){const R=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);R.push(r)}return R}
+async function loadSurvey(){try{const t=await (await fetch(SHEET,{cache:'no-store'})).text();const rows=parseCSV(t).slice(1).filter(r=>r.some(x=>x.trim()));if(!rows.length)return;
+ const n=rows.length,never=rows.filter(r=>/^no$/i.test((r[2]||'').trim())).length;
+ const why=rows.filter(r=>{const x=(r[0]||'').trim();return x&&!/not applicable/i.test(x)});const conn=why.filter(r=>/connection/i.test(r[0])).length;
+ const rt=rows.map(r=>parseFloat(r[1])).filter(x=>x>=1&&x<=5);const avg=rt.reduce((a,b)=>a+b,0)/(rt.length||1);
+ const nv={n,never:Math.round(never/n*100),conn:why.length?Math.round(conn/why.length*100):0,rate:(Math.round(avg*100)/100).toString()};
+ const ch=JSON.stringify(nv)!==JSON.stringify(SV);SV=nv;if(ch&&(location.hash||'#/')==='#/')render();}catch(e){}}
 function home(){return `<div class="site">${topnav()}
 <section class="hero">
  <div>
@@ -724,12 +734,12 @@ function home(){return `<div class="site">${topnav()}
  </div>
 </section>
 <section class="block">
- <span class="mono">From our survey of 67 students</span>
+ <span class="mono">From our survey of ${SV.n} students · live</span>
  <h2 class="two"><span class="lead">Most students never get</span><br>a high-paying internship.</h2>
  <div class="tray stats">
-  <div class="card gs">${ros(240,"right:-70px;top:-70px")}<div class="n" data-count="82" data-suf="%">0%</div><p>have never had one</p></div>
-  <div class="card"><div class="n" data-count="71" data-suf="%">0%</div><p>of those giving a reason lack connections</p></div>
-  <div class="card"><div class="n">2.75<span class="grey">/5</span></div><p>rating for university career services</p></div>
+  <div class="card gs">${ros(240,"right:-70px;top:-70px")}<div class="n" data-count="${SV.never}" data-suf="%">${SV.never}%</div><p>have never had one</p></div>
+  <div class="card"><div class="n" data-count="${SV.conn}" data-suf="%">${SV.conn}%</div><p>of those giving a reason lack connections</p></div>
+  <div class="card"><div class="n">${SV.rate}<span class="grey">/5</span></div><p>rating for university career services</p></div>
  </div>
 </section>
 <section class="block">
@@ -1136,7 +1146,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-alert],[da
  if(t.dataset.markapp){const id=t.dataset.markapp;if(S.apps.some(a=>a.id===id)){location.hash='#/applied';return;}S.apps.push({id,d:today()});S.stage[id]=0;hydrate();store();refreshJobs();toast('Added to your tracker');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('#pop').classList.remove('open');}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#calc'){document.getElementById('calc')?.scrollIntoView({behavior:'smooth'});return;}render();});
-hydrate();render();ACC.init();
+hydrate();render();ACC.init();loadSurvey();setInterval(loadSurvey,300000);
 </script>
 </body>
 </html>
