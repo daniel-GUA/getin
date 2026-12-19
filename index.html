@@ -608,6 +608,10 @@ details.model ul{margin:10px 0 0;padding-left:20px}details.model li{font-size:14
 .insq{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--canvas);margin:6px 0}.insq div{flex:1;min-width:0}.insq b{display:block;font-size:14px}.insq span{display:block;font-size:12px;color:var(--text-2)}
 .insquote{margin:8px 0;padding:12px 14px;border-radius:14px;background:var(--canvas);font-size:14px;line-height:1.5}.insquote .mono{display:block;margin-bottom:4px}.insquote cite{display:block;font-style:normal;font-size:12px;color:var(--text-2);margin-top:6px}
 @media (max-width:980px){.insgrid{grid-template-columns:1fr}}
+.shform h2{font-size:20px;margin:32px 0 6px}.shq{display:flex;flex-direction:column;gap:8px;margin:16px 0;font-weight:500;font-size:15px}.shq small{font-weight:400;color:var(--text-2);font-size:13px}
+.shopts{display:flex;flex-wrap:wrap;gap:8px}.shopt{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--canvas);font-weight:400;font-size:14px;cursor:pointer;border:1px solid transparent}
+.shopt input{accent-color:var(--green);margin:0}.shopt:has(input:checked){background:var(--green-tint);border-color:var(--green)}
+html,body{overflow-x:clip}
 /* ---- legal pages ---- */
 .legal{max-width:760px;margin:0 auto;padding:40px 0 80px}
 .legal h1{font-size:clamp(36px,6vw,56px);margin:16px 0 8px}
@@ -789,7 +793,7 @@ function topnav(active){
  const L=[['Internships','#/internships'],['Directory','#/directory'],['Prep','#/prep'],['Mentors','#/mentors'],['Universities','#/universities']];
  return `<nav class="topnav">${lockup()}<div class="links">${L.map(([l,h])=>`<a href="${h}" class="${l===active?'on':''}">${l}</a>`).join('')}</div>
  <div class="navr">${signedIn()?`<a class="btn primary" href="#/internships">Open GetIN ${ms('arrow_forward')}</a>`:`<a class="btn ghost" href="#/signin">Log in</a><a class="btn primary" href="#/signup">Get started</a>`}</div></nav>`;}
-const foot=()=>`<footer class="foot"><div class="l">${lockup()}<span>© 2026 GetIN · Putting you on, every step of the way.</span></div><div class="fl"><a href="${INS_FORM}" target="_blank" rel="noopener">Interned before? Share your experience</a><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a><span class="mono">Listings checked 19 Dec 2026</span></div></footer>`;
+const foot=()=>`<footer class="foot"><div class="l">${lockup()}<span>© 2026 GetIN · Putting you on, every step of the way.</span></div><div class="fl"><a href="#/share">Interned before? Share your experience</a><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a><span class="mono">Listings checked 19 Dec 2026</span></div></footer>`;
 
 /* Survey figures, read live from the Google Sheet (answer columns only, no emails) */
 let SV={n:67,never:82,conn:71,rate:'2.75'};
@@ -1108,23 +1112,79 @@ const COSETS={
  dangote:{n:'Dangote',dot:'#1C4E9D',qs:['whyco','pumpcomp','cement','downtime','cvexp'],proc:['Aptitude test','Group discussion','One-on-one technical interview based on your CV','Psychometric test'],tip:'Know how cement is made and the basics of pumps and compressors. For the refinery, expect distillation questions.',src:'Candidate reports and interview guides'},
  cern:{n:'CERN',dot:'#1F4E99',qs:['project','whyco','explain','learn'],proc:['Online application: CV, transcript, reference letter, certificate of enrolment','Shortlisting by CERN teams','Sometimes a short interview with a supervisor'],tip:'Your reference letter and project experience matter most. Be ready to talk in depth about your favourite project.',src:'CERN’s posting and candidate reports'}
 };
+
+/* ---------------- Share your internship (form) ---------------- */
+const SH_FOUND=['Company website','LinkedIn','A friend or referral','School SIWES unit','WhatsApp or Telegram group','Job board','Other'];
+const SH_STAGES=['Online application','Aptitude test','Video interview','Group exercise','Panel interview','Technical interview','Document or medical check'];
+const SH_TIME=['Under 2 weeks','2 to 4 weeks','1 to 3 months','Over 3 months'];
+const SH_HELP=['CGPA','A referral or contact','A strong CV','Previous internship or SIWES','Projects','Aptitude test practice','Interview practice','Applying early','My school’s reputation','Leadership or societies','Technical or software skills','Living near the site'];
+function share(){if(state.shDone)return `<div class="site">${topnav()}<article class="legal" style="max-width:640px"><span class="eyebrow"><i></i><span class="mono">Thank you</span></span><h1>You just helped the next intern.</h1><p>Your answers will appear anonymously in GetIN’s Prep section${state.shName?', with your name as you asked':''}. Students will use your questions to practise.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:20px"><button class="btn primary" data-shcopy>${ms('content_copy')}Copy the link for a friend</button><button class="btn secondary" data-shagain>Share another internship</button><a class="btn secondary" href="#/prep">See what interns said</a></div>
+ ${state.shMentor?'<p style="margin-top:20px">You said you’d like to mentor. The GetIN team will email you.</p>':''}</article>${foot()}</div>`;
+ const radio=(name,opts)=>`<div class="shopts">${opts.map(o=>`<label class="shopt"><input type="radio" name="${name}" value="${esc(o)}"><span>${o}</span></label>`).join('')}</div>`;
+ const check=(name,opts,max)=>`<div class="shopts">${opts.map(o=>`<label class="shopt"><input type="checkbox" name="${name}" value="${esc(o)}" ${max?`data-max="${max}"`:''}><span>${o}</span></label>`).join('')}</div>`;
+ const cos=[...new Set([...JOBS.map(j=>j.co),...Object.values(COSETS).map(c=>c.n),'NLNG','NNPC','Seplat Energy','TotalEnergies','Dangote Refinery','Nestlé Nigeria','Nigerian Breweries','Julius Berger','MTN Nigeria'])];
+ return `<div class="site">${topnav()}<article class="legal shform" style="max-width:720px">
+ <span class="eyebrow"><i></i><span class="mono">For past interns · 5 minutes</span></span><h1>How did you get your internship?</h1>
+ <p class="upd">Tell us what really got you in. Students will see your answers without your name or email, unless you ask to be named.</p>
+ <form id="fsh" novalidate>
+ <h2>About your internship</h2>
+ <label class="shq">Which company did you intern with? *<span class="inp"><input name="company" list="shcos" maxlength="80" placeholder="e.g. Shell Nigeria" required></span><datalist id="shcos">${cos.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+ <label class="shq">Role or department<span class="inp"><input name="role" maxlength="80" placeholder="e.g. Maintenance, Mechanical"></span></label>
+ <div class="shq">Year of the internship${radio('year',['2027','2026','2025','2024','Earlier'])}</div>
+ <label class="shq">Your course and level when you applied<span class="inp"><input name="course_level" maxlength="80" placeholder="e.g. Mechanical Engineering, 400L"></span></label>
+ <label class="shq">Your university <small>(kept private)</small><span class="inp"><input name="university" maxlength="120" placeholder="e.g. University of Ilorin"></span></label>
+ <div class="shq">How did you find the opening?${radio('found_via',SH_FOUND)}</div>
+ <h2>How you got in</h2>
+ <div class="shq">Which stages did you go through?${check('stages',SH_STAGES)}</div>
+ <div class="shq">How long from applying to getting the offer?${radio('time_to_offer',SH_TIME)}</div>
+ <div class="shq">Was it paid?${radio('paid',['Yes','No','Prefer not to say'])}</div>
+ <h2>What gave you the advantage</h2>
+ <div class="shq">Pick the 3 things that helped you most${check('helped',SH_HELP,3)}</div>
+ <label class="shq">What one thing made the biggest difference?<textarea name="biggest" maxlength="1500" class="cvta" style="min-height:90px"></textarea></label>
+ <label class="shq">What questions were you asked in the test or interview?<small>Write each question on its own line. Students will practise them.</small><textarea name="questions" maxlength="2000" class="cvta" style="min-height:110px" placeholder="Why do you want to work here?&#10;Walk us through your final-year project."></textarea></label>
+ <label class="shq">What do you wish you’d known before applying?<textarea name="wish" maxlength="1500" class="cvta" style="min-height:80px"></textarea></label>
+ <label class="shq">One piece of advice for a student applying next year<textarea name="advice" maxlength="1500" class="cvta" style="min-height:80px"></textarea></label>
+ <h2>Helping GetIN</h2>
+ <div class="shq">Would you mentor students on GetIN?${radio('mentor_interest',['Yes','Maybe','No'])}</div>
+ <label class="shq">Your email, only if you’d like us to contact you <small>(kept private)</small><span class="inp"><input name="contact_email" type="email" maxlength="120" placeholder="you@example.com"></span></label>
+ <div class="shq">May we show your name with your quotes?<div class="shopts"><label class="shopt"><input type="radio" name="quote" value="no" checked><span>No, keep me anonymous</span></label><label class="shopt"><input type="radio" name="quote" value="yes"><span>Yes, show my name</span></label></div>
+  <span class="inp" id="shnamebox" style="display:none;margin-top:8px"><input name="display_name" maxlength="60" placeholder="Name to show, e.g. Ada O."></span></div>
+ <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+ <label class="agree" style="margin-top:18px"><input type="checkbox" name="consent"> I agree that GetIN can use my answers anonymously to help students prepare, as the <a href="#/privacy" target="_blank">privacy notice</a> explains. *</label>
+ <div class="ferr" id="sh-err"></div>
+ <button class="btn primary l block" type="submit" style="margin-top:12px">Send my answers ${ms('arrow_forward')}</button></form></article>${foot()}</div>`;}
+async function shSubmit(f){const fd=new FormData(f),g=k=>(fd.get(k)||'').toString().trim(),err=$('#sh-err');
+ if(g('website'))return;
+ if(g('company').length<2){err.textContent='Tell us which company you interned with.';return;}
+ if(!fd.get('consent')){err.textContent='Please tick the consent box so we can use your answers.';return;}
+ const em=g('contact_email');if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){err.textContent='That email doesn’t look right.';return;}
+ const row={company:g('company'),role:g('role')||null,year:g('year')||null,course_level:g('course_level')||null,university:g('university')||null,found_via:g('found_via')||null,
+  stages:fd.getAll('stages'),time_to_offer:g('time_to_offer')||null,paid:g('paid')||null,helped:fd.getAll('helped').slice(0,3),biggest:g('biggest')||null,questions:g('questions')||null,
+  wish:g('wish')||null,advice:g('advice')||null,mentor_interest:g('mentor_interest')||null,contact_email:em||null,consent:true,quote_name:g('quote')==='yes'&&!!g('display_name'),display_name:g('display_name')||null};
+ const b=f.querySelector('button[type=submit]');b.disabled=true;b.style.opacity=.6;err.textContent='';
+ try{if(!LIVE||!sb)throw{message:'offline'};const {error}=await sb.from('intern_reports').insert(row);if(error)throw error;
+  state.shDone=true;state.shName=row.quote_name;state.shMentor=row.mentor_interest==='Yes'||row.mentor_interest==='Maybe';INS=null;INSLOAD=false;render();window.scrollTo(0,0);}
+ catch(e){b.disabled=false;b.style.opacity=1;err.innerHTML=e.message==='offline'?`Saving isn’t available right now. You can use our <a href="${INS_FORM}" target="_blank" rel="noopener" style="text-decoration:underline">Google Form</a> instead.`:'Couldn’t send your answers. Check your connection and try again.';}}
+
 /* ---------------- From past interns (Google Form) ---------------- */
 const INS_FORM='https://docs.google.com/forms/d/e/1FAIpQLSfXy62GulqXNQUwhHqbuseWoZrREjELWFuuewdP0O26SdMuNg/viewform';
 const INS_CSV=window.GETIN_INSIGHTS_CSV||''; // published "Public" tab as CSV (consented rows, no emails)
 let INS=null,INSLOAD=false;
-async function loadIns(){if(INSLOAD||!INS_CSV)return;INSLOAD=true;try{const t=await (await fetch(INS_CSV,{cache:'no-store'})).text();
- INS=parseCSV(t).slice(1).filter(r=>(r[0]||'').trim()).map(r=>({co:r[0].trim().replace(/\s+/g,' '),role:r[1]||'',year:r[2]||'',course:r[3]||'',found:r[4]||'',stages:r[5]||'',time:r[6]||'',paid:r[7]||'',helped:r[8]||'',big:r[9]||'',qs:r[10]||'',wish:r[11]||'',adv:r[12]||''}));
- if(state.prepTab==='ins')rerenderPrep();}catch(e){INSLOAD=false;}}
+async function loadIns(){if(INSLOAD||!(LIVE||INS_CSV))return;if(LIVE&&!sb){setTimeout(loadIns,600);return;}INSLOAD=true;try{let A=[];
+ if(LIVE&&sb){const {data,error}=await sb.rpc('get_intern_insights');if(!error&&data)A=data.map(r=>({co:(r.company||'').trim().replace(/\s+/g,' '),role:r.role||'',year:r.year||'',course:r.course_level||'',found:r.found_via||'',stages:(r.stages||[]).join(', '),time:r.time_to_offer||'',paid:r.paid||'',helped:(r.helped||[]).join(', '),big:r.biggest||'',qs:r.questions||'',wish:r.wish||'',adv:r.advice||'',name:r.shown_name||''}));}
+ if(INS_CSV){try{const t=await (await fetch(INS_CSV,{cache:'no-store'})).text();A=A.concat(parseCSV(t).slice(1).filter(r=>(r[0]||'').trim()).map(r=>({co:r[0].trim().replace(/\s+/g,' '),role:r[1]||'',year:r[2]||'',course:r[3]||'',found:r[4]||'',stages:r[5]||'',time:r[6]||'',paid:r[7]||'',helped:r[8]||'',big:r[9]||'',qs:r[10]||'',wish:r[11]||'',adv:r[12]||''})));}catch(e){}}
+ INS=A;if(state.prepTab==='ins'&&location.hash==='#/prep')rerenderPrep();}catch(e){INSLOAD=false;}}
 const coKey=n=>n.toLowerCase().replace(/\b(nigeria|plc|ltd|limited|company|nig)\b/g,'').replace(/[^a-z0-9]/g,'');
 const tally=(rows,f)=>{const c={};rows.forEach(r=>(r[f]||'').split(/,\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>c[x]=(c[x]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]);};
 const insQs=t=>{const m=(t||'').match(/[^?\n.!]{8,}\?/g);return m?m.map(x=>x.trim()):((t||'').trim().length>8?[t.trim()]:[]);};
 function insView(){
- const share=`<div class="mtip" style="margin:0">${ms('campaign')}<span><b>Interned before?</b> Tell us what got you in. It takes 5 minutes and helps the next set of students. <a href="${INS_FORM}" target="_blank" rel="noopener" style="text-decoration:underline">Share your experience</a></span></div>`;
- if(!INS_CSV||!INS||!INS.length){if(INS_CSV&&!INS)loadIns();
+ const share=`<div class="mtip" style="margin:0">${ms('campaign')}<span><b>Interned before?</b> Tell us what got you in. It takes 5 minutes and helps the next set of students. <a href="#/share" style="text-decoration:underline">Share your experience</a></span></div>`;
+ const SRC=LIVE||INS_CSV;if(!SRC||!INS||!INS.length){if(SRC&&!INS)loadIns();
   return `<div class="qcard mock"><div class="qtop"><div class="who"><span class="mface" style="width:40px;height:40px;font-size:16px">${ms('forum')}</span><div><b>From past interns</b><span>Real experiences, shared anonymously</span></div></div></div>
-  <h2 class="two" style="font-size:34px"><span class="lead">${INS_CSV&&!INS?'Loading what past interns said…':'No answers yet.'}</span><br>${INS_CSV&&!INS?'':'Be the first to share.'}</h2>
+  <h2 class="two" style="font-size:34px"><span class="lead">${SRC&&!INS?'Loading what past interns said…':'No answers yet.'}</span><br>${SRC&&!INS?'':'Be the first to share.'}</h2>
   <p style="color:var(--text-2)">Past interns are telling us what gave them the advantage, the questions they were asked and what they wish they’d known. Their answers will show up here, grouped by company.</p>${share}
-  <a class="btn primary" style="align-self:flex-start" href="${INS_FORM}" target="_blank" rel="noopener">Share your internship experience ${ms('north_east')}</a></div>`;}
+  <a class="btn primary" style="align-self:flex-start" href="#/share">Share your internship experience ${ms('arrow_forward')}</a></div>`;}
  const cos={};INS.forEach(r=>{const k=coKey(r.co);(cos[k]=cos[k]||{n:r.co,rows:[]}).rows.push(r);});
  const keys=Object.keys(cos).sort((a,b)=>cos[b].rows.length-cos[a].rows.length),f=state.insco&&cos[state.insco]?state.insco:'all';
  const R=f==='all'?INS:cos[f].rows,n=R.length,lock=!state.pro;
@@ -1132,7 +1192,7 @@ function insView(){
  const paidAns=R.filter(r=>/^(yes|no)$/i.test(r.paid.trim())),paidPct=paidAns.length?Math.round(paidAns.filter(r=>/^yes$/i.test(r.paid.trim())).length/paidAns.length*100):null;
  const tm=tally(R,'time')[0],qs=[];R.forEach((r,ri)=>insQs(r.qs).forEach(q=>qs.push({q,r})));
  const quotes=R.flatMap(r=>[['Biggest difference',r.big],['Wish I’d known',r.wish],['Advice',r.adv]].filter(x=>(x[1]||'').trim().length>5).map(([k,v])=>({k,v,r})));
- const who=r=>esc([r.role,r.co,r.year].filter(Boolean).join(', '));
+ const who=r=>esc([r.name,r.role,r.co,r.year].filter(Boolean).join(', '));
  const lim=(arr,k)=>lock?arr.slice(0,k):arr;
  return `<div class="qcard mock"><div class="qtop"><div class="who"><span class="mface" style="width:40px;height:40px;font-size:16px">${ms('forum')}</span><div><b>From past interns</b><span>${INS.length} shared their experience</span></div></div></div>
  <div class="chips" style="margin:0"><button class="chip ${f==='all'?'on':''}" data-insco="all">All<sup>${INS.length}</sup></button>${keys.map(k=>`<button class="chip ${f===k?'on':''}" data-insco="${k}">${esc(cos[k].n)}<sup>${cos[k].rows.length}</sup></button>`).join('')}</div>
@@ -1381,7 +1441,7 @@ function privacy(){return `<div class="site">${topnav()}<article class="legal">
 <tr><td>Name and email address</td><td>To create your account, sign you in and send account emails</td></tr>
 <tr><td>University, course, level and class of degree</td><td>To show internships you can apply for and check if you qualify</td></tr>
 <tr><td>Saved internships, applications, alerts and mentor bookings</td><td>To run your tracker, alerts and bookings</td></tr>
-<tr><td>Your plan (Free or Pro) and payment status</td><td>To give you the Pro features you paid for</td></tr></table>
+<tr><td>Your plan (Free or Pro) and payment status</td><td>To give you the Pro features you paid for</td></tr><tr><td>If you share your internship experience: your answers, and your email only if you give it</td><td>To show other students anonymous advice and questions. Your email and university are never shown.</td></tr></table>
 <p>We never see or store your card or bank details. When payments start, the payment provider handles them.</p><p>We don’t collect your phone number, home address, ID numbers or exact location.</p>
 <h2>Our legal basis</h2><ul><li><b>Your consent</b>, which you give when you create an account. You can withdraw it at any time by deleting your account.</li><li><b>Our contract with you</b>, to provide Pro after you pay the access fee.</li></ul>
 <h2>Where your data is kept</h2>${LIVE?'<p>Your account is stored in a secure cloud database run by Supabase, our data processor. Only you can see your own data; GetIN’s team can see it only to run and support the service.</p>':'<p>Right now, while GetIN is being tested, your account is saved <b>only in this browser on this device</b>. When accounts go live, it will be stored in a secure cloud database, and we’ll update this notice first.</p>'}
@@ -1415,7 +1475,7 @@ function persist(){if(!signedIn())return;S.pro=state.pro;S.saved=[...state.saved
 const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 
 /* ---------------- Router + events ---------------- */
-function render(){persist();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
+function render(){persist();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/share':'Share your internship','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
  if(r==='/internships'){$('#root').innerHTML=internships();}
  else if(r==='/directory'){$('#root').innerHTML=directory();dirRender();}
  else if(r==='/universities'){$('#root').innerHTML=universities();calcUpdate();}
@@ -1425,6 +1485,7 @@ function render(){persist();const r=location.hash.replace('#','')||'/';document.
  else if(r==='/signin'){$('#root').innerHTML=signin();}
  else if(r==='/signup'){$('#root').innerHTML=signup();}
  else if(r==='/newpass'){$('#root').innerHTML=`<div class="site">${topnav()}<article class="legal" style="max-width:460px"><h1>Choose a new password</h1><form id="fnp" class="col" style="gap:12px;margin-top:20px"><label class="inp"><input id="np-p" type="password" placeholder="New password (8+ characters)" autocomplete="new-password"></label><label class="inp"><input id="np-p2" type="password" placeholder="Type it again" autocomplete="new-password"></label><div class="ferr" id="np-err"></div><button class="btn primary l block" type="submit">Save new password</button></form></article>${foot()}</div>`;}
+ else if(r==='/share'){$('#root').innerHTML=share();}
  else if(r==='/privacy'){$('#root').innerHTML=privacy();}
  else if(r==='/terms'){$('#root').innerHTML=terms();}
  else if(r==='calc'){return;}
@@ -1440,8 +1501,10 @@ function refreshJobs(){persist();$('#jlist').innerHTML=jobRows();$('#detail').in
  const sv=document.querySelector('[data-filter="saved"] sup');if(sv)sv.textContent=state.saved.size;}
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-mtab],[data-cvgo],[data-cvd],[data-cvclear],[data-cvmentor],[data-kj],[data-klt],[data-kcopy],[data-toast],[data-filter],[data-job],[data-save],[data-tpl],[data-close],[data-copy],[data-mail]');if(!t)return;
+ const t=e.target.closest('[data-shcopy],[data-shagain],[data-mtab],[data-cvgo],[data-cvd],[data-cvclear],[data-cvmentor],[data-kj],[data-klt],[data-kcopy],[data-toast],[data-filter],[data-job],[data-save],[data-tpl],[data-close],[data-copy],[data-mail]');if(!t)return;
  const D=t.dataset;
+ if('shcopy' in D){const u=location.origin+location.pathname+'#/share';navigator.clipboard?.writeText(u).then(()=>toast('Link copied. Send it to a friend who interned.'),()=>toast(u));return;}
+ if('shagain' in D){state.shDone=false;render();return;}
  if(D.mtab){state.mtab=D.mtab;if(location.hash!=='#/mentors'){e.preventDefault();location.hash='#/mentors';}else render();return;}
  if(D.cvd){state.cvd=D.cvd;state.cvt=$('#cvtext').value;state.cvjd=$('#cvjd').value;render();return;}
  if('cvgo' in D){state.cvt=$('#cvtext').value;state.cvjd=$('#cvjd').value;if(wc(state.cvt)<40){toast('Paste or upload your full CV first');return;}state.cvr=cvCheck(state.cvt,state.cvd||discOf(ME.course),state.cvjd);render();return;}
@@ -1461,6 +1524,8 @@ document.addEventListener('click',e=>{
  if(t.hasAttribute('data-mail')){location.href='mailto:?subject='+encodeURIComponent('Internship placement request, '+shortCourse(ME.course))+'&body='+encodeURIComponent(emailBody(d).join('\n\n'));return;}
 });
 document.addEventListener('change',async e=>{
+ if(e.target.name==='quote'){const b=$('#shnamebox');if(b)b.style.display=e.target.value==='yes'?'':'none';return;}
+ if(e.target.dataset&&e.target.dataset.max){const g=document.querySelectorAll(`input[name="${e.target.name}"]:checked`);if(g.length>+e.target.dataset.max){e.target.checked=false;toast(`Pick up to ${e.target.dataset.max}`);}return;}
  if(e.target.dataset&&e.target.dataset.kdoc!==undefined){S.kit=S.kit||{};S.kit[e.target.dataset.kdoc]=e.target.checked;e.target.closest('.cvi').classList.toggle('ok',e.target.checked);store();return;}
  if(e.target.id==='cvfile'){const f=e.target.files[0];if(!f)return;
   try{let txt;if(/\.txt$/i.test(f.name))txt=await f.text();else{toast('Reading your PDF…');txt=await readPdf(f);}
@@ -1529,6 +1594,7 @@ document.addEventListener('input',e=>{if(e.target.id==='ans'){const M=state.mk;M
  if(e.target.id==='mtimeron'){state.mk.timer=e.target.checked;}
  if(e.target.closest('.inp'))e.target.closest('.inp').classList.remove('err');});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='fsh'){shSubmit(f);return;}
  if(f.id==='fnp'){const pw=$('#np-p').value;if(pw.length<8){$('#np-err').textContent='Use at least 8 characters.';return;}if(pw!==$('#np-p2').value){$('#np-err').textContent='The two passwords don’t match.';return;}
   ACC.setPassword(pw).then(async()=>{if(AU)await loadProfile(AU);hydrate();location.hash='#/internships';render();setTimeout(()=>toast('Password changed. You’re logged in.'),60);},er=>$('#np-err').textContent=errMsg(er));return;}
  const bad=(id,msg,err)=>{document.getElementById(id).closest('.inp').classList.add('err');$(err).textContent=msg;};
