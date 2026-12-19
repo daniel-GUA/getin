@@ -1032,7 +1032,7 @@ function nextUp(){const s=state.stage.chevron;
  <div><i></i>Read Chevron’s NMA brief<span class="mono plain">10 min</span></div>
  <div><i></i>Prepare 3 STAR stories<span class="mono plain">Prep</span></div></div></div>`;}
 
-function authAside(up){return `<aside class="aside"><p class="q">${up?'<span>UNILORIN engineers get</span><br>their first month of Pro free.':'<span>Pick up where</span><br>you left off.'}</p>
+function authAside(up){return `<aside class="aside"><p class="q">${up?'<span>Real, paid internships,</span><br>checked against company pages.':'<span>Pick up where</span><br>you left off.'}</p>
  <div class="obj">${spass()}</div>
  <div class="who"><span class="faces">${['ada','tunde','kelechi','femi'].map(p=>`<img src="assets/photos/${p}.jpg" alt="">`).join('')}</span><span>1,240 UNILORIN engineers already in</span></div></aside>`;}
 function signin(){return `<div class="auth"><div class="fside"><div class="top">${lockup()}<a class="sw" href="#/signup">New to GetIN? <b>Create an account</b></a></div>
@@ -1053,7 +1053,6 @@ function signup(){const sel=(id,o,v)=>`<label class="select f"><select id="${id}
  <div class="two-c"><div class="fld2"><label>Course</label>${sel('su-c',['Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Chemical Engineering','Civil Engineering','Computer Engineering','Biomedical Engineering','Agricultural Engineering'],'Mechanical Engineering')}</div>
  <div class="fld2"><label>Class of degree</label>${sel('su-g',['First Class','Second Class Upper (2:1)','Second Class Lower (2:2)','Third Class / Pass'],'Second Class Upper (2:1)')}</div></div>
  <div class="fld2"><label>Level</label><div class="lvl">${['200L','300L','400L','500L'].map(l=>`<button type="button" class="${state.lvl===l?'on':''}" data-lvl="${l}">${l}</button>`).join('')}</div></div>
- <div class="partner" id="partner">${ms('verified')}<div><b>Partner school</b><span>UNILORIN engineering students get their first month of Pro free.</span></div></div>
  <label class="agree"><input type="checkbox" id="su-a">I agree to the <a href="#/terms" target="_blank">terms</a> and to GetIN using my details as the <a href="#/privacy" target="_blank">privacy notice</a> explains.</label>
  <div class="ferr" id="su-err"></div>
  <button class="btn primary l block" type="submit">Create account ${ms('arrow_forward')}</button>
@@ -1198,7 +1197,6 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='ans'){state.ans=e.target.value;const w=state.ans.trim().split(/\s+/).filter(Boolean).length;$('#wc').textContent=`${w} words · aim for 120–200`;const b=document.querySelector('[data-mfb]');if(b)b.disabled=w<5;}
  if(e.target.closest('.inp'))e.target.closest('.inp').classList.remove('err');});
-document.addEventListener('change',e=>{if(e.target.id==='su-u'){$('#partner').style.display=e.target.value.includes('UNILORIN')?'':'none';}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  const bad=(id,msg,err)=>{document.getElementById(id).closest('.inp').classList.add('err');$(err).textContent=msg;};
  const busy=(on)=>{const b=f.querySelector('button[type=submit]');if(b){b.disabled=on;b.style.opacity=on?.6:1;}};
