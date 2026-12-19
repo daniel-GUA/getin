@@ -577,6 +577,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .dsearch{width:360px}
 .drow .co b{white-space:normal}
 .protag{display:inline-block;font-style:normal;font-family:"Geist Mono",monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:#fff;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px;font-weight:500}
+.mface{display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#fff;font-weight:600;letter-spacing:.02em;flex:none}
+.ph .mface{display:grid}
 /* ---- legal pages ---- */
 .legal{max-width:760px;margin:0 auto;padding:40px 0 80px}
 .legal h1{font-size:clamp(36px,6vw,56px);margin:16px 0 8px}
@@ -893,7 +895,7 @@ function detail(){const j=JOBS.find(x=>x.id===state.sel);const saved=state.saved
  const q3=qual+note+'</div>';
  let lower;
  if(j.tracker&&!signedIn()){lower=`<span class="mono">Your application</span><div class="howto">${j.tracker.map(([s,a,b],i)=>`<div><i class="${s==='ok'?'ok':s}">${s==='ok'?ms('check'):s==='p'?'':i+1}</i><span style="flex:1">${a}</span><span class="mono plain grey">${b}</span></div>`).join('')}</div>
-  <div class="mentor"><img src="assets/photos/tunde.jpg" alt="Tunde Adeyemi"><div><b>Rehearse with Tunde, ex-Chevron</b><span>45 min video mock interview · Mon 21 Dec</span></div>${ms('chevron_right')}</div>`;}
+  <div class="mentor">${mface(LEAD(),44)}<div><b>Rehearse with Daniel, ex-NNPC</b><span>45 min video mock interview · Mon 21 Dec</span></div>${ms('chevron_right')}</div>`;}
  else lower=`<span class="mono">How to apply · ${j.how}</span><div class="howto">${j.steps.map((s,i)=>`<div><i class="${i===0?'d':''}">${i+1}</i>${s}</div>`).join('')}</div>`;
  return `<div class="detail swap"><div class="top">${coin(j,'s52')}<div class="acts"><button class="ib ${saved?'on':''}" data-save="${j.id}" aria-label="Save">${ms('bookmark',saved?'':'o')}</button><button class="ib" data-toast="Link copied">${ms('ios_share')}</button></div></div>
  <span class="mono">${j.co} · ${j.place}</span><h2 class="two"><span class="lead">${j.co}</span><br>${j.role}</h2>
@@ -946,10 +948,12 @@ const QS=[
 const FREE_Q=3;
 const MOCKQ=['Tell us about yourself and why you chose engineering.','Describe a time you solved a difficult technical problem.','Tell us about a time you worked in a team that disagreed.','Why do you want to intern with Chevron?','Where do you see yourself in five years?'];
 const MENTORS=[
- {id:'ada',n:'Ada Okafor',img:'ada',co:'shell',r:'Ex-Shell intern · Mech. Eng., UNILAG',f:'CV and profile reviews',fc:'sky',rt:'4.9 · 32 sessions',cat:'cv'},
- {id:'tunde',n:'Tunde Adeyemi',img:'tunde',co:'chevron',r:'Ex-Chevron intern · Petroleum Eng., UNIBEN',f:'Aptitude tests and interviews',fc:'apricot',rt:'4.8 · 21 sessions',cat:'int'},
- {id:'kelechi',n:'Kelechi Nwosu',img:'kelechi',co:'siemensenergy',r:'Ex-Siemens Energy intern · Electrical Eng., FUTO',f:'Technical interviews',fc:'lilac',rt:'4.9 · 17 sessions',cat:'int'},
- {id:'femi',n:'Femi Balogun',img:'femi',co:'egbin',r:'Ex-Egbin Power intern · Mech. Eng., UNILORIN',f:'SIWES letters and applications',fc:'mint',rt:'4.7 · 12 sessions',cat:'siwes'}];
+ {id:'tunde',n:'Tunde Adeyemi',ini:'DA',dot:'#0B6E4F',co:null,r:'Ex-NNPC intern · Mechanical Eng. graduate, UNILORIN',f:'Aptitude tests and interviews',fc:'apricot',cat:'int'},
+ {id:'kelechi',n:'Chidi Nwosu',ini:'SA',dot:'#0033A0',co:null,r:'Ex-SLB',f:'Technical interviews',fc:'lilac',cat:'int'},
+ {id:'femi',n:'Amina Bello',ini:'OA',dot:'#00739D',co:null,r:'Ex-Stac Marine',f:'Applications and SIWES letters',fc:'mint',cat:'siwes'},
+ {id:'ada',n:'Ngozi Eze',ini:'UA',dot:'#DD1D21',co:'shell',r:'Ex-Shell intern',f:'CV and profile reviews',fc:'sky',cat:'cv'}];
+const mface=(m,px=64)=>`<span class="mface" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.36)}px">${m.ini}</span>`;
+const LEAD=()=>MENTORS[0];
 const SLOTS=[['Sat','19','10am'],['Sun','20','5pm'],['Mon','21','4pm'],['Wed','23','6pm'],['Thu','24','7pm'],['Sat','26','10am']];
 const SAMPLE_APPS=[
  {id:'chevron',co:'Chevron Nigeria',coin:'chevron',role:'Engineering internship',when:'Applied 14 Oct',dates:['14 Oct','Passed · 72%','Fri 12 Feb',''],place:'Lekki'},
@@ -987,7 +991,7 @@ function quiz(){
 function prepSide(){
  if(state.prepTab==='mock')return `<div class="box"><h3>How we score your answer</h3><p style="font-size:13px;color:var(--text-2)">Interviewers listen for a clear story. We check for the four parts of STAR.</p>
  <div class="star"><div class="mini sky" style="height:auto"><span class="mono c-sky">S</span><b>Situation</b><span>Where and when</span></div><div class="mini mint" style="height:auto"><span class="mono c-mint">T</span><b>Task</b><span>What you had to do</span></div><div class="mini apricot" style="height:auto"><span class="mono c-apricot">A</span><b>Action</b><span>What you did</span></div><div class="mini lilac" style="height:auto"><span class="mono c-lilac">R</span><b>Result</b><span>With a number</span></div></div></div>
- <a class="mentor" href="#/mentors" style="background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:22px;padding:14px"><img src="assets/photos/tunde.jpg" alt="Tunde Adeyemi"><div><b>Rehearse live with Tunde, ex-Chevron</b><span>45 min video mock · Mon 21 Dec, 4:00 pm</span></div>${ms('chevron_right')}</a>`;
+ <a class="mentor" href="#/mentors" style="background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:22px;padding:14px">${mface(LEAD(),44)}<div><b>Rehearse live with Daniel, ex-NNPC</b><span>45 min video mock · Mon 21 Dec, 4:00 pm</span></div>${ms('chevron_right')}</a>`;
  const done=state.res.filter(x=>x!==undefined).length,sc=state.res.filter(Boolean).length;
  return `<div class="score gs">${guil(380,200,16,.13)}${ros(220,'right:-70px;top:-70px')}<span class="mono">This set</span><div class="big">${sc}<span>/${done||0}</span></div><p>Best score 72% · Chevron cut-off about 70%</p></div>
  <div class="box"><h3>Practise by company</h3>${[['chevron','Chevron','Numerical, verbal, logical · 40 Qs'],['shell','Shell','Numerical and mechanical · 30 Qs'],['siemensenergy','Siemens Energy','Technical and abstract · 35 Qs'],['mtn','MTN','Abstract reasoning · 25 Qs']].map(([c,n,d],k)=>`<button class="crow" ${k?'data-upgrade':'data-qagain'}>${coin({coin:c},'s40')}<span class="t"><b>${n}</b><span>${d}</span></span>${k?`<span class="tag">Pro</span>`:'<span class="pill green">Playing</span>'}${ms('chevron_right')}</button>`).join('')}</div>`;}
@@ -995,7 +999,7 @@ function mock(){
  const i=state.mi,n=MOCKQ.length;
  if(i>=n)return `<div class="qcard mock"><div class="done"><h2 class="two"><span class="lead">Interview done.</span><br>Nice work.</h2><p style="color:var(--text-2)">You answered all ${n} questions. The strongest answers named a place, what you had to do, what you did and a number at the end.</p><div style="display:flex;gap:8px;margin-top:auto"><button class="btn primary" data-magain>Start again ${ms('refresh')}</button><a class="btn secondary" href="#/mentors">Rehearse with a mentor</a></div></div></div>`;
  const w=state.ans.trim().split(/\s+/).filter(Boolean).length;
- return `<div class="qcard mock"><div class="qtop"><div class="who"><img src="assets/photos/tunde.jpg" alt=""><div><b>Tunde asks</b><span>Chevron panel interview style</span></div></div><span class="mono" style="margin-left:auto">Question ${i+1} of ${n}</span></div>
+ return `<div class="qcard mock"><div class="qtop"><div class="who">${mface(LEAD(),40)}<div><b>Daniel asks</b><span>Panel interview style</span></div></div><span class="mono" style="margin-left:auto">Question ${i+1} of ${n}</span></div>
  <p class="qtext">“${MOCKQ[i]}”</p>
  <textarea id="ans" placeholder="At my 300L internship at… I had to… so I… which cut downtime by 20%.">${esc(state.ans)}</textarea>
  <div class="bar"><span class="mono plain" id="wc">${w} words · aim for 120–200</span>${state.fb?`<button class="btn secondary" data-mnext>${i<n-1?'Next question':'Finish'} ${ms('arrow_forward')}</button>`:''}<button class="btn primary" data-mfb ${w<5?'disabled':''}>Get feedback</button></div>
@@ -1012,15 +1016,15 @@ function fbView(){if(!state.fb)return '';const s=state.fb,sc=s.filter(x=>x[2]).l
 function mentors(){
  const F=[['all','All'],['cv','CV reviews'],['int','Tests and interviews'],['siwes','SIWES letters']];
  const L=MENTORS.filter(m=>state.mcat==='all'||m.cat===state.mcat);
- return shell('Mentors',`<div class="phead"><div><span class="mono">Mentors · 12 free slots this week</span><h1 class="two"><span class="lead">Learn from people</span><br>who got in.</h1></div><div class="chips" style="margin:0">${F.map(([k,l])=>`<button class="chip ${state.mcat===k?'on':''}" data-mcat="${k}">${l}</button>`).join('')}</div></div>
- <div class="split r380"><div class="tray" style="border-radius:32px;padding:4px"><div class="mgrid">${L.map(mcard).join('')}</div><div class="tray-foot">${ms('verified')}Every mentor interned at the company we name. We check their offer letters.</div></div>
+ return shell('Mentors',`<div class="phead"><div><span class="mono">Mentors · each mentor confirms their own times</span><h1 class="two"><span class="lead">Learn from people</span><br>who got in.</h1></div><div class="chips" style="margin:0">${F.map(([k,l])=>`<button class="chip ${state.mcat===k?'on':''}" data-mcat="${k}">${l}</button>`).join('')}</div></div>
+ <div class="split r380"><div class="tray" style="border-radius:32px;padding:4px"><div class="mgrid">${L.map(mcard).join('')}</div><div class="tray-foot">${ms('verified')}Mentors are past interns who have agreed to help GetIN students.</div></div>
  <div class="col"><div class="tray" style="border-radius:28px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Your sessions</span><span class="mono plain">${state.bookings.length} booked</span></div><div class="col" style="gap:4px" id="bks">${bookings()}</div>
  <div class="tray-foot">${ms('schedule')}Sessions are 45 minutes on video. Cancel up to 2 hours before.</div></div>
  ${state.pro?'':`<div class="box" style="background:var(--green-tint);box-shadow:none"><h3>Your partner-school session is free</h3><p style="font-size:13px;color:var(--text-2)">UNILORIN engineers get one free session. Pro gives you unlimited bookings for the session.</p><button class="btn primary" style="margin-top:10px;align-self:flex-start" data-upgrade>Get Pro · ₦5,000</button></div>`}</div></div>`);}
 function mcard(m){const taken=state.bookings.filter(b=>b.m===m.id).map(b=>b.s);const sel=state.slot[m.id];
- return `<div class="mcard"><div class="hd"><span class="ph"><img src="assets/photos/${m.img}.jpg" alt="${m.n}">${coin(m.co?{coin:m.co}:{dot:m.dot},'s32')}</span><div><h3>${m.n}</h3><div class="sub">${m.r}</div><div class="meta"><span class="focus ${m.fc}">${m.f}</span></div></div></div>
- <div><span class="mono" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Pick a time</span><span class="mono plain" style="color:var(--text-2)">${ms('star')} ${m.rt}</span></span><div class="slots">${SLOTS.map(([d,n,t],k)=>`<button class="slot ${sel===k?'on':''}" data-slot="${m.id}:${k}" ${taken.includes(k)?'disabled':''}><span class="d">${d} ${n}</span>${t}</button>`).join('')}</div></div>
- <div class="ft"><span class="mono plain">45 min · video</span><button class="btn ${sel!==undefined?'primary':'secondary'}" data-book="${m.id}" ${sel===undefined?'disabled':''}>${taken.length&&sel===undefined?'Booked':'Book session'}</button></div></div>`;}
+ return `<div class="mcard"><div class="hd"><span class="ph">${mface(m)}</span><div><h3>${m.n}</h3><div class="sub">${m.r}</div><div class="meta"><span class="focus ${m.fc}">${m.f}</span></div></div></div>
+ <div><span class="mono" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Suggest a time</span><span class="mono plain" style="color:var(--text-2)">New on GetIN</span></span><div class="slots">${SLOTS.map(([d,n,t],k)=>`<button class="slot ${sel===k?'on':''}" data-slot="${m.id}:${k}" ${taken.includes(k)?'disabled':''}><span class="d">${d} ${n}</span>${t}</button>`).join('')}</div></div>
+ <div class="ft"><span class="mono plain">45 min · video</span><button class="btn ${sel!==undefined?'primary':'secondary'}" data-book="${m.id}" ${sel===undefined?'disabled':''}>${taken.length&&sel===undefined?'Requested':'Request session'}</button></div></div>`;}
 function bookings(){if(!state.bookings.length)return `<div class="empty" style="background:var(--surface);border-radius:20px;padding:28px 16px"><b>No sessions yet</b>Pick a time on any mentor to book one.</div>`;
  return state.bookings.map((b,k)=>{const m=MENTORS.find(x=>x.id===b.m),[d,n,t]=SLOTS[b.s];return `<div class="bk swap"><span class="cal"><span class="m">Dec</span><b>${n}</b><span class="w">${d}</span></span><div class="t"><b>${m.n}</b><span>${t} · ${m.f}</span></div><button class="x" data-cancel="${k}" aria-label="Cancel">${ms('close')}</button></div>`;}).join('');}
 
@@ -1037,14 +1041,14 @@ function arow(a){const s=state.stage[a.id],of=s===3;
  const pill=of?'<span class="pill green">Offer</span>':s===2?'<span class="pill amber">Interview · 12 Feb</span>':s===1?`<span class="pill grey">Test${a.dates[1]?' · '+a.dates[1].replace('Sat ',''):''}</span>`:'<span class="pill grey">Waiting to hear</span>';
  return `<div class="arow ${of?'offer':''}"><div class="hd">${coin(a.coin?{coin:a.coin}:{dot:a.dot})}<div class="t"><b>${a.co}</b><span>${a.role} · ${a.when}</span></div>${pill}</div>
  <div class="track ${of?'of':''}"><span class="fill" style="width:${s*25}%"></span>${ST.map((st,k)=>`<button class="${k<s||of?'d':k===s?'c':''}" data-stage="${a.id}:${k}" aria-label="Move to ${st}"><i>${k<s||of?ms('check'):''}</i>${st}</button>`).join('')}</div>
- ${a.id==='chevron'&&s===2?`<a class="mentor" href="#/mentors">${'<img src="assets/photos/tunde.jpg" alt="Tunde Adeyemi">'}<div><b>Rehearse it with Tunde, ex-Chevron</b><span>45 min video mock interview · Mon 21 Dec, 4:00 pm</span></div>${ms('chevron_right')}</a>`:''}</div>`;}
+ ${a.id==='chevron'&&s===2?`<a class="mentor" href="#/mentors">${mface(LEAD(),44)}<div><b>Rehearse it with Daniel, ex-NNPC</b><span>45 min video mock interview · Mon 21 Dec, 4:00 pm</span></div>${ms('chevron_right')}</a>`:''}</div>`;}
 function nextUp(){const s=state.stage.chevron;
  const card=s===2?`<div class="next gs">${guil(380,300,20,.13)}${ros(230,'right:-80px;top:-80px')}<span class="mono">Up next · in 8 weeks</span><div class="row"><span class="cal"><span class="m">Feb</span><b>12</b><span class="w">Fri</span></span><div><h3>Chevron panel interview</h3><p>10:00 am · Lekki, Lagos</p></div></div>
   <a class="btn secondary block" href="#/prep" data-gomock>${ms('mic')}Practise interview questions</a></div>`
   :`<div class="next gs">${guil(380,240,16,.13)}<span class="mono">Up next</span><h3>${s===3?'Accept your Chevron offer':'Nothing scheduled'}</h3><p>${s===3?'Reply within 7 days and ask HR for your start date.':'Move a company to Interview to plan for it here.'}</p></div>`;
  return card+`<div class="box"><h3>Before the interview</h3><div class="chk">
  <div><i class="ok">${ms('check')}</i>Passed the aptitude test<span class="mono plain">72%</span></div>
- <div><i class="${state.bookings.some(b=>b.m==='tunde')?'ok':''}">${state.bookings.some(b=>b.m==='tunde')?ms('check'):''}</i>Mock interview with Tunde<span class="mono plain">Mon 21 Dec</span></div>
+ <div><i class="${state.bookings.some(b=>b.m==='tunde')?'ok':''}">${state.bookings.some(b=>b.m==='tunde')?ms('check'):''}</i>Mock interview with Daniel<span class="mono plain">Mon 21 Dec</span></div>
  <div><i></i>Read Chevron’s NMA brief<span class="mono plain">10 min</span></div>
  <div><i></i>Prepare 3 STAR stories<span class="mono plain">Prep</span></div></div></div>`;}
 
@@ -1206,7 +1210,7 @@ document.addEventListener('click',e=>{
  if(d.slot){const [m,k]=d.slot.split(':');state.slot[m]=state.slot[m]===+k?undefined:+k;render();return;}
  if(d.book){const m=d.book,k=state.slot[m];if(k===undefined)return;
   if(!signedIn()){location.hash='#/signup';setTimeout(()=>toast('Create a free account to book a mentor'),80);return;}if(!state.pro&&state.bookings.length>=1){openCheckout();return;}
-  state.bookings.push({m,s:k});state.slot[m]=undefined;const M=MENTORS.find(x=>x.id===m),S=SLOTS[k];render();toast(`Booked ${M.n.split(' ')[0]} · ${S[0]} ${S[1]} Dec, ${S[2]}`);return;}
+  state.bookings.push({m,s:k});state.slot[m]=undefined;const M=MENTORS.find(x=>x.id===m),S=SLOTS[k];render();toast(`Request sent to ${M.n.split(' ')[0]} for ${S[0]} ${S[1]} Dec, ${S[2]}. They’ll confirm by email.`);return;}
  if(d.cancel!==undefined){const b=state.bookings.splice(+d.cancel,1)[0];render();toast(`Cancelled your session with ${MENTORS.find(x=>x.id===b.m).n.split(' ')[0]}`);return;}
  if(d.stage){const [id,k]=d.stage.split(':');state.stage[id]=+k;render();if(+k===3)toast(`Offer from ${APPS.find(a=>a.id===id).co}. Well done.`);return;}
  if(d.eye){const i=document.getElementById(d.eye);i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'Show':'Hide';return;}
