@@ -689,7 +689,7 @@ const JOBS=[
  {id:'egbin',url:'https://www.opportunitiesforafricans.com/the-egbin-powerup-internship-programme-siwes-2027/',rule:{levels:[200,300,400,500],cg:2,courses:['Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Chemical Engineering','Computer Engineering']},elig:'2:1 or better in Mechanical, Electrical, Mechatronics, Chemical or Computer Engineering',co:'Egbin Power',role:'PowerUp Internship Jan–Jun 2027',place:'Ikorodu',coin:'egbin',tags:['Paid','Internship','6 months'],paid:true,status:'closed',label:'Closed 30 Nov',
   checks:['Mechanical and Electrical accepted','Eligible level','Lagos-based placement'],note:['This round has closed.','We’ll tell you when it reopens'],
   how:'Reopens next year',steps:['Turn on a reopening alert','Prepare your CV and SIWES letter now','Apply on the first day it opens'],cta:['Alert me when it reopens','notifications']},
- {id:'chevron',url:'https://jobs.chevron.com/',rule:{levels:[200,300,400,500],cg:0,courses:null},elig:'BSc, ND or HND students who need industrial training',co:'Chevron Nigeria',role:'NMA Undergraduate Internship 2027',place:'Lekki',coin:'chevron',tags:['Paid','3 months'],paid:true,status:'applied',label:'Interview 12 Feb',
+ {id:'chevron',url:'https://chevron.wd5.myworkdayjobs.com/en-US/jobs/job/NMA-Undergraduate-Internship---Jan-2027_R000075001',rule:{levels:[200,300,400,500],cg:0,courses:null},elig:'BSc, ND or HND students who need industrial training',co:'Chevron Nigeria',role:'NMA Undergraduate Internship 2027',place:'Lekki',coin:'chevron',tags:['Paid','3 months'],paid:true,status:'applied',label:'Interview 12 Feb',
   checks:['Mechanical Engineering is on the list','400L, full-time undergraduate','CGPA above the cut-off'],
   tracker:[['ok','Applied','14 Oct'],['ok','Aptitude test','Passed · 72%'],['p','Panel interview','Fri 12 Feb · 10:00'],['','Offer','']],cta:['Book a mock interview','videocam']}
 ];
@@ -731,7 +731,7 @@ function topnav(active){
  const L=[['Internships','#/internships'],['Directory','#/directory'],['Prep','#/prep'],['Mentors','#/mentors'],['Universities','#/universities']];
  return `<nav class="topnav">${lockup()}<div class="links">${L.map(([l,h])=>`<a href="${h}" class="${l===active?'on':''}">${l}</a>`).join('')}</div>
  <div class="navr">${signedIn()?`<a class="btn primary" href="#/internships">Open GetIN ${ms('arrow_forward')}</a>`:`<a class="btn ghost" href="#/signin">Log in</a><a class="btn primary" href="#/signup">Get started</a>`}</div></nav>`;}
-const foot=()=>`<footer class="foot"><div class="l">${lockup()}<span>© 2026 GetIN · Putting you on, every step of the way.</span></div><div class="fl"><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a><span class="mono">Listings checked 18 Dec 2026</span></div></footer>`;
+const foot=()=>`<footer class="foot"><div class="l">${lockup()}<span>© 2026 GetIN · Putting you on, every step of the way.</span></div><div class="fl"><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a><span class="mono">Listings checked 19 Dec 2026</span></div></footer>`;
 
 /* Survey figures, read live from the Google Sheet (answer columns only, no emails) */
 let SV={n:67,never:82,conn:71,rate:'2.75'};
@@ -857,7 +857,7 @@ function visibleJobs(){const q=state.q.trim().toLowerCase();return JOBS.filter(j
  if(q&&!(j.co+' '+j.role+' '+j.place).toLowerCase().includes(q))return false;return true;});}
 function internships(){const open=JOBS.filter(j=>j.status==='open').length;
  const F=[['all','All',JOBS.length],['open','Open now',open],['qualify','I qualify',JOBS.length],['saved','Saved',state.saved.size],['paid','Paid',JOBS.filter(j=>j.paid).length]];
- return shell('Internships',`<div class="phead"><div><span class="mono">Internships · checked 18 Dec 2026</span><h1 class="two"><span class="lead">${JOBS.length} internships fit you,</span><br>${open} open now.</h1></div>
+ return shell('Internships',`<div class="phead"><div><span class="mono">Internships · checked 19 Dec 2026</span><h1 class="two"><span class="lead">${JOBS.length} internships fit you,</span><br>${open} open now.</h1></div>
  <div style="display:flex;gap:8px;align-items:center"><label class="search" style="width:320px">${ms('search')}<input id="q" placeholder="Search companies or roles" value="${esc(state.q)}"><span class="kbd">⌘K</span></label><button class="ib" data-toast="You’re all caught up">${ms('notifications')}</button></div></div>
  <div class="chips">${F.map(([k,l,n])=>`<button class="chip ${state.filter===k?'on':''}" data-filter="${k}">${l}<sup>${n}</sup></button>`).join('')}</div>
  <div class="split"><div><div class="tray" style="border-radius:26px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Company and role</span><span class="mono" style="color:var(--text-2)">Status</span></div>
