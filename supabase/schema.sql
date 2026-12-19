@@ -126,3 +126,7 @@ grant execute on function public.delete_my_account() to authenticated;
 -- 6. Make yourself an admin (run separately, after you have signed up on the site):
 -- insert into public.admins (user_id)
 --   select id from auth.users where email = 'your-email@example.com';
+
+-- 7. Trigger helpers run automatically; nobody needs to call them directly
+revoke execute on function public.mentors_keep_status() from public, anon, authenticated;
+revoke execute on function public.requests_check_status() from public, anon, authenticated;
