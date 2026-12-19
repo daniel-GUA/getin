@@ -3,7 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GetIN · Web prototype</title>
+<title>GetIN · Paid internships for Nigerian students</title>
+<meta name="description" content="GetIN helps Nigerian university students find real, paid internships, check if they qualify, and prepare with past questions, mentors and mock interviews.">
+<meta name="theme-color" content="#F5F5F5">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://daniel-gua.github.io/getin/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GetIN">
+<meta property="og:title" content="GetIN · Paid internships shouldn’t depend on who you know">
+<meta property="og:description" content="GetIN helps Nigerian university students find real, paid internships, check if they qualify, and prepare with past questions, mentors and mock interviews.">
+<meta property="og:url" content="https://daniel-gua.github.io/getin/">
+<meta property="og:image" content="https://daniel-gua.github.io/getin/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GetIN: Paid internships shouldn’t depend on who you know.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://daniel-gua.github.io/getin/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1103,7 +1118,7 @@ function persist(){if(!signedIn())return;S.pro=state.pro;S.saved=[...state.saved
 const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 
 /* ---------------- Router + events ---------------- */
-function render(){persist();const r=location.hash.replace('#','')||'/';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
+function render(){persist();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
  if(r==='/internships'){$('#root').innerHTML=internships();}
  else if(r==='/directory'){$('#root').innerHTML=directory();dirRender();}
  else if(r==='/universities'){$('#root').innerHTML=universities();calcUpdate();}
