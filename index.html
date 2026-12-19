@@ -1060,7 +1060,7 @@ function signup(){const sel=(id,o,v)=>`<label class="select f"><select id="${id}
 
 function checkout(){const M=[['Card','credit_card','Visa, Mastercard or Verve','sky'],['Bank transfer','account_balance','From any Nigerian bank app','apricot'],['USSD','dialpad','*737#, *894# and others','lilac']];
  if(state.paid)return `<div class="paid"><span class="stamp">${ros(160,'left:-20px;top:-20px',.25)}${ms('check')}</span><h2 class="two"><span class="lead">You’re on Pro.</span><br>Go get in.</h2><p>Past questions, mentors, mock interviews and all 505 companies are unlocked until 31 Jul 2027.</p>
- <div class="rcpt"><div><span>Plan</span><b>GetIN Pro · 2026/27 session</b></div><div><span>Paid with</span><b>${state.pay}</b></div><div><span>Amount</span><b>₦5,000</b></div><div><span>Receipt</span><b class="mono plain" style="color:var(--ink)">№ 0418 · 18 Dec 2026</b></div></div>
+ <div class="rcpt"><div><span>Plan</span><b>GetIN Pro · 2026/27 session</b></div><div><span>Paid with</span><b>${state.pay}</b></div><div><span>Amount</span><b>₦5,000</b></div><div><span>Receipt</span><b class="mono plain" style="color:var(--ink)">№ 0418 · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</b></div></div>
  <a class="btn primary l block" href="#/prep" data-closem>Start practising ${ms('arrow_forward')}</a></div>`;
  return `<div class="hd"><div><span class="mono">Upgrade · 2026/27 session</span><h2 class="two" style="margin-top:8px"><span class="lead">One session,</span><br>everything unlocked.</h2></div><button class="ib" data-closem aria-label="Close">${ms('close')}</button></div>
  <div class="passw">${spass()}</div>
