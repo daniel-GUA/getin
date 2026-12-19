@@ -647,38 +647,49 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 <div class="pop" id="pop"></div>
 <div id="toast"><svg class="ms" viewBox="0 -960 960 960"><path d="m424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/></svg><span id="toastText"></span></div>
 
-<script src="firebase-config.js"></script>
+<script src="supabase-config.js"></script>
 <script>
 /* ---------------- Data ---------------- */
 const DEMO_ME={name:'Tolu Bakare',course:'Mechanical Engineering',level:'400L',school:'University of Ilorin',grade:'Second Class Upper (2:1)'};
 let ME={...DEMO_ME};
 const KEY='getin-v2';
-const FB=window.GETIN_FIREBASE||{};const LIVE=!!FB.apiKey;let AU=null,fbA=null,fbF=null,auth=null,db=null,upT=null;
+const SBC=window.GETIN_SUPABASE||{};const LIVE=!!(SBC.url&&SBC.anonKey);let AU=null,sb=null,upT=null;
 const blank=()=>({user:null,pro:false,saved:[],bookings:[],stage:{},apps:[],alerts:[]});
 let S=blank();try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)S={...S,...x}}catch(e){}
 const signedIn=()=>LIVE?!!AU:!!S.session;
 const accts=()=>{try{return JSON.parse(localStorage.getItem('getin-accounts')||'{}')}catch(e){return{}}};
 const putAccts=a=>{try{localStorage.setItem('getin-accounts',JSON.stringify(a))}catch(e){}};
 async function hash(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('getin:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(t)}}
-const ERR={'auth/invalid-email':'That email address doesn’t look right.','auth/email-already-in-use':'An account already uses this email. Sign in instead.','auth/weak-password':'Use at least 8 characters.','auth/invalid-credential':'Email or password is wrong.','auth/wrong-password':'Email or password is wrong.','auth/user-not-found':'No account uses this email.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'No internet connection. Check your data and try again.'};
-const errMsg=e=>ERR[e?.code]||e?.message||'Something went wrong. Try again.';
-function syncUp(){if(!LIVE||!AU||!db)return;clearTimeout(upT);upT=setTimeout(()=>{const d={...S};delete d.session;fbF.setDoc(fbF.doc(db,'users',AU.uid),{...d,updated:Date.now()},{merge:true}).catch(()=>{})},600)}
+const ERR={invalid_credentials:'Email or password is wrong.',email_not_confirmed:'Confirm your email first: open the link we sent you, then log in.',user_already_exists:'An account already uses this email. Log in instead.',weak_password:'Use at least 8 characters.',email_address_invalid:'That email address doesn’t look right.',validation_failed:'That email address doesn’t look right.',over_email_send_rate_limit:'Too many emails sent. Wait a few minutes and try again.',over_request_rate_limit:'Too many tries. Wait a few minutes and try again.',same_password:'Choose a password you haven’t used before.',network:'No internet connection. Check your data and try again.'};
+const errMsg=e=>ERR[e?.code]||(/fetch|network/i.test(e?.message||'')?ERR.network:e?.message)||'Something went wrong. Try again.';
+const sbErr=e=>{throw {code:e.code||(e.status===400&&/credential/i.test(e.message)?'invalid_credentials':''),message:e.message}};
+function syncUp(){if(!LIVE||!AU||!sb)return;clearTimeout(upT);upT=setTimeout(()=>{const d={...S};delete d.session;sb.from('profiles').upsert({id:AU.id,data:d,updated_at:new Date().toISOString()}).then(()=>{},()=>{})},600)}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  if(!LIVE&&S.session){const a=accts();if(a[S.session]){const d={...S};delete d.session;a[S.session].data=d;putAccts(a)}}syncUp();}
+async function loadProfile(u){try{const {data}=await sb.from('profiles').select('data').eq('id',u.id).maybeSingle();
+  if(data&&data.data){S={...blank(),...data.data};}else{S={...blank(),user:u.user_metadata?.getin||null};syncUp();}}catch(e){}}
+const SITE=()=>location.origin+location.pathname;
 const ACC={
- async init(){if(!LIVE)return;const v='10.12.2';try{
-  const [ap,a,f]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${v}/firebase-auth.js`),import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`)]);
-  fbA=a;fbF=f;const app=ap.initializeApp(FB);auth=a.getAuth(app);db=f.getFirestore(app);
-  a.onAuthStateChanged(auth,async u=>{AU=u;if(u){try{const sn=await f.getDoc(f.doc(db,'users',u.uid));if(sn.exists()){const d=sn.data();delete d.updated;S={...blank(),...d}}else syncUp()}catch(e){}}else S=blank();hydrate();store();render()})}catch(e){toast('Couldn’t reach the sign-in service')}},
+ async init(){if(!LIVE)return;try{
+  const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=m.createClient(SBC.url,SBC.anonKey);
+  const {data:{session}}=await sb.auth.getSession();AU=session?.user||null;if(AU)await loadProfile(AU);hydrate();render();
+  sb.auth.onAuthStateChange(async(ev,ses)=>{
+   if(ev==='PASSWORD_RECOVERY'){AU=ses?.user||null;location.hash='#/newpass';return;}
+   const u=ses?.user||null;if((u&&u.id)===(AU&&AU.id))return;AU=u;if(u)await loadProfile(u);else S=blank();hydrate();store();render();});
+ }catch(e){toast('Couldn’t reach the sign-in service')}},
  async signUp(email,pw,user){email=email.trim().toLowerCase();
-  if(LIVE){const c=await fbA.createUserWithEmailAndPassword(auth,email,pw);S={...blank(),user};AU=c.user;store();try{await fbA.sendEmailVerification(c.user)}catch(e){}return}
-  const a=accts();if(a[email])throw{code:'auth/email-already-in-use'};S={...blank(),user,session:email};a[email]={h:await hash(pw),data:{...S}};putAccts(a);store()},
+  if(LIVE){const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:SITE(),data:{getin:user}}});if(error)sbErr(error);
+   if(data.user&&data.user.identities&&data.user.identities.length===0)throw{code:'user_already_exists'};
+   if(!data.session)return {confirm:true};AU=data.user;S={...blank(),user};store();return {}}
+  const a=accts();if(a[email])throw{code:'user_already_exists'};S={...blank(),user,session:email};a[email]={h:await hash(pw),data:{...S}};putAccts(a);store();return {}},
  async signIn(email,pw){email=email.trim().toLowerCase();
-  if(LIVE){await fbA.signInWithEmailAndPassword(auth,email,pw);return}
-  const a=accts()[email];if(!a||a.h!==await hash(pw))throw{code:'auth/invalid-credential'};S={...blank(),...a.data,session:email};store()},
- async reset(email){if(!LIVE)throw{message:'Password reset emails start when GetIN accounts go live. For now, create a new account on this device.'};await fbA.sendPasswordResetEmail(auth,email.trim())},
- async signOut(){if(LIVE)await fbA.signOut(auth);else store();S=blank();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},
- async remove(){if(LIVE){const u=AU;try{await fbF.deleteDoc(fbF.doc(db,'users',u.uid))}catch(e){}await fbA.deleteUser(u)}
+  if(LIVE){const {data,error}=await sb.auth.signInWithPassword({email,password:pw});if(error)sbErr(error);AU=data.user;await loadProfile(AU);return}
+  const a=accts()[email];if(!a||a.h!==await hash(pw))throw{code:'invalid_credentials'};S={...blank(),...a.data,session:email};store()},
+ async reset(email){if(!LIVE)throw{message:'Password reset emails start when GetIN accounts go live. For now, create a new account on this device.'};const {error}=await sb.auth.resetPasswordForEmail(email.trim(),{redirectTo:SITE()});if(error)sbErr(error)},
+ async setPassword(pw){const {error}=await sb.auth.updateUser({password:pw});if(error)sbErr(error)},
+ async resend(email){if(!LIVE)return;const {error}=await sb.auth.resend({type:'signup',email:email.trim(),options:{emailRedirectTo:SITE()}});if(error)sbErr(error)},
+ async signOut(){if(LIVE){await sb.auth.signOut();AU=null}else store();S=blank();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},
+ async remove(){if(LIVE){const {error}=await sb.rpc('delete_my_account');if(error)sbErr(error);await sb.auth.signOut();AU=null}
   else{const a=accts();delete a[S.session];putAccts(a)}S=blank();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},
  email(){return LIVE?AU?.email:S.session}};
 const initials=n=>n.split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
@@ -1109,7 +1120,7 @@ function privacy(){return `<div class="site">${topnav()}<article class="legal">
 <tr><td>Your plan (Free or Pro) and payment status</td><td>To give you the Pro features you paid for</td></tr></table>
 <p>We never see or store your card or bank details. When payments start, the payment provider handles them.</p><p>We don’t collect your phone number, home address, ID numbers or exact location.</p>
 <h2>Our legal basis</h2><ul><li><b>Your consent</b>, which you give when you create an account. You can withdraw it at any time by deleting your account.</li><li><b>Our contract with you</b>, to provide Pro after you pay the access fee.</li></ul>
-<h2>Where your data is kept</h2><p>Right now, while GetIN is being tested, your account is saved <b>only in this browser on this device</b>. When accounts go live, it will be stored on secure cloud servers, and we’ll update this notice first.</p>
+<h2>Where your data is kept</h2>${LIVE?'<p>Your account is stored in a secure cloud database run by Supabase, our data processor. Only you can see your own data; GetIN’s team can see it only to run and support the service.</p>':'<p>Right now, while GetIN is being tested, your account is saved <b>only in this browser on this device</b>. When accounts go live, it will be stored in a secure cloud database, and we’ll update this notice first.</p>'}
 <h2>Who we share it with</h2><ul><li><b>Your university:</b> only totals, such as how many students use GetIN. We never share your name or details unless you agree first.</li><li><b>Companies:</b> nothing. You apply to companies yourself, on their own websites.</li><li><b>Mentors:</b> only your name and course, and only when you book a session with them.</li></ul><p>We never sell your data.</p>
 <h2>How long we keep it</h2><p>We keep your data while your account is open. When you delete your account, we delete your data straight away.</p>
 <h2>Your rights</h2><p>Under the NDPA you can:</p><ul><li>get a copy of your data: use <b>Download my data</b> in your profile menu</li><li>correct it</li><li>delete it: use <b>Delete my account</b> in your profile menu</li><li>withdraw your consent, or object to how we use your data</li><li>complain to the Nigeria Data Protection Commission (NDPC)</li></ul>
@@ -1149,6 +1160,7 @@ function render(){persist();const r=location.hash.replace('#','')||'/';document.
  else if(r==='/applied'){$('#root').innerHTML=applied();}
  else if(r==='/signin'){$('#root').innerHTML=signin();}
  else if(r==='/signup'){$('#root').innerHTML=signup();}
+ else if(r==='/newpass'){$('#root').innerHTML=`<div class="site">${topnav()}<article class="legal" style="max-width:460px"><h1>Choose a new password</h1><form id="fnp" class="col" style="gap:12px;margin-top:20px"><label class="inp"><input id="np-p" type="password" placeholder="New password (8+ characters)" autocomplete="new-password"></label><label class="inp"><input id="np-p2" type="password" placeholder="Type it again" autocomplete="new-password"></label><div class="ferr" id="np-err"></div><button class="btn primary l block" type="submit">Save new password</button></form></article>${foot()}</div>`;}
  else if(r==='/privacy'){$('#root').innerHTML=privacy();}
  else if(r==='/terms'){$('#root').innerHTML=terms();}
  else if(r==='calc'){return;}
@@ -1221,6 +1233,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='ans'){state.ans=e.target.value;const w=state.ans.trim().split(/\s+/).filter(Boolean).length;$('#wc').textContent=`${w} words · aim for 120–200`;const b=document.querySelector('[data-mfb]');if(b)b.disabled=w<5;}
  if(e.target.closest('.inp'))e.target.closest('.inp').classList.remove('err');});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='fnp'){const pw=$('#np-p').value;if(pw.length<8){$('#np-err').textContent='Use at least 8 characters.';return;}if(pw!==$('#np-p2').value){$('#np-err').textContent='The two passwords don’t match.';return;}
+  ACC.setPassword(pw).then(async()=>{if(AU)await loadProfile(AU);hydrate();location.hash='#/internships';render();setTimeout(()=>toast('Password changed. You’re logged in.'),60);},er=>$('#np-err').textContent=errMsg(er));return;}
  const bad=(id,msg,err)=>{document.getElementById(id).closest('.inp').classList.add('err');$(err).textContent=msg;};
  const busy=(on)=>{const b=f.querySelector('button[type=submit]');if(b){b.disabled=on;b.style.opacity=on?.6:1;}};
  if(f.id==='fsi'){const em=$('#si-e').value.trim(),pw=$('#si-p').value;if(!em.includes('@'))return bad('si-e','Enter the email you signed up with.','#si-err');if(pw.length<8)return bad('si-p','Passwords are at least 8 characters.','#si-err');
@@ -1231,7 +1245,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(pw.length<8)return bad('su-p','Use at least 8 characters.','#su-err');
   if(!$('#su-a').checked){$('#su-err').textContent='Tick the box so we can match you with internships.';return;}
   const sc=$('#su-u').value.replace(/ \(.*\)/,'');const user={name:n,level:state.lvl,course:$('#su-c').value,grade:$('#su-g').value,school:sc};
-  busy(true);ACC.signUp(em,pw,user).then(()=>{hydrate();if(LIVE)store();location.hash='#/internships';render();const k=JOBS.filter(j=>j.status==='open'&&qualifies(j)).length;setTimeout(()=>toast(`Welcome, ${n.split(' ')[0]}. ${k} open internship${k===1?'':'s'} fit you.`),60);},er=>{busy(false);$('#su-err').textContent=errMsg(er);});}
+  busy(true);ACC.signUp(em,pw,user).then(r=>{if(r&&r.confirm){location.hash='#/signin';render();setTimeout(()=>{$('#si-e').value=em;$('#si-err').innerHTML=`<span style="color:var(--green)">Almost done: we sent a confirmation link to <b>${esc(em)}</b>. Open it, then log in here.</span>`;},60);return;}hydrate();location.hash='#/internships';render();const k=JOBS.filter(j=>j.status==='open'&&qualifies(j)).length;setTimeout(()=>toast(`Welcome, ${n.split(' ')[0]}. ${k} open internship${k===1?'':'s'} fit you.`),60);},er=>{busy(false);$('#su-err').textContent=errMsg(er);});}
 });
 document.addEventListener('click',e=>{const t=e.target.closest('[data-alert],[data-markapp]');if(!t)return;
  if(!signedIn()){location.hash='#/signup';setTimeout(()=>toast('Create a free account to use this'),80);return;}
