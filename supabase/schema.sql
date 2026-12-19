@@ -130,3 +130,51 @@ grant execute on function public.delete_my_account() to authenticated;
 -- 7. Trigger helpers run automatically; nobody needs to call them directly
 revoke execute on function public.mentors_keep_status() from public, anon, authenticated;
 revoke execute on function public.requests_check_status() from public, anon, authenticated;
+
+-- 8. Shared internship experiences (the "Share your internship" form, #/share)
+--    Anyone can submit with consent. Only admins can read raw rows.
+--    The site reads a safe summary through get_intern_insights(), which never
+--    returns email, university or mentor interest.
+create table if not exists public.intern_reports (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  company text not null check (char_length(company) between 1 and 120),
+  role text check (char_length(role) <= 120),
+  year text check (char_length(year) <= 20),
+  course_level text check (char_length(course_level) <= 120),
+  university text check (char_length(university) <= 160),
+  found_via text check (char_length(found_via) <= 160),
+  stages text[] default '{}',
+  time_to_offer text check (char_length(time_to_offer) <= 80),
+  paid text check (char_length(paid) <= 80),
+  helped text[] default '{}' check (coalesce(array_length(helped,1),0) <= 3),
+  biggest text check (char_length(biggest) <= 1500),
+  questions text check (char_length(questions) <= 3000),
+  wish text check (char_length(wish) <= 1500),
+  advice text check (char_length(advice) <= 1500),
+  mentor_interest text check (char_length(mentor_interest) <= 40),
+  contact_email text check (char_length(contact_email) <= 200),
+  consent boolean not null check (consent = true),
+  quote_name boolean not null default false,
+  display_name text check (char_length(display_name) <= 80),
+  approved boolean not null default true
+);
+alter table public.intern_reports enable row level security;
+create policy "anyone can share with consent" on public.intern_reports
+  for insert to anon, authenticated with check (consent = true and approved = true);
+create policy "admins read reports" on public.intern_reports
+  for select to authenticated using (public.is_admin());
+create policy "admins moderate reports" on public.intern_reports
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create or replace function public.get_intern_insights()
+returns table (company text, role text, year text, course_level text, found_via text,
+  stages text[], time_to_offer text, paid text, helped text[], biggest text,
+  questions text, wish text, advice text, shown_name text)
+language sql stable security definer set search_path = public as $$
+  select company, role, year, course_level, found_via, stages, time_to_offer, paid,
+         helped, biggest, questions, wish, advice,
+         case when quote_name then display_name end
+  from public.intern_reports where approved order by created_at desc limit 500;
+$$;
+grant execute on function public.get_intern_insights() to anon, authenticated;
