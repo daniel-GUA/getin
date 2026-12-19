@@ -948,11 +948,12 @@ const QS=[
 const FREE_Q=3;
 const MOCKQ=['Tell us about yourself and why you chose engineering.','Describe a time you solved a difficult technical problem.','Tell us about a time you worked in a team that disagreed.','Why do you want to intern with Chevron?','Where do you see yourself in five years?'];
 const MENTORS=[
- {id:'tunde',n:'Tunde Adeyemi',ini:'DA',dot:'#0B6E4F',co:null,r:'Ex-NNPC intern · Mechanical Eng. graduate, UNILORIN',f:'Aptitude tests and interviews',fc:'apricot',cat:'int'},
- {id:'kelechi',n:'Chidi Nwosu',ini:'SA',dot:'#0033A0',co:null,r:'Ex-SLB',f:'Technical interviews',fc:'lilac',cat:'int'},
+ {id:'tunde',n:'Tunde Adeyemi',ini:'DA',img:'tunde',dot:'#0B6E4F',co:null,r:'Ex-NNPC intern · Mechanical Eng. graduate, UNILORIN',f:'Aptitude tests and interviews',fc:'apricot',cat:'int'},
+ {id:'kelechi',n:'Chidi Nwosu',ini:'SA',img:'kelechi',dot:'#0033A0',co:null,r:'Ex-SLB',f:'Technical interviews',fc:'lilac',cat:'int'},
  {id:'femi',n:'Amina Bello',ini:'OA',dot:'#00739D',co:null,r:'Ex-Stac Marine',f:'Applications and SIWES letters',fc:'mint',cat:'siwes'},
- {id:'ada',n:'Ngozi Eze',ini:'UA',dot:'#DD1D21',co:'shell',r:'Ex-Shell intern',f:'CV and profile reviews',fc:'sky',cat:'cv'}];
-const mface=(m,px=64)=>`<span class="mface" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.36)}px">${m.ini}</span>`;
+ {id:'ada',n:'Ngozi Eze',ini:'UA',dot:'#DD1D21',co:'shell',r:'Ex-Shell intern',f:'CV and profile reviews',fc:'sky',cat:'cv'},
+ {id:'kehinde',n:'Bola Ogunleye',ini:'KA',img:'bola',co:'shell',r:'Ex-Shell intern · Mechanical Eng., UNILAG',f:'Shell applications and tests',fc:'apricot',cat:'int'}];
+const mface=(m,px=64)=>m.img?`<img class="mface" src="assets/photos/${m.img}.jpg" alt="${m.n}" style="width:${px}px;height:${px}px;object-fit:cover">`:`<span class="mface" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.36)}px">${m.ini}</span>`;
 const LEAD=()=>MENTORS[0];
 const SLOTS=[['Sat','19','10am'],['Sun','20','5pm'],['Mon','21','4pm'],['Wed','23','6pm'],['Thu','24','7pm'],['Sat','26','10am']];
 const SAMPLE_APPS=[
