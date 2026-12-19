@@ -648,14 +648,14 @@ const avatar=()=>signedIn()?`<span class="av">${initials(ME.name)}</span>`:`<img
 const shortCourse=c=>c.replace('Engineering','Eng.').replace('Electrical/Electronics','Elect.');
 const GSHORT={'First Class':'First','Second Class Upper (2:1)':'2:1','Second Class Lower (2:2)':'2:2','Third Class / Pass':'Third'};
 const JOBS=[
- {id:'shell',url:'https://www.shell.com.ng/careers/students',rule:{levels:[200,300,400,500],cg:0,courses:null},elig:'Full-time undergraduates at a Nigerian university or polytechnic',co:'Shell Nigeria',role:'SIWES internship',place:'Port Harcourt',coin:'shell',tags:['Paid','SIWES','6 months'],paid:true,status:'open',label:'Open · no closing date',
+ {id:'shell',url:'https://www.shell.com.ng/careers/students',rule:{levels:[200,300,400,500],cg:0,courses:null},elig:'Full-time undergraduates at a Nigerian university or polytechnic',co:'Shell Nigeria',role:'Student internship',place:'Port Harcourt',coin:'shell',tags:['Paid','Internship','6 months'],paid:true,status:'open',label:'Open · no closing date',
   checks:['Mechanical Engineering is on the list','400L, full-time undergraduate','SIWES letter from UNILORIN'],note:['Shell sets an aptitude test.','Practise with Pro'],
   how:'About 15 min',steps:['Register at shell.com.ng/careers','Upload CV, SIWES letter and transcript','Watch your inbox for the test invite'],cta:['Apply on shell.com','north_east']},
  {id:'aradel',url:'https://careers.aradel.com/content/2027-Internship-Program/',rule:{levels:[300,400],cg:0,courses:null},elig:'Full-time 300L or 400L undergraduates with school approval',co:'Aradel Holdings',role:'2027 Undergraduate Internship',place:'Lagos/PH',dot:'#1C4E9D',tags:['Stipend','300–400L'],paid:true,status:'open',label:'Open · no closing date',
   checks:['Engineering courses accepted','300–400L undergraduate','Letter from your department'],note:['Interviews are usually panel-style.','Rehearse with a mentor'],
   how:'About 10 min',steps:['Apply on the Aradel careers page','Attach CV and department letter','Shortlisted students are invited to interview'],cta:['Apply on aradel.com','north_east']},
- {id:'egbin',url:'https://www.opportunitiesforafricans.com/the-egbin-powerup-internship-programme-siwes-2027/',rule:{levels:[200,300,400,500],cg:2,courses:['Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Chemical Engineering','Computer Engineering']},elig:'2:1 or better in Mechanical, Electrical, Mechatronics, Chemical or Computer Engineering',co:'Egbin Power',role:'PowerUp SIWES Jan–Jun 2027',place:'Ikorodu',dot:'#E8590C',tags:['Paid','SIWES','6 months'],paid:true,status:'closed',label:'Closed 30 Nov',
-  checks:['Mechanical and Electrical accepted','SIWES-eligible level','Lagos-based placement'],note:['This round has closed.','We’ll tell you when it reopens'],
+ {id:'egbin',url:'https://www.opportunitiesforafricans.com/the-egbin-powerup-internship-programme-siwes-2027/',rule:{levels:[200,300,400,500],cg:2,courses:['Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Chemical Engineering','Computer Engineering']},elig:'2:1 or better in Mechanical, Electrical, Mechatronics, Chemical or Computer Engineering',co:'Egbin Power',role:'PowerUp Internship Jan–Jun 2027',place:'Ikorodu',dot:'#E8590C',tags:['Paid','Internship','6 months'],paid:true,status:'closed',label:'Closed 30 Nov',
+  checks:['Mechanical and Electrical accepted','Eligible level','Lagos-based placement'],note:['This round has closed.','We’ll tell you when it reopens'],
   how:'Reopens next year',steps:['Turn on a reopening alert','Prepare your CV and SIWES letter now','Apply on the first day it opens'],cta:['Alert me when it reopens','notifications']},
  {id:'chevron',url:'https://jobs.chevron.com/',rule:{levels:[200,300,400,500],cg:0,courses:null},elig:'BSc, ND or HND students who need industrial training',co:'Chevron Nigeria',role:'NMA Undergraduate Internship 2027',place:'Lekki',coin:'chevron',tags:['Paid','3 months'],paid:true,status:'applied',label:'Interview 12 Feb',
   checks:['Mechanical Engineering is on the list','400L, full-time undergraduate','CGPA above the cut-off'],
@@ -670,7 +670,7 @@ const DIR=[
  {co:'Nigerian Breweries',sector:'Manufacturing',area:'Iganmu',dot:'#862E9C'},
  {co:'Coca-Cola HBC',sector:'Manufacturing',area:'Ikeja',coin:'cocacola'}
 ];
-const state={filter:'all',q:'',sel:'shell',saved:new Set(['shell']),dq:'',dsel:-1,area:'Lagos',course:'Mechanical Engineering',calc:{s:4000,p:10,u:20}};
+const state={filter:'all',q:'',sel:'shell',saved:new Set(['shell']),dq:'',dsel:-1,area:'Lagos',course:'Mechanical Engineering',calc:{s:4000,p:10,u:30}};
 
 /* ---------------- Helpers ---------------- */
 const $=s=>document.querySelector(s);
@@ -681,7 +681,7 @@ const mark=(s=26)=>`<svg width="${s}" height="${s}"><use href="#mark"/></svg>`;
 const lockup=()=>`<a class="lockup" href="#/">${mark()}<span>GetIN</span></a>`;
 function guil(w,h,n,op=.13,amp=5,per=140){let d='';for(let i=0;i<n;i++){const y0=h*(i+.5)/n;let p='';for(let x=0;x<=w;x+=4){const y=y0+amp*Math.sin(x/per*2*Math.PI+i*.55)+amp*.45*Math.sin(x/(per*.43)*2*Math.PI+i*1.3);p+=(x?'L':'M')+x+' '+y.toFixed(1);}d+=`<path d="${p}"/>`;}return `<svg class="pat" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity="${op}" stroke-width="1" vector-effect="non-scaling-stroke">${d}</g></svg>`;}
 function ros(size,style,op=.22){const R=12,r=7,dd=5,N=3000,k=size/2/(R-r+dd);let p='';for(let i=0;i<=N;i++){const t=i/N*2*Math.PI*r;const x=((R-r)*Math.cos(t)+dd*Math.cos((R-r)/r*t))*k+size/2,y=((R-r)*Math.sin(t)-dd*Math.sin((R-r)/r*t))*k+size/2;p+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}return `<svg class="ros" style="${style}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><path d="${p}" fill="none" stroke="#fff" stroke-opacity="${op}" stroke-width=".7"/></svg>`;}
-function spass(){return `<div class="spass">${guil(518,225,17,.14)}${ros(196,'left:208px;top:15px',.2)}<i class="stub"></i><i class="perf"></i><i class="n t"></i><i class="n b"></i><span class="eb">GetIN Pro · Semester pass</span><div class="pr">₦1,000<span>/ semester</span></div><div class="ft"><span>2026/27 · 2nd semester</span><span>№ 0418</span></div><span class="seal">${mark(24)}</span><span class="admit">Admit one</span></div>`;}
+function spass(){return `<div class="spass">${guil(518,225,17,.14)}${ros(196,'left:208px;top:15px',.2)}<i class="stub"></i><i class="perf"></i><i class="n t"></i><i class="n b"></i><span class="eb">GetIN Pro · Access fee</span><div class="pr">₦5,000<span>/ session</span></div><div class="ft"><span>2026/27 session</span><span>№ 0418</span></div><span class="seal">${mark(24)}</span><span class="admit">Admit one</span></div>`;}
 const naira=n=>'₦'+Math.round(n).toLocaleString('en-NG');
 function coin(o,size=''){if(o.coin)return `<span class="coin ${o.coin} ${size}"><img src="assets/logos/${o.coin}.svg" alt=""></span>`;return `<span class="coin dotc ${size}"><i class="dot" style="background:${o.dot}"></i></span>`;}
 let tt;function toast(t){$('#toastText').textContent=t;$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),2400);}
@@ -717,20 +717,20 @@ function home(){return `<div class="site">${topnav()}
   <h1 class="two"><span class="lead">Paid internships<br>shouldn’t depend</span><br>on who you know.</h1>
   <p class="lede">GetIN partners with your university to show engineering undergraduates real, paid internships, checks if you qualify, and prepares you to win them.</p>
   <div class="ctas"><a class="btn primary l" href="#/signup">Get started free ${ms('arrow_forward')}</a><a class="btn secondary l" href="#/universities">For universities</a></div>
-  <div class="joined"><div class="stack"><img src="assets/photos/tolu.jpg" alt=""><img src="assets/photos/femi.jpg" alt=""><img src="assets/photos/kelechi.jpg" alt=""><img src="assets/photos/ada.jpg" alt=""></div><span>1,240 UNILORIN engineers already in · Pro is ₦1,000 a semester</span></div>
+  <div class="joined"><div class="stack"><img src="assets/photos/tolu.jpg" alt=""><img src="assets/photos/femi.jpg" alt=""><img src="assets/photos/kelechi.jpg" alt=""><img src="assets/photos/ada.jpg" alt=""></div><span>1,240 UNILORIN engineers already in · Pro is ₦5,000 a session</span></div>
  </div>
  <div class="stage" id="stage">
   <div class="strap"></div><div class="clip"></div>
   <div class="pass" id="pass">
    <div class="slot"></div>
-   <div class="row"><span class="brand">${mark(16)}<span class="mono" style="color:var(--ink)">Placement pass</span></span><span class="mono">SIWES 2027</span></div>
+   <div class="row"><span class="brand">${mark(16)}<span class="mono" style="color:var(--ink)">Placement pass</span></span><span class="mono">Internship 2027</span></div>
    <div class="who"><img src="assets/photos/tolu.jpg" alt="Tolu Bakare"><div><b>Tolu Bakare</b><small>Mechanical Eng. · 400L</small><small>University of Ilorin</small><div style="margin-top:10px"><span class="pill green">Placed</span></div></div></div>
    <div class="perf"></div>
    <div class="meta"><div><span class="mono">Placed at</span><b>${coin({coin:'shell'},'s32').replace('s32','" style="width:20px;height:20px')} Shell Nigeria</b></div><div><span class="mono">Duration</span><b>6 months</b></div></div>
    <div class="row"><div class="barcode"></div><span class="mono plain">GIN-27-0418</span></div>
   </div>
   <div class="float iv">${coin({coin:'chevron'},'s32')}<div><b>Interview booked</b><span class="mono plain">Fri 12 Feb · 10:00</span></div></div>
-  <div class="float q"><div class="h">${ms('check_circle')} You qualify <span class="mono plain" style="color:var(--green-dark)">3/3</span></div><span style="font-size:13px;color:var(--text-2)">Shell Nigeria · SIWES · Paid</span></div>
+  <div class="float q"><div class="h">${ms('check_circle')} You qualify <span class="mono plain" style="color:var(--green-dark)">3/3</span></div><span style="font-size:13px;color:var(--text-2)">Shell Nigeria · Internship · Paid</span></div>
  </div>
 </section>
 <section class="block">
@@ -754,15 +754,15 @@ function home(){return `<div class="site">${topnav()}
 </section>
 <section class="block">
  <span class="mono">Pricing</span>
- <h2 class="two"><span class="lead">Free to start.</span><br>₦1,000 a semester to win.</h2>
+ <h2 class="two"><span class="lead">Free to start.</span><br>₦5,000 a session to win.</h2>
  <div class="price">
   <div class="plan free"><span class="mono" style="color:var(--text-2)">Free</span><div class="amt">₦0</div><p>Everything you need to find and apply.</p><hr>
-   <ul>${['Real, open internships','Eligibility check for your profile','How to apply, step by step','Reopening alerts','Application tracker'].map(s=>`<li>${ms('check')}${s}</li>`).join('')}</ul>
+   <ul>${['See every placement','Eligibility check for your profile','How to apply, step by step','Reopening alerts','Application tracker'].map(s=>`<li>${ms('check')}${s}</li>`).join('')}</ul>
    <a class="btn secondary l block" href="#/internships">Start free</a></div>
   <div class="plan pro"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mono" style="color:var(--green-dark)">Pro</span><span class="best mono">${ms('star')}Most students pick this</span></div>
-   ${spass()}<p>About ₦167 a month. Everything you need to win.</p><hr>
-   <ul>${['500+ engineering placement companies','Past questions from 50+ companies','Mentor sessions with past interns','Mock interviews with feedback','Company contacts and email templates'].map(s=>`<li>${ms('check_circle')}${s}</li>`).join('')}</ul>
-   <button class="btn primary l block" data-upgrade>Get Pro · ₦1,000 ${ms('arrow_forward')}</button></div></div>
+   ${spass()}<p>Paid once per academic year. About ₦417 a month.</p><hr>
+   <ul>${['Requirements for each placement','500+ engineering placement companies','Past questions from 50+ companies','Mentor sessions with alumni and past interns','Mock interviews with feedback','Company contacts and email templates'].map(s=>`<li>${ms('check_circle')}${s}</li>`).join('')}</ul>
+   <button class="btn primary l block" data-upgrade>Get Pro · ₦5,000 ${ms('arrow_forward')}</button></div></div>
  </div>
 </section>
 ${foot()}</div>`;}
@@ -784,11 +784,11 @@ function universities(){const {s,p,u}=state.calc;return `<div class="site">${top
    ${slider('u','University’s share',0,50,1,u,v=>v+'%','0%','50%')}
   </div>
   <div class="card result">${guil(440,420,30,.13)}${ros(230,"right:-70px;top:-50px")}
-   <span class="mono">Per semester at ₦1,000 per student</span>
+   <span class="mono">Per session at ₦5,000 per student</span>
    <span class="sub">Your faculty earns</span>
    <div class="big" id="r-big"></div>
    <span class="mono plain" id="r-math" style="color:var(--text-3)"></span>
-   <div class="rows"><div>Total revenue<b id="r-total"></b></div><div>Into your career fund<b class="g" id="r-fund"></b></div><div>Paid out<b>Every semester</b></div></div>
+   <div class="rows"><div>Total revenue<b id="r-total"></b></div><div>Into your career fund<b class="g" id="r-fund"></b></div><div>Paid out<b>Every session</b></div></div>
   </div>
  </div>
 </section>
@@ -796,7 +796,7 @@ function universities(){const {s,p,u}=state.calc;return `<div class="site">${top
  <span class="mono">What partners get</span>
  <h2 class="two"><span class="lead">More than</span><br>a revenue share.</h2>
  <div class="tray bento">
-  <div class="card"><div class="mini mint"><div><span class="mono" style="color:var(--green-dark)">Career fund · this semester</span><div style="font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1.1">₦93,000</div><span style="font-size:13px;color:var(--text-2)">30% of 310 Pro sign-ups</span></div></div><h3>A share of every Pro subscription</h3><p>Paid into your career fund each semester.</p></div>
+  <div class="card"><div class="mini mint"><div><span class="mono" style="color:var(--green-dark)">Career fund · this session</span><div style="font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1.1">₦93,000</div><span style="font-size:13px;color:var(--text-2)">30% of 310 Pro sign-ups</span></div></div><h3>A share of every Pro subscription</h3><p>Paid into your career fund each session.</p></div>
   <div class="card"><div class="mini sky" style="gap:8px"><div class="statmini"><b>1,240</b><span>Students</span></div><div class="statmini"><b>310</b><span>On Pro</span></div><div class="statmini"><b>42</b><span>Placed</span></div></div><h3>A live dashboard</h3><p>Sign-ups, applications and placements, by sector.</p></div>
   <div class="card"><div class="mini apricot"><div class="coins">${['shell','chevron','siemens','schneider','mtn'].map(c=>coin({coin:c},'s52')).join('')}</div><span class="mono plain">+ 500 more</span></div><h3>Students ready for top employers</h3><p>Past questions and mock interviews for real panels.</p></div>
   <div class="card"><div class="mini lilac" style="flex-direction:column;align-items:stretch;justify-content:center;gap:6px"><div class="officerow">${ms('check_circle')}SIWES letters<span class="mono">Sent automatically</span></div><div class="officerow">${ms('check_circle')}Placement list<span class="mono">Updated weekly</span></div></div><h3>Less pressure on your career office</h3><p>SIWES letters and placement lists, handled.</p></div>
@@ -806,8 +806,8 @@ function universities(){const {s,p,u}=state.calc;return `<div class="site">${top
 ${foot()}</div>`;}
 function slider(k,label,min,max,step,val,fmt,mn,mx){return `<div class="sl"><div class="h"><span>${label}</span><span class="v" id="v-${k}">${fmt(val)}</span></div>
  <input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}"><div class="mm"><span class="mono">${mn}</span><span class="mono">${mx}</span></div></div>`;}
-function calcUpdate(){const {s,p,u}=state.calc;const on=Math.round(s*p/100),total=on*1000,fund=total*u/100;
- $('#r-big').textContent=naira(fund);$('#r-math').textContent=`${on.toLocaleString('en-NG')} students on Pro × ₦1,000 × ${u}%`;$('#r-total').textContent=naira(total);$('#r-fund').textContent=naira(fund);
+function calcUpdate(){const {s,p,u}=state.calc;const on=Math.round(s*p/100),total=on*5000,fund=total*u/100;
+ $('#r-big').textContent=naira(fund);$('#r-math').textContent=`${on.toLocaleString('en-NG')} students on Pro × ₦5,000 × ${u}%`;$('#r-total').textContent=naira(total);$('#r-fund').textContent=naira(fund);
  $('#v-s').textContent=s.toLocaleString('en-NG');$('#v-p').textContent=p+'%';$('#v-u').textContent=u+'%';
  document.querySelectorAll('input[type=range]').forEach(r=>r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%'));}
 
@@ -815,7 +815,7 @@ function calcUpdate(){const {s,p,u}=state.calc;const on=Math.round(s*p/100),tota
 function shell(active,inner){
  const N=[['home','Home','#/'],['work','Internships','#/internships'],['apartment','Directory','#/directory','pro'],['quiz','Prep','#/prep'],['groups','Mentors','#/mentors'],['check_circle','Applied','#/applied',String(APPS.length)]];
  return `<div class="app"><aside class="side">${lockup()}<nav class="nav">${N.map(([i,l,h,t])=>`<a href="${h}" class="${l===active?'on':''}">${ms(i)}${l}${t==='pro'?'<em class="protag">PRO</em>':t?`<em class="mono plain">${t}</em>`:''}</a>`).join('')}</nav>
- <div class="procard ${state.pro?'on':''}">${guil(224,150,14,.14)}<span class="e"><i></i><span class="mono">${state.pro?'Pro · until 31 Jul':'GetIN Pro'}</span></span><p>${state.pro?'Everything is unlocked this semester.':'Past questions, mentors and 500+ companies.'}</p>${state.pro?'<a class="btn secondary block" href="#/prep">Open Prep</a>':'<button class="btn secondary block" data-upgrade>Upgrade · ₦1,000</button>'}</div>
+ <div class="procard ${state.pro?'on':''}">${guil(224,150,14,.14)}<span class="e"><i></i><span class="mono">${state.pro?'Pro · until 31 Jul':'GetIN Pro'}</span></span><p>${state.pro?'Everything is unlocked this session.':'Past questions, mentors and 500+ companies.'}</p>${state.pro?'<a class="btn secondary block" href="#/prep">Open Prep</a>':'<button class="btn secondary block" data-upgrade>Upgrade · ₦5,000</button>'}</div>
  <div class="me" data-me>${avatar()}<div style="flex:1;min-width:0"><b>${signedIn()?esc(ME.name):'Sample profile'}</b><span>${signedIn()?shortCourse(ME.course)+' · '+ME.level:'Sign in to use yours'}</span></div>${ms('expand_more','grey')}</div></aside>
  <main class="panel">${inner}</main></div>`;}
 
@@ -873,14 +873,14 @@ function dirRender(){if(!DIR.length||!DIR[0].st){$('#dcount').textContent='Loadi
  const A=visibleDir(),L=state.pro?A:A.slice(0,FREE_DIR);$('#dcount').textContent=`${A.length} of ${DIR.length} companies`;
  $('#dlist').innerHTML=L.length?L.map(d=>{const i=DIR.indexOf(d);return `<div class="drow ${i===state.dsel?'on':''}"><div class="co">${coin(d,'s40')}<div><b>${esc(d.co)}</b><span>${esc(d.sector)}</span></div></div><span class="area">${esc(d.area)}</span><span class="ver">${ms('verified')}Verified</span><button class="btn ${i===state.dsel?'primary':'secondary'}" data-tpl="${i}">Template ${ms('mail')}</button></div>`;}).join('')
  :`<div class="empty"><b>No companies for ${esc(state.area)} · ${esc(state.course)}</b>Try another state or “All courses”.</div>`;
- if(!state.pro&&A.length>FREE_DIR)$('#dlist').innerHTML+=`<div class="empty dlock">${ms('lock')}<b>${A.length-FREE_DIR} more companies here with Pro</b>Pro unlocks all ${DIR.length} companies and the email template, for ₦1,000 a semester.<button class="btn primary" data-upgrade style="margin-top:10px">Upgrade · ₦1,000</button></div>`;
+ if(!state.pro&&A.length>FREE_DIR)$('#dlist').innerHTML+=`<div class="empty dlock">${ms('lock')}<b>${A.length-FREE_DIR} more companies here with Pro</b>Pro unlocks all ${DIR.length} companies and the email template, for ₦5,000 a session.<button class="btn primary" data-upgrade style="margin-top:10px">Upgrade · ₦5,000</button></div>`;
  emailRender();}
-function emailBody(d){return [`Dear HR team,`,`I’m ${ME.name}, a ${ME.level} ${ME.course} student at the ${ME.school}. I’d like to request a six-month SIWES placement at ${d.co} from January 2027.`,`I’ve attached my CV and SIWES letter. Thank you for your time.`,`Kind regards,\n${ME.name}`];}
+function emailBody(d){return [`Dear HR team,`,`I’m ${ME.name}, a ${ME.level} ${ME.course} student at the ${ME.school}. I’d like to request a six-month internship placement at ${d.co} from January 2027.`,`I’ve attached my CV and SIWES letter. Thank you for your time.`,`Kind regards,\n${ME.name}`];}
 function emailRender(){const box=$('#email');const d=DIR[state.dsel];if(state.dsel<0||!visibleDir().includes(d)){box.innerHTML='';return;}
  const hl=s=>{let h=esc(s);for(const v of [ME.name,ME.level,ME.course,ME.school,d.co,'January 2027'])h=h.split(esc(v)).join(`<mark>${esc(v)}</mark>`);return h;};
  const b=emailBody(d);
  box.innerHTML=`<div class="email swap"><div class="eh"><div><b>Email template</b><span>Filled in from your profile</span></div><button class="ib" data-close aria-label="Close">${ms('close')}</button></div>
- <div class="fld"><span class="mono">To</span>HR team · ${esc(d.co)}${d.addr?'<br><span style="color:var(--text-2);font-size:13px">'+esc(d.addr)+', '+esc(d.area)+'</span>':''}</div><div class="fld"><span class="mono">Subject</span>SIWES placement request, ${esc(shortCourse(ME.course))}</div>
+ <div class="fld"><span class="mono">To</span>HR team · ${esc(d.co)}${d.addr?'<br><span style="color:var(--text-2);font-size:13px">'+esc(d.addr)+', '+esc(d.area)+'</span>':''}</div><div class="fld"><span class="mono">Subject</span>Internship placement request, ${esc(shortCourse(ME.course))}</div>
  <div class="bd">${b.slice(0,3).map(p=>`<p>${hl(p)}</p>`).join('')}<div class="att"><span class="mono">${ms('check')}CV.pdf</span><span class="mono">${ms('check')}SIWES letter.pdf</span></div></div>
  <div class="ea"><button class="btn secondary" data-copy>Copy</button><button class="btn primary" data-mail>Open in Mail ${ms('mail')}</button></div></div>`;}
 
@@ -903,7 +903,7 @@ const MENTORS=[
  {id:'femi',n:'Femi Balogun',img:'femi',dot:'#E8590C',r:'Ex-Egbin Power intern · Mech. Eng., UNILORIN',f:'SIWES letters and applications',fc:'mint',rt:'4.7 · 12 sessions',cat:'siwes'}];
 const SLOTS=[['Sat','19','10am'],['Sun','20','5pm'],['Mon','21','4pm'],['Wed','23','6pm'],['Thu','24','7pm'],['Sat','26','10am']];
 const SAMPLE_APPS=[
- {id:'chevron',co:'Chevron Nigeria',coin:'chevron',role:'SIWES internship',when:'Applied 14 Oct',dates:['14 Oct','Passed · 72%','Fri 12 Feb',''],place:'Lekki'},
+ {id:'chevron',co:'Chevron Nigeria',coin:'chevron',role:'Engineering internship',when:'Applied 14 Oct',dates:['14 Oct','Passed · 72%','Fri 12 Feb',''],place:'Lekki'},
  {id:'schneider',co:'Schneider Electric',coin:'schneider',role:'Maintenance intern',when:'Applied 6 Nov',dates:['6 Nov','Sat 9 Jan','',''],place:'Lagos'},
  {id:'dangote',co:'Dangote Sinotruk',dot:'#1C4E9D',role:'Plant intern',when:'Applied 2 Dec',dates:['2 Dec','','',''],place:'Lagos'}];
 let APPS=SAMPLE_APPS;
@@ -927,7 +927,7 @@ function quiz(){
  const q=QS[i];
  if(!state.pro&&i>=FREE_Q)return `<div class="qcard"><div class="qtop"><span class="cat ${q.t}">${q.t}</span><span class="mono">Question ${i+1} of ${n}</span><span class="bars">${bars}</span></div>
   <p class="qtext" style="filter:blur(6px);user-select:none" aria-hidden="true">${q.q}</p><div class="opts" style="filter:blur(5px);pointer-events:none" aria-hidden="true">${q.o.map((o,k)=>`<div class="opt"><span class="k">${'ABCD'[k]}</span>${o}</div>`).join('')}</div>
-  <div class="lock"><span class="li">${ms('lock')}</span><div style="flex:1"><b>That’s your 3 free questions for today</b><span>Pro unlocks every set, past questions from 50+ companies and mock interviews.</span></div><button class="btn primary" data-upgrade>Get Pro · ₦1,000</button></div></div>
+  <div class="lock"><span class="li">${ms('lock')}</span><div style="flex:1"><b>That’s your 3 free questions for today</b><span>Pro unlocks every set, past questions from 50+ companies and mock interviews.</span></div><button class="btn primary" data-upgrade>Get Pro · ₦5,000</button></div></div>
   <div class="tray-foot">${ms('verified')}Written by GetIN to match common test styles, not copied from any company’s test.</div>`;
  const p=state.pick,ans=p>=0;
  return `<div class="qcard"><div class="qtop"><span class="cat ${q.t}">${q.t}</span><span class="mono">Question ${i+1} of ${n}</span><span class="bars">${bars}</span></div>
@@ -948,7 +948,7 @@ function mock(){
  const w=state.ans.trim().split(/\s+/).filter(Boolean).length;
  return `<div class="qcard mock"><div class="qtop"><div class="who"><img src="assets/photos/tunde.jpg" alt=""><div><b>Tunde asks</b><span>Chevron panel interview style</span></div></div><span class="mono" style="margin-left:auto">Question ${i+1} of ${n}</span></div>
  <p class="qtext">“${MOCKQ[i]}”</p>
- <textarea id="ans" placeholder="At my 300L SIWES at… I had to… so I… which cut downtime by 20%.">${esc(state.ans)}</textarea>
+ <textarea id="ans" placeholder="At my 300L internship at… I had to… so I… which cut downtime by 20%.">${esc(state.ans)}</textarea>
  <div class="bar"><span class="mono plain" id="wc">${w} words · aim for 120–200</span>${state.fb?`<button class="btn secondary" data-mnext>${i<n-1?'Next question':'Finish'} ${ms('arrow_forward')}</button>`:''}<button class="btn primary" data-mfb ${w<5?'disabled':''}>Get feedback</button></div>
  <div id="fbx">${fbView()}</div></div>`;}
 function star(t){const L=t.toLowerCase();return [
@@ -967,7 +967,7 @@ function mentors(){
  <div class="split r380"><div class="tray" style="border-radius:32px;padding:4px"><div class="mgrid">${L.map(mcard).join('')}</div><div class="tray-foot">${ms('verified')}Every mentor interned at the company we name. We check their offer letters.</div></div>
  <div class="col"><div class="tray" style="border-radius:28px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Your sessions</span><span class="mono plain">${state.bookings.length} booked</span></div><div class="col" style="gap:4px" id="bks">${bookings()}</div>
  <div class="tray-foot">${ms('schedule')}Sessions are 45 minutes on video. Cancel up to 2 hours before.</div></div>
- ${state.pro?'':`<div class="box" style="background:var(--green-tint);box-shadow:none"><h3>Your partner-school session is free</h3><p style="font-size:13px;color:var(--text-2)">UNILORIN engineers get one free session. Pro gives you unlimited bookings for the semester.</p><button class="btn primary" style="margin-top:10px;align-self:flex-start" data-upgrade>Get Pro · ₦1,000</button></div>`}</div></div>`);}
+ ${state.pro?'':`<div class="box" style="background:var(--green-tint);box-shadow:none"><h3>Your partner-school session is free</h3><p style="font-size:13px;color:var(--text-2)">UNILORIN engineers get one free session. Pro gives you unlimited bookings for the session.</p><button class="btn primary" style="margin-top:10px;align-self:flex-start" data-upgrade>Get Pro · ₦5,000</button></div>`}</div></div>`);}
 function mcard(m){const taken=state.bookings.filter(b=>b.m===m.id).map(b=>b.s);const sel=state.slot[m.id];
  return `<div class="mcard"><div class="hd"><span class="ph"><img src="assets/photos/${m.img}.jpg" alt="${m.n}">${coin(m.co?{coin:m.co}:{dot:m.dot},'s32')}</span><div><h3>${m.n}</h3><div class="sub">${m.r}</div><div class="meta"><span class="focus ${m.fc}">${m.f}</span></div></div></div>
  <div><span class="mono" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Pick a time</span><span class="mono plain" style="color:var(--text-2)">${ms('star')} ${m.rt}</span></span><div class="slots">${SLOTS.map(([d,n,t],k)=>`<button class="slot ${sel===k?'on':''}" data-slot="${m.id}:${k}" ${taken.includes(k)?'disabled':''}><span class="d">${d} ${n}</span>${t}</button>`).join('')}</div></div>
@@ -1028,12 +1028,12 @@ function signup(){const sel=(id,o,v)=>`<label class="select f"><select id="${id}
 
 function checkout(){const M=[['Card','credit_card','Visa, Mastercard or Verve','sky'],['Bank transfer','account_balance','From any Nigerian bank app','apricot'],['USSD','dialpad','*737#, *894# and others','lilac']];
  if(state.paid)return `<div class="paid"><span class="stamp">${ros(160,'left:-20px;top:-20px',.25)}${ms('check')}</span><h2 class="two"><span class="lead">You’re on Pro.</span><br>Go get in.</h2><p>Past questions, mentors, mock interviews and all 505 companies are unlocked until 31 Jul 2027.</p>
- <div class="rcpt"><div><span>Plan</span><b>GetIN Pro · 2nd semester</b></div><div><span>Paid with</span><b>${state.pay}</b></div><div><span>Amount</span><b>₦1,000</b></div><div><span>Receipt</span><b class="mono plain" style="color:var(--ink)">№ 0418 · 18 Dec 2026</b></div></div>
+ <div class="rcpt"><div><span>Plan</span><b>GetIN Pro · 2026/27 session</b></div><div><span>Paid with</span><b>${state.pay}</b></div><div><span>Amount</span><b>₦5,000</b></div><div><span>Receipt</span><b class="mono plain" style="color:var(--ink)">№ 0418 · 18 Dec 2026</b></div></div>
  <a class="btn primary l block" href="#/prep" data-closem>Start practising ${ms('arrow_forward')}</a></div>`;
- return `<div class="hd"><div><span class="mono">Upgrade · 2026/27 second semester</span><h2 class="two" style="margin-top:8px"><span class="lead">One semester,</span><br>everything unlocked.</h2></div><button class="ib" data-closem aria-label="Close">${ms('close')}</button></div>
+ return `<div class="hd"><div><span class="mono">Upgrade · 2026/27 session</span><h2 class="two" style="margin-top:8px"><span class="lead">One session,</span><br>everything unlocked.</h2></div><button class="ib" data-closem aria-label="Close">${ms('close')}</button></div>
  <div class="passw">${spass()}</div>
  <div class="pm">${M.map(([m,i,d,c])=>`<label class="${state.pay===m?'on':''}" data-pay="${m}"><input type="radio" name="pm" ${state.pay===m?'checked':''}><span class="pi mini ${c}" style="height:40px">${ms(i)}</span><span class="t"><b>${m}</b><span>${d}</span></span><span class="r"></span></label>`).join('')}</div>
- <button class="btn primary l block" data-paynow>Pay ₦1,000 ${ms('lock')}</button>
+ <button class="btn primary l block" data-paynow>Pay ₦5,000 ${ms('lock')}</button>
  <p class="demo" style="text-align:center">Demo checkout: no money is taken.</p>`;}
 function openCheckout(){state.paid=false;$('#sheet').innerHTML=checkout();$('#scrim').classList.add('open');}
 function closeModal(){$('#scrim').classList.remove('open');}
@@ -1082,8 +1082,8 @@ document.addEventListener('click',e=>{
  if(t.dataset.tpl!==undefined){if(!state.pro){openCheckout();return;}state.dsel=+t.dataset.tpl;dirRender();setTimeout(()=>$('#email')?.scrollIntoView({behavior:'smooth',block:'nearest'}),50);return;}
  if(t.hasAttribute('data-close')){state.dsel=-1;dirRender();return;}
  const d=DIR[state.dsel];
- if(t.hasAttribute('data-copy')){const txt='Subject: SIWES placement request, '+shortCourse(ME.course)+'\n\n'+emailBody(d).join('\n\n');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Email copied'),()=>toast('Copy isn’t allowed in this browser'));return;}
- if(t.hasAttribute('data-mail')){location.href='mailto:?subject='+encodeURIComponent('SIWES placement request, '+shortCourse(ME.course))+'&body='+encodeURIComponent(emailBody(d).join('\n\n'));return;}
+ if(t.hasAttribute('data-copy')){const txt='Subject: Internship placement request, '+shortCourse(ME.course)+'\n\n'+emailBody(d).join('\n\n');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Email copied'),()=>toast('Copy isn’t allowed in this browser'));return;}
+ if(t.hasAttribute('data-mail')){location.href='mailto:?subject='+encodeURIComponent('Internship placement request, '+shortCourse(ME.course))+'&body='+encodeURIComponent(emailBody(d).join('\n\n'));return;}
 });
 document.addEventListener('input',e=>{
  if(e.target.id==='q'){state.q=e.target.value;$('#jlist').innerHTML=jobRows();}
