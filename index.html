@@ -612,6 +612,19 @@ details.model ul{margin:10px 0 0;padding-left:20px}details.model li{font-size:14
 .shopts{display:flex;flex-wrap:wrap;gap:8px}.shopt{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--canvas);font-weight:400;font-size:14px;cursor:pointer;border:1px solid transparent}
 .shopt input{accent-color:var(--green);margin:0}.shopt:has(input:checked){background:var(--green-tint);border-color:var(--green)}
 html,body{overflow-x:clip}
+
+/* ---- proctored tests ---- */
+.prset{gap:18px}.prrules{background:var(--canvas);border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.55}.prrules ul{margin:8px 0 10px 18px;display:flex;flex-direction:column;gap:4px}.prrules p{color:var(--text-2)}
+.prpriv{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--text-2);background:var(--green-tint);border-radius:14px;padding:12px 14px}.prpriv .ms{color:var(--green);flex:none;font-size:18px}
+.prmedia{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.prprev{width:200px;height:150px;border-radius:16px;background:var(--canvas);display:grid;place-items:center;overflow:hidden;position:relative;flex:none}.prprev video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.prprev>span .ms{font-size:48px;color:var(--text-3)}
+.prmeter{position:absolute;left:10px;right:10px;bottom:8px;height:5px;border-radius:3px;background:rgba(255,255,255,.5)}.prmeter i{display:block;height:100%;width:0;border-radius:3px;background:var(--green)}
+.prmsg{font-size:13px;color:var(--text-2);display:flex;gap:6px;align-items:center}.prmsg.prok,.prok{color:var(--green)}.prbad{color:var(--rose-ink)}.prok .ms,.prbad .ms{font-size:18px;flex:none}
+.prag{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}.prag input{width:18px;height:18px}
+.prset .btn.l:disabled{opacity:.35;cursor:default}
+#prcam{position:fixed;right:16px;bottom:16px;z-index:60;width:150px;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 24px rgba(0,0,0,.25)}#prcam video{width:100%;display:block;transform:scaleX(-1)}#prcam span{position:absolute;left:8px;top:6px;font-family:var(--mono);font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:2px 6px;border-radius:6px}
+.prwarn{display:flex;gap:10px;align-items:center;background:var(--rose);color:var(--rose-ink);border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.45}.prwarn .ms{flex:none;font-size:20px}.prwarn span{flex:1}.prwarn.soft{background:var(--apricot);color:var(--apricot-ink)}
+.prres{display:flex;gap:12px;border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.5}.prres .ms{flex:none;font-size:24px}.prres.bad{background:var(--rose);color:var(--rose-ink)}.prres.ok{background:var(--green-tint);color:var(--green)}.prres p{margin-top:4px;color:inherit;opacity:.9}.prres ul{margin:8px 0 0 18px;font-family:var(--mono);font-size:12px}
+@media (max-width:700px){#prcam{width:96px;bottom:84px;right:10px}.prprev{width:100%;height:180px}}
 /* ---- aptitude tests ---- */
 .ahome{gap:18px}.ah{font-size:26px;letter-spacing:-.03em;margin-top:6px}.asub{color:var(--text-2);font-size:14px;max-width:620px;margin-top:6px}
 .agrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -1414,7 +1427,7 @@ function absQ(hard){
 
 const AKIND={
  full:{n:'Full exam simulation',cat:'Full',q:60,min:60,exam:1,secs:[['Numerical','num',15],['Verbal','verb',15],['Abstract','abs',15],['Mechanical','mech',15]],d:'Numerical, verbal, abstract and mechanical, 15 each, like many full-length screening tests.',tip:'About a minute per question. Don’t get stuck: answer, move on, and use Back at the end if you have time left.'},
- geoplex:{n:'Geoplex DrillTeq-style exam',cat:'Full',q:60,min:90,exam:1,secs:[['Numerical','num',10],['Verbal','verb',10],['Logical (shapes)','abs',10],['Integrated reasoning','crit',10],['Problem solving','quant',10],['Technical','mech',10]],d:'Six sections in 1 hr 30 min, laid out like the Geoplex DrillTeq internship test a past applicant reported. Questions are GetIN’s own.',tip:'Six short sections: give each about 15 minutes. Technical questions are usually quick, so bank time there.'},
+ geoplex:{n:'Geoplex DrillTeq-style exam',cat:'Full',q:60,min:60,exam:1,secs:[['Numerical','num',10],['Verbal','verb',10],['Logical (shapes)','abs',10],['Integrated reasoning','crit',10],['Problem solving','quant',10],['Technical','mech',10]],d:'Six sections, laid out like the Geoplex DrillTeq internship test a past applicant reported. Questions are GetIN’s own.',tip:'Six short sections: give each about 10 minutes. Technical questions are usually quick, so bank time there.'},
  mtn:{n:'MTN Foundation-style exam',cat:'Full',q:60,min:60,exam:1,secs:[['Mathematics','quant',15],['English','lang',15],['Critical reasoning','crit',15],['General knowledge','gk',15]],d:'Maths, English, critical reasoning and general knowledge, 15 each, laid out like the MTN Foundation scholarship test. Questions are GetIN’s own.',tip:'General knowledge questions are quick: answer them fast and spend the saved time on maths.'},
  crit:{n:'Critical reasoning',cat:'Crit',q:16,min:20,d:'Assumptions, arguments (assume, weaken, strengthen, EXCEPT), Venn-diagram chances and order puzzles.',tip:'Read the conclusion first, then ask what must be true for it to hold. For “EXCEPT” questions, find the one option that does not fit.'},
  lang:{n:'English: word relationships',cat:'Lang',q:15,min:10,d:'“A is to B as C is to ?” analogies with six choices.',tip:'Say the link between the first pair as a short sentence (“a pen is used to write”), then test each choice in the same sentence.'},
@@ -1437,28 +1450,83 @@ function aSec(kind,n){const take=(gens,n)=>{let out=[];while(out.length<n)out=ou
  if(kind==='lang')return take(ANALOG,n).map(x=>({kind,...langQ(x)}));
  if(kind==='gk')return take(GK,n).map(x=>({kind,...gkQ(x)}));
  return shf(GRE).slice(0,n).map(g=>({kind,...g,q:g.s}));}
-function aBuild(kind){const K=AKIND[kind];
- if(K.secs)return K.secs.flatMap(([nm,k,n],si)=>aSec(k,n).map(q=>({...q,full:1,secN:nm,secI:si,secT:K.secs.length})));
+function aBuild(kind,tot){const K=AKIND[kind];
+ if(K.secs){let ns=K.secs.map(x=>x[2]);if(tot){const all=ns.reduce((a,b)=>a+b,0),raw=ns.map(n=>n*tot/all);ns=raw.map(Math.floor);let r=tot-ns.reduce((a,b)=>a+b,0);raw.map((v,i)=>[v-Math.floor(v),i]).sort((a,b)=>b[0]-a[0]).slice(0,r).forEach(([,i])=>ns[i]++);}
+  return K.secs.flatMap(([nm,k],si)=>aSec(k,ns[si]).map(q=>({...q,full:1,secN:nm,secI:si,secT:K.secs.length})));}
  return aSec(kind,K.q);}
 state.apt=state.apt||{view:'home'};
 const aMulti=q=>q.t==='se'||q.t==='tc2';
 function aRight(q,v){if(v===undefined||v===null)return false;if(q.t==='se')return Array.isArray(v)&&v.length===2&&v.slice().sort().join()===q.a.slice().sort().join();if(q.t==='tc2')return Array.isArray(v)&&v[0]===q.a[0]&&v[1]===q.a[1];return v===q.a;}
 const aFoot=`<div class="tray-foot">${ms('verified')}Written by GetIN in the formats common in Nigerian graduate and internship tests. Not copied from any company’s test or prep book.</div>`;
 function aBest(k){const h=(S.apt||state.aptH||{})[k];return h||null;}
-function aStart(kind,mode){const timed=mode==='timed';let qs=aBuild(kind);if(!timed&&!state.pro)qs=qs.slice(0,FREE_A);
- state.apt={view:'run',kind,mode,qs,i:0,ans:[],sel:[],chk:[],t0:Date.now(),lim:timed?AKIND[kind].min*60:0};}
-function aFinish(){const A=state.apt;if(A.view!=='run')return;A.view='done';A.used=Math.round((Date.now()-A.t0)/1000);
+/* ---------------- Proctored exams (camera + mic + lockdown), all on the student's device ---------------- */
+const PR={stream:null,on:false,last:{},dark:0,loud:0,cv:null,an:null,ac:null,t:null};
+const fsOK=()=>!!(document.documentElement.requestFullscreen);
+function prT(){const A=state.apt;return mmss(Math.max(0,Math.floor((Date.now()-A.t0)/1000)));}
+function prFlag(why,warn){const A=state.apt;if(!PR.on||!A||A.view!=='run'||!A.proc)return;const now=Date.now();if(PR.last[why]&&now-PR.last[why]<2500)return;PR.last[why]=now;
+ (warn?A.warns:A.flags).push({why,at:prT()});prBanner();if(!warn)toast('Flag recorded: '+why);}
+function prBanner(){const A=state.apt,el=document.getElementById('prban');if(!el||!A.proc)return;el.innerHTML=prBanHtml(A);}
+function prBanHtml(A){if(!A.flags.length)return A.warns.length?`<div class="prwarn soft">${ms('error')}<span>${A.warns.length} warning${A.warns.length>1?'s':''}: ${A.warns[A.warns.length-1].why}. Keep quiet and stay in view.</span></div>`:'';
+ return `<div class="prwarn">${ms('error')}<span><b>${A.flags.length} rule break${A.flags.length>1?'s':''} recorded</b> (latest: ${A.flags[A.flags.length-1].why}, ${A.flags[A.flags.length-1].at}). You can finish, but this attempt will be marked as not successful.</span>${fsOK()&&!document.fullscreenElement?`<button class="btn secondary sm" data-prfs>Back to full screen</button>`:''}</div>`;}
+function prVis(){if(document.visibilityState==='hidden')prFlag('Left the test tab or minimised the window');}
+function prBlur(){setTimeout(()=>{if(PR.on&&!document.hasFocus()&&document.visibilityState==='visible')prFlag('Switched to another window');},400);}
+function prFs(){if(PR.on&&fsOK()&&!document.fullscreenElement)prFlag('Left full screen');prBanner();}
+function prHash(){if(PR.on&&!location.hash.startsWith('#/prep')){prFlag('Left the test page');location.hash='#/prep';}}
+function prBlock(e){if(!PR.on)return;e.preventDefault();toast('Copying and pasting are switched off during the test');}
+function prKey(e){if(!PR.on)return;if((e.ctrlKey||e.metaKey)&&/^[cvxpu]$/i.test(e.key)){e.preventDefault();toast('Shortcuts are switched off during the test');}}
+function prWatch(){const v=document.querySelector('#prcam video');if(!PR.on)return;
+ try{if(v&&v.videoWidth){PR.cv=PR.cv||document.createElement('canvas');PR.cv.width=32;PR.cv.height=24;const c=PR.cv.getContext('2d',{willReadFrequently:true});c.drawImage(v,0,0,32,24);const d=c.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];const avg=s/(d.length/4)/3;
+  PR.dark=avg<14?PR.dark+1:0;if(PR.dark===2)prFlag('Camera covered or too dark');}}catch(e){}
+ try{if(PR.an){const b=new Uint8Array(PR.an.fftSize);PR.an.getByteTimeDomainData(b);let s=0;for(const x of b)s+=(x-128)*(x-128);const rms=Math.sqrt(s/b.length);PR.loud=rms>18?PR.loud+1:0;if(PR.loud===3)prFlag('Talking or loud noise detected',true);}}catch(e){}
+ const tr=PR.stream?PR.stream.getTracks():[];if(tr.some(t=>t.readyState==='ended'))prFlag(tr.find(t=>t.readyState==='ended').kind==='video'?'Camera switched off':'Microphone switched off');}
+async function prGetMedia(){const out=document.getElementById('prmsg'),box=document.getElementById('prprev');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){out.innerHTML='This browser can’t use the camera. Try Chrome or Edge on a laptop or Android phone.';return;}
+ try{PR.stream=await navigator.mediaDevices.getUserMedia({video:{width:320,height:240},audio:true});
+  box.innerHTML='<video autoplay muted playsinline></video><span class="prmeter"><i id="prlvl"></i></span>';box.querySelector('video').srcObject=PR.stream;
+  try{PR.ac=new (window.AudioContext||window.webkitAudioContext)();PR.an=PR.ac.createAnalyser();PR.an.fftSize=512;PR.ac.createMediaStreamSource(PR.stream).connect(PR.an);
+   const lv=()=>{if(!PR.an||!document.getElementById('prlvl'))return;const b=new Uint8Array(PR.an.fftSize);PR.an.getByteTimeDomainData(b);let s=0;for(const x of b)s+=(x-128)*(x-128);document.getElementById('prlvl').style.width=Math.min(100,Math.sqrt(s/b.length)*4)+'%';requestAnimationFrame(lv);};lv();}catch(e){}
+  out.innerHTML=`${ms('check_circle')} Camera and microphone are working.`;out.className='prok';state.apt.media=1;prSetupBtn();}
+ catch(e){out.className='prbad';out.innerHTML=`${ms('error')} ${e&&e.name==='NotAllowedError'?'Access was blocked. Allow the camera and microphone in your browser’s address bar, then try again.':'No camera or microphone was found. Connect one and try again.'}`;}}
+function prSetupBtn(){const A=state.apt,b=document.querySelector('[data-prgo]');if(b)b.disabled=!(A.media&&A.agree);}
+function prStart(){const A=state.apt;A.proc=1;A.flags=[];A.warns=[];A.view='run';A.t0=Date.now();PR.on=true;PR.last={};PR.dark=0;PR.loud=0;
+ let cam=document.getElementById('prcam');if(!cam){cam=document.createElement('div');cam.id='prcam';document.body.appendChild(cam);}cam.innerHTML='<video autoplay muted playsinline></video><span>Camera on · not recorded</span>';cam.querySelector('video').srcObject=PR.stream;
+ PR.stream.getTracks().forEach(t=>t.addEventListener('ended',()=>prFlag(t.kind==='video'?'Camera switched off':'Microphone switched off')));
+ document.addEventListener('visibilitychange',prVis);window.addEventListener('blur',prBlur);document.addEventListener('fullscreenchange',prFs);window.addEventListener('hashchange',prHash);
+ ['copy','paste','cut','contextmenu'].forEach(ev=>document.addEventListener(ev,prBlock));document.addEventListener('keydown',prKey);
+ PR.t=setInterval(prWatch,1500);if(fsOK())document.documentElement.requestFullscreen().catch(()=>{});}
+function prStop(){if(!PR.on&&!PR.stream)return;PR.on=false;clearInterval(PR.t);
+ document.removeEventListener('visibilitychange',prVis);window.removeEventListener('blur',prBlur);document.removeEventListener('fullscreenchange',prFs);window.removeEventListener('hashchange',prHash);
+ ['copy','paste','cut','contextmenu'].forEach(ev=>document.removeEventListener(ev,prBlock));document.removeEventListener('keydown',prKey);
+ if(PR.stream)PR.stream.getTracks().forEach(t=>t.stop());PR.stream=null;try{PR.ac&&PR.ac.close();}catch(e){}PR.ac=null;PR.an=null;
+ const c=document.getElementById('prcam');if(c)c.remove();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
+function prSetup(){const A=state.apt,K=AKIND[A.kind];
+ return `<div class="qcard prset"><div class="qtop"><span class="cat Full">Proctored test</span><button class="aquit" data-prcancel aria-label="Cancel">${ms('close')}</button></div>
+ <div><h2 class="ah">${K.n}</h2><p class="asub">${A.qs.length} questions in ${K.pmin||60} minutes, run like a real online screening test.</p></div>
+ <div class="prrules"><b>Test rules</b><ul><li>Your camera and microphone must stay on for the whole test.</li><li>The test runs in full screen. Don’t leave full screen, switch tabs, minimise the window or open other apps.</li><li>Copy, paste and right-click are switched off.</li><li>Sit alone in a quiet room. Talking or loud noise is recorded as a warning.</li></ul>
+ <p>If you break a rule, it is flagged straight away. You can still finish, but the attempt will be marked <b>not successful</b>, as in real proctored tests.</p></div>
+ <div class="prpriv">${ms('shield')}<span>Your video and sound stay on your device. GetIN does not record, save or upload them. We only use them to check that the camera and microphone stay on.</span></div>
+ <div class="prmedia"><div id="prprev" class="prprev"><span>${ms('person')}</span></div><div style="flex:1;display:flex;flex-direction:column;gap:10px"><button class="btn secondary" data-prmedia>Check camera and microphone</button><p id="prmsg" class="prmsg">Your browser will ask for permission.</p></div></div>
+ <label class="prag"><input type="checkbox" data-pragree ${A.agree?'checked':''}> I’ve read the rules and I’m ready to start.</label>
+ <button class="btn primary l" data-prgo disabled>Start proctored test ${ms('arrow_forward')}</button></div>${aFoot}`;}
+
+function aStart(kind,mode){const K=AKIND[kind];
+ if(mode==='xprac'){state.apt={view:'run',kind,mode:'timed',xprac:1,qs:aBuild(kind,40),i:0,ans:[],sel:[],chk:[],t0:Date.now(),lim:40*60};return;}
+ if(mode==='proc'){state.apt={view:'psetup',kind,mode:'timed',qs:aBuild(kind),i:0,ans:[],sel:[],chk:[],t0:0,lim:(K.pmin||60)*60,flags:[],warns:[]};return;}
+ const timed=mode==='timed';let qs=aBuild(kind);if(!timed&&!state.pro)qs=qs.slice(0,FREE_A);
+ state.apt={view:'run',kind,mode,qs,i:0,ans:[],sel:[],chk:[],t0:Date.now(),lim:timed?K.min*60:0};}
+function aFinish(){const A=state.apt;if(A.view!=='run')return;prStop();A.fail=!!(A.proc&&A.flags.length);A.view='done';A.used=Math.round((Date.now()-A.t0)/1000);
  const sc=A.qs.filter((q,k)=>aRight(q,A.ans[k])).length,pc=Math.round(sc/A.qs.length*100);A.sc=sc;A.pc=pc;
- if(A.mode==='timed'||A.qs.length>FREE_A){const tgt=signedIn()?(S.apt=S.apt||{}):(state.aptH=state.aptH||{});const o=tgt[A.kind]||{best:0,n:0};tgt[A.kind]={best:Math.max(o.best,pc),last:pc,n:o.n+1,d:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})};if(signedIn())store();}}
+ if(!A.fail&&(A.mode==='timed'||A.qs.length>FREE_A)){const tgt=signedIn()?(S.apt=S.apt||{}):(state.aptH=state.aptH||{});const o=tgt[A.kind]||{best:0,n:0};tgt[A.kind]={best:Math.max(o.best,pc),last:pc,n:o.n+1,d:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})};if(signedIn())store();}}
 function aLeft(){const A=state.apt;return Math.max(0,A.lim-Math.floor((Date.now()-A.t0)/1000));}
 
 function quiz(){const A=state.apt;
  if(A.view==='quick')return `<div class="abk"><button class="btn secondary sm" data-ahome>← All tests</button></div>`+quickQuiz();
+ if(A.view==='psetup')return prSetup();
  if(A.view==='run')return aRun();
  if(A.view==='done')return aDone();
  return `<div class="qcard ahome"><div><span class="mono">Choose a test</span><h2 class="ah">Practise the formats you’ll meet</h2><p class="asub">Practice mode explains each answer straight away. A timed test runs to the real clock with no hints, then shows your score and every explanation.</p></div>
- ${['exam','sec'].map(g=>`<h3 class="agh">${g==='exam'?'Full-length exams':'Practise one section'}</h3><div class="agrid">${Object.entries(AKIND).filter(([k,v])=>!v.hide&&(g==='exam'?v.exam:!v.exam)).map(([k,v])=>{const b=aBest(k);return `<div class="acard ${v.exam?'full':''}"><div class="atop"><span class="cat ${v.cat}">${v.cat==='Full'?(k==='full'?'Mixed':k==='mtn'?'Scholarship':'Internship'):(CATL[v.cat]||v.cat)}</span><span class="mono">${v.q} Qs · ${v.min} min</span></div><b>${v.n}</b><p>${v.d}</p>${b?`<span class="abest">Best ${b.best}% · last ${b.last}% · ${b.n} test${b.n>1?'s':''}</span>`:''}
- <div class="abtns"><button class="btn secondary sm" data-astart="${k}" data-amode="practice">Practise${state.pro?'':` ${FREE_A}`}</button>${state.pro?`<button class="btn primary sm" data-astart="${k}" data-amode="timed">${ms('timer')}Timed test</button>`:`<button class="btn primary sm" data-upgrade>${ms('lock')}Timed test · Pro</button>`}</div></div>`;}).join('')}</div>`).join('')}
+ ${['exam','sec'].map(g=>`<h3 class="agh">${g==='exam'?'Full-length exams':'Practise one section'}</h3><div class="agrid">${Object.entries(AKIND).filter(([k,v])=>!v.hide&&(g==='exam'?v.exam:!v.exam)).map(([k,v])=>{const b=aBest(k);return `<div class="acard ${v.exam?'full':''}"><div class="atop"><span class="cat ${v.cat}">${v.cat==='Full'?(k==='full'?'Mixed':k==='mtn'?'Scholarship':'Internship'):(CATL[v.cat]||v.cat)}</span><span class="mono">${v.exam?'40 or 60 Qs':`${v.q} Qs · ${v.min} min`}</span></div><b>${v.n}</b><p>${v.d}</p>${b?`<span class="abest">Best ${b.best}% · last ${b.last}% · ${b.n} test${b.n>1?'s':''}</span>`:''}
+ <div class="abtns">${v.exam?(state.pro?`<button class="btn secondary sm" data-astart="${k}" data-amode="xprac">${ms('timer')}Practice · 40 min</button><button class="btn primary sm" data-astart="${k}" data-amode="proc">${ms('shield')}Proctored · 1 hr</button>`:`<button class="btn secondary sm" data-astart="${k}" data-amode="practice">Try ${FREE_A} free</button><button class="btn primary sm" data-upgrade>${ms('lock')}Full exam · Pro</button>`):`<button class="btn secondary sm" data-astart="${k}" data-amode="practice">Practise${state.pro?'':` ${FREE_A}`}</button>${state.pro?`<button class="btn primary sm" data-astart="${k}" data-amode="timed">${ms('timer')}Timed test</button>`:`<button class="btn primary sm" data-upgrade>${ms('lock')}Timed test · Pro</button>`}`}</div></div>`;}).join('')}</div>`).join('')}
  <button class="crow" data-aquick>${ms('quiz')}<span class="t"><b>Quick warm-up</b><span>8 mixed questions: numerical, mechanical, verbal, logical</span></span>${ms('chevron_right')}</button></div>${aFoot}`;}
 
 function aStem(q){
@@ -1483,25 +1551,34 @@ function aRun(){const A=state.apt,q=A.qs[A.i],n=A.qs.length,K=AKIND[A.kind],v=A.
   :need?`<div class="explain">${ms('lightbulb')}<p>${q.t==='se'?'Choose two answers, then check.':'Choose one word for each blank, then check.'}</p><button class="btn primary" data-acheck ${ready?'':'disabled'}>Check answer</button></div>`:`<div class="explain">${ms('lightbulb')}<p>${(q.full?AKIND[q.kind]:K).tip}</p></div>`;
  else foot=`<div class="anav"><button class="btn secondary" data-aprev ${A.i?'':'disabled'}>Back</button><span class="mono">${A.ans.filter(x=>x!==undefined).length} of ${n} answered</span>${last?`<button class="btn primary" data-asubmit>Submit test</button>`:`<button class="btn primary" data-anext>Next ${ms('arrow_forward')}</button>`}</div>`;
  const QK=q.full?AKIND[q.kind]:K,sec=q.full?`${q.secN} · Section ${q.secI+1} of ${q.secT}`:(CATL[QK.cat]||QK.cat);
- return `<div class="qcard arun"><div class="qtop"><span class="cat ${QK.cat}">${sec}</span><span class="mono">Question ${A.i+1} of ${n}</span>${pr?'':`<span class="aclock" id="aclock">${ms('timer')}${mmss(aLeft())}</span>`}<button class="aquit" data-ahome aria-label="Leave test">${ms('close')}</button></div><div class="bars abars">${bars}</div>
+ return `<div class="qcard arun"><div class="qtop"><span class="cat ${QK.cat}">${sec}</span><span class="mono">Question ${A.i+1} of ${n}</span>${pr?'':`<span class="aclock" id="aclock">${ms('timer')}${mmss(aLeft())}</span>`}<button class="aquit" data-ahome aria-label="Leave test">${ms('close')}</button></div><div class="bars abars">${bars}</div>${A.proc?`<div id="prban">${prBanHtml(A)}</div>`:''}
  ${aStem(q)}${aOpts(q,v,show)}${foot}</div>${aFoot}`;}
 function aShowAns(q,v){if(v===undefined||v===null||(Array.isArray(v)&&!v.length))return 'No answer';const L='ABCDEF';
  if(q.t==='se')return v.map(k=>q.o[k]).join(' + ');if(q.t==='tc2')return v.map((k,ci)=>k===undefined?'—':q.c[ci][k]).join(' … ');if(q.kind==='abs')return 'Figure '+L[v];return q.o[v];}
 function aCorr(q){if(q.t==='se')return q.a.map(k=>q.o[k]).join(' + ');if(q.t==='tc2')return q.a.map((k,ci)=>q.c[ci][k]).join(' … ');if(q.kind==='abs')return 'Figure '+'ABCDEF'[q.a];return q.o[q.a];}
 function aDone(){const A=state.apt,K=AKIND[A.kind],n=A.qs.length,free=!state.pro&&A.mode==='practice';
  const verdict=A.pc>=80?'Strong. Try a timed test at full speed.':A.pc>=70?'Good. Aim to repeat this under time pressure.':A.pc>=50?'Getting there. Read the explanations for the ones you missed, then try again.':'Start with practice mode and read every explanation before timing yourself.';
- return `<div class="qcard"><div class="qtop"><span class="cat ${K.cat}">${K.n}</span><span class="mono">${A.mode==='timed'?`Timed · ${mmss(Math.min(A.used,A.lim))} used`:'Practice'}</span></div>
- <div class="done"><h2 class="two"><span class="lead">You scored</span><br>${A.sc} of ${n} (${A.pc}%).</h2><p style="color:var(--text-2);font-size:15px">${verdict} Most screening tests are passed by scoring well above half, so aim for 70% or more before test day.</p>
+ return `<div class="qcard"><div class="qtop"><span class="cat ${K.cat}">${K.n}</span><span class="mono">${A.proc?'Proctored · ':A.xprac?'Practice exam · ':''}${A.mode==='timed'?`${mmss(Math.min(A.used,A.lim))} used`:'Practice'}</span></div>
+ ${A.proc?(A.fail?`<div class="prres bad">${ms('error')}<div><b>Test not successful: rules were broken</b><p>This attempt doesn’t count, even though you finished it. In a real proctored test, the employer would see these flags and could reject your result.</p><ul>${A.flags.map(f=>`<li>${f.at} · ${f.why}</li>`).join('')}</ul>${A.warns.length?`<p>Warnings: ${A.warns.map(w=>`${w.at} ${w.why}`).join('; ')}</p>`:''}</div></div>`
+  :`<div class="prres ok">${ms('verified')}<div><b>Proctored test completed with no rule breaks</b>${A.warns.length?`<p>${A.warns.length} warning${A.warns.length>1?'s':''} for noise (${A.warns.map(w=>w.at).join(', ')}). Real proctors may review these, so test in a quiet room.</p>`:'<p>Camera and microphone stayed on and you stayed in the test the whole time.</p>'}</div></div>`):''}
+ <div class="done"><h2 class="two"><span class="lead">${A.fail?'Your score (not counted)':'You scored'}</span><br>${A.sc} of ${n} (${A.pc}%).</h2><p style="color:var(--text-2);font-size:15px">${verdict} Most screening tests are passed by scoring well above half, so aim for 70% or more before test day.</p>
  ${K.secs?`<div class="brk brk4">${K.secs.map(([nm,k],si)=>{const qs=A.qs.map((q,i)=>[q,i]).filter(([q])=>q.secI===si),ok=qs.filter(([q,i])=>aRight(q,A.ans[i])).length,c=['sky','lilac','mint','apricot','sky','lilac'][si];return `<div class="mini ${c}" style="height:auto"><span class="mono c-${c}">${nm}</span><b>${ok}/${qs.length}</b></div>`;}).join('')}</div>`:''}
  ${free?`<div class="lock"><span class="li">${ms('lock')}</span><div style="flex:1"><b>That was a ${FREE_A}-question sample</b><span>Pro unlocks the full ${K.q}-question test, timed mode and new numbers every attempt.</span></div><button class="btn primary" data-upgrade>Get Pro · ₦5,000</button></div>`:''}
- <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-astart="${A.kind}" data-amode="${A.mode}">Try a new set ${ms('refresh')}</button><button class="btn secondary" data-ahome>All tests</button></div></div>
- <div class="arev"><h3>Review your answers</h3>${A.qs.map((q,k)=>{const ok=aRight(q,A.ans[k]);return `<details class="arow ${ok?'ok':'no'}"><summary><span class="adot">${ms(ok?'check_circle':'close')}</span><span class="t">${k+1}. ${q.kind==='abs'?'Shape series':q.qc?'Compare two quantities':q.q.replace(/<[^>]+>/g,'')}</span></summary>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-astart="${A.kind}" data-amode="${A.proc?'proc':A.xprac?'xprac':A.mode}">${A.proc?'Take another proctored test':'Try a new set'} ${ms('refresh')}</button><button class="btn secondary" data-ahome>All tests</button></div></div>
+ <div class="arev"><h3>Review your answers</h3>${A.qs.map((q,k)=>{const ok=aRight(q,A.ans[k]);return `<details class="arow ${ok?'ok':'no'}"><summary><span class="adot">${ms(ok?'check_circle':'close')}</span><span class="t">${k+1}. ${q.kind==='abs'?'Shape series':q.qc?'Compare two quantities':q.q.replace(/<br>/g,': ').replace(/<[^>]+>/g,'').replace(/^Assumption: /,'Assumption: ')}</span></summary>
  ${q.kind==='abs'?`<div class="aser sm">${q.series.map(f=>`<span class="afr">${absSvg(f,48)}</span>`).join('')}<span class="afr">${absSvg(q.o[q.a],48)}</span></div>`:''}<p><b>Your answer:</b> ${aShowAns(q,A.ans[k])}<br><b>Correct:</b> ${aCorr(q)}</p><p>${q.e}</p></details>`;}).join('')}</div></div>${aFoot}`;}
 
-function aClick(e){const t=e.target.closest('[data-astart],[data-aopt],[data-acheck],[data-anext],[data-aprev],[data-asubmit],[data-ahome],[data-aquick]');if(!t||t.disabled)return;const d=t.dataset,A=state.apt;
- if(d.astart!==undefined){if(d.amode==='timed'&&!state.pro)return;aStart(d.astart,d.amode);}
+function aClick(e){
+ const pg=e.target.closest('[data-pragree]');if(pg){state.apt.agree=pg.checked;prSetupBtn();return;}
+ const pt=e.target.closest('[data-prmedia],[data-prgo],[data-prcancel],[data-prfs]');
+ if(pt){e.preventDefault();const d=pt.dataset;if('prmedia' in d){prGetMedia();return;}
+  if('prgo' in d){if(!PR.stream){toast('Check your camera and microphone first');return;}prStart();rerenderPrep();return;}
+  if('prcancel' in d){prStop();state.apt={view:'home'};rerenderPrep();return;}
+  if('prfs' in d){document.documentElement.requestFullscreen().then(prBanner).catch(()=>{});return;}}
+ const t=e.target.closest('[data-astart],[data-aopt],[data-acheck],[data-anext],[data-aprev],[data-asubmit],[data-ahome],[data-aquick]');if(!t||t.disabled)return;const d=t.dataset,A=state.apt;
+ if(d.astart!==undefined){if(['timed','xprac','proc'].includes(d.amode)&&!state.pro)return;aStart(d.astart,d.amode);}
  else if('aquick' in d){state.apt={view:'quick'};state.qi=0;state.pick=-1;state.res=[];}
- else if('ahome' in d){if(A.view==='run'&&A.mode==='timed'&&A.ans.some(x=>x!==undefined)&&!confirm('Leave this test? Your answers won’t be saved.'))return;state.apt={view:'home'};}
+ else if('ahome' in d){if(A.view==='run'&&A.proc){if(!confirm('End the proctored test now? It will be marked as not successful.'))return;prStop();}else if(A.view==='run'&&A.mode==='timed'&&A.ans.some(x=>x!==undefined)&&!confirm('Leave this test? Your answers won’t be saved.'))return;state.apt={view:'home'};}
  else if(d.aopt!==undefined){const q=A.qs[A.i],k=+d.aopt,pr=A.mode==='practice';if(pr&&A.chk[A.i])return;
   if(q.t==='se'){let v=(A.ans[A.i]||[]).slice();v=v.includes(k)?v.filter(x=>x!==k):v.concat(k).slice(-2);A.ans[A.i]=v;}
   else if(q.t==='tc2'){const v=(A.ans[A.i]||[undefined,undefined]).slice();v[+d.acol]=k;A.ans[A.i]=v;}
