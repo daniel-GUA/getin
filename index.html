@@ -618,11 +618,11 @@ html,body{overflow-x:clip}
 .acard{background:var(--canvas);box-shadow:inset 0 0 0 1px var(--hair);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .acard .atop{display:flex;justify-content:space-between;align-items:center;gap:8px}.acard b{font-size:17px}.acard p{font-size:13px;color:var(--text-2);flex:1}
 .abest{font-family:var(--mono);font-size:11px;color:var(--green)}.abtns{display:flex;gap:8px;flex-wrap:wrap}.btn.sm{height:36px;padding:0 14px;font-size:13px}
-.cat.GRE{background:var(--apricot);color:var(--apricot-ink)}.cat.Quant{background:var(--rose);color:var(--rose-ink)}
+.cat.GRE{background:var(--apricot);color:var(--apricot-ink)}.brk.brk4{grid-template-columns:repeat(4,1fr)}.cat.Full{background:var(--ink);color:#fff}.acard.full{grid-column:1/-1;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink)}.cat.Quant{background:var(--rose);color:var(--rose-ink)}
 .qcab{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.qcab>span{background:var(--canvas);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:18px}.qcab b{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em}
 .abk{padding:12px 12px 0}
 .arun{gap:16px}.qtext.sm{font-size:20px;line-height:1.3}.qtext.sm .mono{font-size:11px;color:var(--text-3)}
-.abars{display:flex;gap:3px;flex-wrap:wrap}.abars i{flex:1;min-width:8px;height:5px;border-radius:3px;background:var(--subtle)}.abars i.a{background:var(--text-3)}.abars i.c{background:var(--green)}.abars i.x{background:var(--rose-ink)}.abars i.d{outline:2px solid var(--ink);outline-offset:1px}
+.abars{display:flex;gap:3px;flex-wrap:wrap}.abars i{flex:1;min-width:3px;height:5px;border-radius:3px;background:var(--subtle)}.abars i.a{background:var(--text-3)}.abars i.c{background:var(--green)}.abars i.x{background:var(--rose-ink)}.abars i.d{outline:2px solid var(--ink);outline-offset:1px}
 .aclock{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:14px;font-weight:600;background:var(--canvas);border-radius:999px;padding:6px 12px}.aclock.low{background:var(--rose);color:var(--rose-ink)}.aclock .ms{font-size:16px}
 .aquit{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--canvas);flex:none}.arun .qtop .aclock+.aquit{margin-left:0}.arun .qtop>.mono+.aquit{margin-left:auto}
 .aset{background:var(--canvas);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}.aset>.mono{font-size:11px;color:var(--text-2)}
@@ -638,7 +638,7 @@ html,body{overflow-x:clip}
 .arev{display:flex;flex-direction:column;gap:6px;margin-top:8px}.arev h3{font-size:17px;margin-bottom:4px}
 .arow{background:var(--canvas);border-radius:14px;padding:10px 14px}.arow summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none;font-size:14px}.arow summary::-webkit-details-marker{display:none}
 .arow .adot .ms{font-size:18px}.arow.ok .adot{color:var(--green)}.arow.no .adot{color:var(--rose-ink)}.arow .t{flex:1;min-width:0}.arev,.arow,#pmain{min-width:0}.arow p{font-size:13px;color:var(--text-2);margin-top:8px;line-height:1.5}
-@media (max-width:700px){.opts.qc4{grid-template-columns:1fr}.qcab>span{font-size:16px}.arun .qtop>.mono{display:none}.arun .qtop .aclock{margin-left:auto}.agrid{grid-template-columns:1fr}.opts.three{grid-template-columns:1fr}.opts.aabs{grid-template-columns:repeat(3,1fr)}.acols{grid-template-columns:1fr}.afr{min-width:64px;min-height:64px}.afr svg{width:56px;height:56px}.qtext.sm{font-size:18px}.apass{font-size:14px}}
+@media (max-width:700px){.brk.brk4{grid-template-columns:1fr 1fr}.opts.qc4{grid-template-columns:1fr}.qcab>span{font-size:16px}.arun .qtop>.mono{display:none}.arun .qtop .aclock{margin-left:auto}.agrid{grid-template-columns:1fr}.opts.three{grid-template-columns:1fr}.opts.aabs{grid-template-columns:repeat(3,1fr)}.acols{grid-template-columns:1fr}.afr{min-width:64px;min-height:64px}.afr svg{width:56px;height:56px}.qtext.sm{font-size:18px}.apass{font-size:14px}}
 
 /* ---- legal pages ---- */
 .legal{max-width:760px;margin:0 auto;padding:40px 0 80px}
@@ -1292,6 +1292,7 @@ function absQ(hard){
  return {series:[0,1,2,3].map(at),o,a:o.indexOf(ans),e:'Two or more things change at once. Here, '+rules.map(r=>words[r]).join('; ')+'. Apply every rule once more to get the next figure.'};}
 
 const AKIND={
+ full:{n:'Full exam simulation',cat:'Full',q:60,min:60,d:'60 questions in 60 minutes, in four sections of 15: numerical, verbal, abstract and mechanical. Built like the full-length screening tests many companies use.',tip:'About a minute per question. Don’t get stuck: answer, move on, and use Back at the end if you have time left.'},
  num:{n:'Numerical reasoning',cat:'Numerical',q:20,min:20,d:'Tables and data, 5 answer choices. Calculators are often not allowed, so practise without one.',tip:'Read the question first, then find only the numbers you need. Round at the end, not halfway through.'},
  verb:{n:'Verbal reasoning',cat:'Verbal',q:20,min:20,d:'Short passages. Decide if each statement is True, False or Cannot say.',tip:'Judge only by the passage. If it doesn’t say, the answer is Cannot say, even if you know it’s true in real life.'},
  abs:{n:'Abstract reasoning',cat:'Abstract',q:12,min:10,d:'Find the rule in a series of shapes and pick the next one.',tip:'Look at one thing at a time: the arrow, the dots, the corner square, the fill, the shape. Usually two or three change together.'},
@@ -1302,6 +1303,7 @@ const FREE_A=5;
 function aBuild(kind){
  if(kind==='num'){const sets=shf(NSETS).slice(0,5).map(f=>f());return sets.flatMap((s,si)=>s.qs.map((q,k)=>({...q,kind,set:s.title,html:s.html,si,k})));}
  if(kind==='verb'){const out=[];for(const P of shf(VPASS)){for(const[s,a,e]of P.s){if(out.length<20)out.push({kind,p:P.p,q:s,o:['True','False','Cannot say'],a,e});}if(out.length>=20)break;}return out;}
+ if(kind==='full'){const sec=k=>aBuild(k).slice(0,15).map(q=>({...q,full:1}));const ab=[...Array(15)].map((_,i)=>({kind:'abs',...absQ(i>=6),q:'Which figure comes next in the series?',full:1}));return [...sec('num'),...sec('verb'),...ab,...sec('mech')];}
  if(kind==='quant')return shf(QGEN).slice(0,12).map(g=>({kind,...g()}));
  if(kind==='mech'){const gs=shf(MGEN).concat(shf(MGEN).slice(0,3));return gs.map(g=>({kind,...g()}));}
  if(kind==='abs')return [...Array(12)].map((_,i)=>({kind,...absQ(i>=5),q:'Which figure comes next in the series?'}));
@@ -1323,7 +1325,7 @@ function quiz(){const A=state.apt;
  if(A.view==='run')return aRun();
  if(A.view==='done')return aDone();
  return `<div class="qcard ahome"><div><span class="mono">Choose a test</span><h2 class="ah">Practise the formats you’ll meet</h2><p class="asub">Practice mode explains each answer straight away. A timed test runs to the real clock with no hints, then shows your score and every explanation.</p></div>
- <div class="agrid">${Object.entries(AKIND).map(([k,v])=>{const b=aBest(k);return `<div class="acard"><div class="atop"><span class="cat ${v.cat}">${v.cat==='Quant'?'GRE maths':v.cat==='GRE'?'GRE verbal':v.cat}</span><span class="mono">${v.q} Qs · ${v.min} min</span></div><b>${v.n}</b><p>${v.d}</p>${b?`<span class="abest">Best ${b.best}% · last ${b.last}% · ${b.n} test${b.n>1?'s':''}</span>`:''}
+ <div class="agrid">${Object.entries(AKIND).map(([k,v])=>{const b=aBest(k);return `<div class="acard ${k==='full'?'full':''}"><div class="atop"><span class="cat ${v.cat}">${v.cat==='Full'?'Full exam':v.cat==='Quant'?'GRE maths':v.cat==='GRE'?'GRE verbal':v.cat}</span><span class="mono">${v.q} Qs · ${v.min} min</span></div><b>${v.n}</b><p>${v.d}</p>${b?`<span class="abest">Best ${b.best}% · last ${b.last}% · ${b.n} test${b.n>1?'s':''}</span>`:''}
  <div class="abtns"><button class="btn secondary sm" data-astart="${k}" data-amode="practice">Practise${state.pro?'':` ${FREE_A}`}</button>${state.pro?`<button class="btn primary sm" data-astart="${k}" data-amode="timed">${ms('timer')}Timed test</button>`:`<button class="btn primary sm" data-upgrade>${ms('lock')}Timed test · Pro</button>`}</div></div>`;}).join('')}</div>
  <button class="crow" data-aquick>${ms('quiz')}<span class="t"><b>Quick warm-up</b><span>8 mixed questions: numerical, mechanical, verbal, logical</span></span>${ms('chevron_right')}</button></div>${aFoot}`;}
 
@@ -1346,9 +1348,10 @@ function aRun(){const A=state.apt,q=A.qs[A.i],n=A.qs.length,K=AKIND[A.kind],v=A.
  const last=A.i===n-1;
  let foot;
  if(pr)foot=show?`<div class="explain">${ms('lightbulb')}<p>${aRight(q,v)?'<b>Correct.</b> ':'<b>Not quite.</b> '}${q.e}</p><button class="btn primary" data-anext>${last?'See my score':'Next question'} ${ms('arrow_forward')}</button></div>`
-  :need?`<div class="explain">${ms('lightbulb')}<p>${q.t==='se'?'Choose two answers, then check.':'Choose one word for each blank, then check.'}</p><button class="btn primary" data-acheck ${ready?'':'disabled'}>Check answer</button></div>`:`<div class="explain">${ms('lightbulb')}<p>${K.tip}</p></div>`;
+  :need?`<div class="explain">${ms('lightbulb')}<p>${q.t==='se'?'Choose two answers, then check.':'Choose one word for each blank, then check.'}</p><button class="btn primary" data-acheck ${ready?'':'disabled'}>Check answer</button></div>`:`<div class="explain">${ms('lightbulb')}<p>${(q.full?AKIND[q.kind]:K).tip}</p></div>`;
  else foot=`<div class="anav"><button class="btn secondary" data-aprev ${A.i?'':'disabled'}>Back</button><span class="mono">${A.ans.filter(x=>x!==undefined).length} of ${n} answered</span>${last?`<button class="btn primary" data-asubmit>Submit test</button>`:`<button class="btn primary" data-anext>Next ${ms('arrow_forward')}</button>`}</div>`;
- return `<div class="qcard arun"><div class="qtop"><span class="cat ${K.cat}">${K.cat}</span><span class="mono">Question ${A.i+1} of ${n}</span>${pr?'':`<span class="aclock" id="aclock">${ms('timer')}${mmss(aLeft())}</span>`}<button class="aquit" data-ahome aria-label="Leave test">${ms('close')}</button></div><div class="bars abars">${bars}</div>
+ const QK=q.full?AKIND[q.kind]:K,sec=q.full?` · Section ${['num','verb','abs','mech'].indexOf(q.kind)+1} of 4`:'';
+ return `<div class="qcard arun"><div class="qtop"><span class="cat ${QK.cat}">${QK.cat}${sec}</span><span class="mono">Question ${A.i+1} of ${n}</span>${pr?'':`<span class="aclock" id="aclock">${ms('timer')}${mmss(aLeft())}</span>`}<button class="aquit" data-ahome aria-label="Leave test">${ms('close')}</button></div><div class="bars abars">${bars}</div>
  ${aStem(q)}${aOpts(q,v,show)}${foot}</div>${aFoot}`;}
 function aShowAns(q,v){if(v===undefined||v===null||(Array.isArray(v)&&!v.length))return 'No answer';const L='ABCDEF';
  if(q.t==='se')return v.map(k=>q.o[k]).join(' + ');if(q.t==='tc2')return v.map((k,ci)=>k===undefined?'—':q.c[ci][k]).join(' … ');if(q.kind==='abs')return 'Figure '+L[v];return q.o[v];}
@@ -1357,6 +1360,7 @@ function aDone(){const A=state.apt,K=AKIND[A.kind],n=A.qs.length,free=!state.pro
  const verdict=A.pc>=80?'Strong. Try a timed test at full speed.':A.pc>=70?'Good. Aim to repeat this under time pressure.':A.pc>=50?'Getting there. Read the explanations for the ones you missed, then try again.':'Start with practice mode and read every explanation before timing yourself.';
  return `<div class="qcard"><div class="qtop"><span class="cat ${K.cat}">${K.n}</span><span class="mono">${A.mode==='timed'?`Timed · ${mmss(Math.min(A.used,A.lim))} used`:'Practice'}</span></div>
  <div class="done"><h2 class="two"><span class="lead">You scored</span><br>${A.sc} of ${n} (${A.pc}%).</h2><p style="color:var(--text-2);font-size:15px">${verdict} Most screening tests are passed by scoring well above half, so aim for 70% or more before test day.</p>
+ ${A.kind==='full'?`<div class="brk brk4">${['num','verb','abs','mech'].map(k=>{const qs=A.qs.map((q,i)=>[q,i]).filter(([q])=>q.kind===k),ok=qs.filter(([q,i])=>aRight(q,A.ans[i])).length,c={num:'sky',verb:'lilac',abs:'mint',mech:'apricot'}[k];return `<div class="mini ${c}" style="height:auto"><span class="mono c-${c}">${AKIND[k].cat}</span><b>${ok}/${qs.length}</b></div>`;}).join('')}</div>`:''}
  ${free?`<div class="lock"><span class="li">${ms('lock')}</span><div style="flex:1"><b>That was a ${FREE_A}-question sample</b><span>Pro unlocks the full ${K.q}-question test, timed mode and new numbers every attempt.</span></div><button class="btn primary" data-upgrade>Get Pro · ₦5,000</button></div>`:''}
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-astart="${A.kind}" data-amode="${A.mode}">Try a new set ${ms('refresh')}</button><button class="btn secondary" data-ahome>All tests</button></div></div>
  <div class="arev"><h3>Review your answers</h3>${A.qs.map((q,k)=>{const ok=aRight(q,A.ans[k]);return `<details class="arow ${ok?'ok':'no'}"><summary><span class="adot">${ms(ok?'check_circle':'close')}</span><span class="t">${k+1}. ${q.kind==='abs'?'Shape series':q.qc?'Compare two quantities':q.q.replace(/<[^>]+>/g,'')}</span></summary>
