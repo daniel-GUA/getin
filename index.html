@@ -618,7 +618,7 @@ html,body{overflow-x:clip}
 .acard{background:var(--canvas);box-shadow:inset 0 0 0 1px var(--hair);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .acard .atop{display:flex;justify-content:space-between;align-items:center;gap:8px}.acard b{font-size:17px}.acard p{font-size:13px;color:var(--text-2);flex:1}
 .abest{font-family:var(--mono);font-size:11px;color:var(--green)}.abtns{display:flex;gap:8px;flex-wrap:wrap}.btn.sm{height:36px;padding:0 14px;font-size:13px}
-.cat.GRE{background:var(--apricot);color:var(--apricot-ink)}.brk.brk4{grid-template-columns:repeat(4,1fr)}.cat.Full{background:var(--ink);color:#fff}.acard.full{grid-column:1/-1;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink)}.cat.Quant{background:var(--rose);color:var(--rose-ink)}
+.cat.GRE{background:var(--apricot);color:var(--apricot-ink)}.brk.brk4{grid-template-columns:repeat(4,1fr)}.cat.Full{background:var(--ink);color:#fff}.agh{font-size:15px;margin:4px 0 -6px}.cat.Crit{background:var(--lilac);color:var(--lilac-ink)}.cat.Lang{background:var(--sky);color:var(--sky-ink)}.cat.GK{background:var(--green-tint);color:var(--green)}.acard.full .abtns .btn{flex:1}.acard.full{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink)}.cat.Quant{background:var(--rose);color:var(--rose-ink)}
 .qcab{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.qcab>span{background:var(--canvas);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:18px}.qcab b{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em}
 .abk{padding:12px 12px 0}
 .arun{gap:16px}.qtext.sm{font-size:20px;line-height:1.3}.qtext.sm .mono{font-size:11px;color:var(--text-3)}
@@ -638,7 +638,7 @@ html,body{overflow-x:clip}
 .arev{display:flex;flex-direction:column;gap:6px;margin-top:8px}.arev h3{font-size:17px;margin-bottom:4px}
 .arow{background:var(--canvas);border-radius:14px;padding:10px 14px}.arow summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none;font-size:14px}.arow summary::-webkit-details-marker{display:none}
 .arow .adot .ms{font-size:18px}.arow.ok .adot{color:var(--green)}.arow.no .adot{color:var(--rose-ink)}.arow .t{flex:1;min-width:0}.arev,.arow,#pmain{min-width:0}.arow p{font-size:13px;color:var(--text-2);margin-top:8px;line-height:1.5}
-@media (max-width:700px){.brk.brk4{grid-template-columns:1fr 1fr}.opts.qc4{grid-template-columns:1fr}.qcab>span{font-size:16px}.arun .qtop>.mono{display:none}.arun .qtop .aclock{margin-left:auto}.agrid{grid-template-columns:1fr}.opts.three{grid-template-columns:1fr}.opts.aabs{grid-template-columns:repeat(3,1fr)}.acols{grid-template-columns:1fr}.afr{min-width:64px;min-height:64px}.afr svg{width:56px;height:56px}.qtext.sm{font-size:18px}.apass{font-size:14px}}
+@media (max-width:700px){.abars{gap:1px}.abars i{min-width:2px}.brk.brk4{grid-template-columns:1fr 1fr}.opts.qc4{grid-template-columns:1fr}.qcab>span{font-size:16px}.arun .qtop>.mono{display:none}.arun .qtop .aclock{margin-left:auto}.agrid{grid-template-columns:1fr}.opts.three{grid-template-columns:1fr}.opts.aabs{grid-template-columns:repeat(3,1fr)}.acols{grid-template-columns:1fr}.afr{min-width:64px;min-height:64px}.afr svg{width:56px;height:56px}.qtext.sm{font-size:18px}.apass{font-size:14px}}
 
 /* ---- legal pages ---- */
 .legal{max-width:760px;margin:0 auto;padding:40px 0 80px}
@@ -1267,6 +1267,127 @@ const MGEN=[
  ()=>{const F=rI(2,20)*10,r=rP([0.2,0.25,0.3,0.4,0.5]);return {q:`A spanner is ${r*100} cm long. A force of ${F} N is applied at its end, at right angles. What torque does it produce?`,...nOpts(F*r,[F/r,F*r*100,F*r*2,F+r],v=>nf(v,v%1?1:0)+' N·m'),e:`Torque = force × distance = ${F} × ${r} = <b>${nf(F*r,F*r%1?1:0)} N·m</b>. A longer spanner needs less force for the same torque.`};},
  ()=>{const q=rP([5,10,15,20,25]),V=rP([1200,1800,3000,3600,6000]),t=V/q/60;return {q:`A pump delivers ${q} litres per second. How long will it take to fill a ${nf(V)} litre tank?`,...nOpts(t,[V/q,V*q/60,t*2,t+1],v=>nf(v,v%1?1:0)+' minutes'),e:`${nf(V)} ÷ ${q} = ${nf(V/q)} s = <b>${nf(t,t%1?1:0)} minutes</b>.`};}];
 
+/* ---- Critical reasoning: "assumption made / not made" (written by GetIN) ---- */
+const ASSUME=[
+ ['Book the lecture hall early; it is usually fully booked by March.','The hall may not be available if it is booked late.',1,'The advice only makes sense if late booking risks losing the hall.'],
+ ['Book the lecture hall early; it is usually fully booked by March.','The hall is the only venue on campus.',0,'Other venues may exist; the statement only concerns this hall.'],
+ ['The plant will add a night shift so that the new order is ready on time.','The day shift alone cannot finish the order in time.',1,'If the day shift could finish it, there would be no reason to add a night shift.'],
+ ['The plant will add a night shift so that the new order is ready on time.','Night-shift workers are more productive than day-shift workers.',0,'The extra shift adds hours; nothing suggests the night workers are better.'],
+ ['Interns should keep a daily log, so that writing the final report is easier.','The final report draws on what happened during the placement.',1,'A log only helps the report if the report uses those events.'],
+ ['Interns should keep a daily log, so that writing the final report is easier.','Interns who keep a log always get better grades.',0,'The statement is about making the report easier, not about grades.'],
+ ['Switch off the compressor before opening the guard.','Opening the guard while the compressor runs could be unsafe.',1,'That is the reason for the instruction.'],
+ ['Switch off the compressor before opening the guard.','The compressor is faulty.',0,'The rule applies whether or not the machine is faulty.'],
+ ['The team needs a faster laptop to finish the simulations before the deadline.','The current laptop runs the simulations too slowly to meet the deadline.',1,'Otherwise a faster laptop would not be needed.'],
+ ['The team needs a faster laptop to finish the simulations before the deadline.','Simulations are the team’s most important task this month.',0,'Nothing in the statement ranks the team’s tasks.'],
+ ['Bring your ID card, as you will not be admitted to the test without it.','ID cards will be checked at the entrance.',1,'Being refused entry without ID means someone checks it.'],
+ ['Bring your ID card, as you will not be admitted to the test without it.','Most candidates forget their ID cards.',0,'The statement is a reminder; it says nothing about how many forget.'],
+ ['Because diesel prices have risen, the company will deliver in fewer, fuller trucks.','Fewer, fuller trips can lower the fuel cost of each delivery.',1,'The change is a response to fuel prices, so it must be expected to save fuel.'],
+ ['Because diesel prices have risen, the company will deliver in fewer, fuller trucks.','Diesel prices will keep rising every month.',0,'The decision responds to the rise so far; no forecast is assumed.'],
+ ['Learn basic Excel before the internship starts; you will use it every day.','The internship involves regular spreadsheet work.',1,'“You will use it every day” rests on this.'],
+ ['Learn basic Excel before the internship starts; you will use it every day.','The company offers no training of any kind.',0,'Advice to prepare does not mean there is no training.'],
+ ['The football team needs fitter players if it wants to beat stronger teams.','Fitness affects the result of a match.',1,'Otherwise fitness would not help them win.'],
+ ['The football team needs fitter players if it wants to beat stronger teams.','The team’s rivals train every day.',0,'Rivals’ training habits are not mentioned or needed.']];
+
+/* ---- Critical reasoning: arguments (written by GetIN) ---- */
+const ARGS=[
+ {q:'A factory paid machine operators a bonus for every unit above target. Output rose 15% the next month, so the manager concludes that the bonus caused the rise. The conclusion assumes that:',o:['No other change that month explains the rise','Operators were unhappy before the bonus','The bonus was larger than at other factories','Output will keep rising every month'],a:0,e:'To credit the bonus, the manager must rule out other causes, such as new machines or extra staff.'},
+ {q:'After streetlights were put up on a main road, night-time accidents there fell by a third. The council concludes that streetlights reduce accidents. Which, if true, most weakens this?',o:['In the same months, speed bumps were added and the road was resurfaced','The streetlights are solar powered','Most residents support the streetlights','Night-time traffic on the road increased that year'],a:0,e:'Speed bumps and resurfacing offer another explanation for the fall. (More traffic with fewer accidents would actually strengthen the claim.)'},
+ {q:'Students who attend a weekly revision class score higher in the final exam than those who don’t. The lecturer concludes that the class raises scores. Which, if true, most strengthens this?',o:['Students were randomly assigned to attend or not, and both groups had similar grades before','The class is held on Fridays','Some students who attend still fail','Mostly top students choose to attend'],a:0,e:'Random assignment with equal starting grades rules out the “better students attend anyway” explanation. The last option weakens it.'},
+ {q:'Despite a new app that lets customers report power faults, the utility’s repair times have not improved. Each of the following could help explain this EXCEPT:',o:['The app gives crews faster and more accurate fault locations','Few customers have downloaded the app','Crews were not given extra vehicles','Reports from the app go to an inbox that nobody checks'],a:0,e:'Faster, accurate locations would be expected to improve repair times, so it does not explain the lack of improvement.'},
+ {q:'A survey found that 80% of interns who received a written offer had done at least one project outside class. Which conclusion is best supported?',o:['Most interns who got written offers had done an outside project','Doing an outside project guarantees an offer','Interns without projects never get offers','20% of all interns did no project'],a:0,e:'The survey describes interns who got offers. It cannot show guarantees, and the 20% refers only to those with offers.'},
+ {q:'“Our competitor’s similar product failed in two markets, so our product will fail too.” Which describes the flaw in this reasoning?',o:['It assumes the two cases are alike without showing they are','It relies on too many markets','It ignores the competitor’s prices','It uses figures from the future'],a:0,e:'The argument jumps from their failure to ours without showing the products, markets or plans are alike in the ways that matter.'},
+ {q:'The company should move its training online, because online courses cost less per trainee. This argument assumes that:',o:['Online training would be roughly as effective as in-person training','Every trainee owns a laptop','In-person trainers are unhappy','Training is the company’s largest cost'],a:0,e:'Saving money is only a good reason if the cheaper training still works.'},
+ {q:'Sales of bottled water in a city rose even though the quality of its tap water improved. Which best explains this?',o:['Many residents did not know the tap water had improved','Tap water is cheaper than bottled water','The city built more treatment plants','Bottled water prices also rose'],a:0,e:'If people didn’t know about the improvement, their buying habits wouldn’t change. The other options don’t explain why sales went up.'},
+ {q:'All the pumps in Store A were tested. No pump in Store B was tested. Some of the tested pumps failed. Which must be true?',o:['No pump in Store B failed the test','Some pumps in Store A failed','All the pumps that failed are in Store A','Store B’s pumps are in better condition'],a:0,e:'Store B pumps were never tested, so none of them can have failed the test. The failed pumps could have come from other stores.'},
+ {q:'A firm pays workers in City X ₦500 an hour above the minimum wage and workers in City Y ₦200 above it. It has three times as many workers in X as in Y, so it concludes that it spends more on wages in X. This relies on which assumption?',o:['Workers in X do not each work far fewer hours than those in Y','The firm has more branches in X','Workers in Y each work many more hours than those in X','The minimum wage is the same in both cities'],a:0,e:'Spending depends on hours as well as rates and headcount, so the conclusion needs hours in X not to be much lower.'}];
+
+/* ---- Critical reasoning: generated ordering puzzles and Venn diagrams ---- */
+const NAMES=['Ada','Bola','Chidi','Dayo','Emeka','Funmi','Gbenga','Halima','Ife','Jide','Kemi','Lanre'];
+function orderQ(){const p=shf(NAMES).slice(0,4);const facts=shf([0,1,2].map(i=>rP([`${p[i]} finished before ${p[i+1]}`,`${p[i+1]} finished after ${p[i]}`])));const ask=rP([['last',3],['first',0],['second',1],['third',2]]);
+ return {q:`Four interns finished a test. ${facts.join('. ')}. Who finished ${ask[0]}?`,...sOpts(p[ask[1]],[...p,'Cannot say']),e:`Putting the facts in order: ${p.join(' → ')}. So <b>${p[ask[1]]}</b> finished ${ask[0]}.`};}
+const VPAIRS=[['Owns a laptop','Has done an internship'],['Studies engineering','Lives in a hostel'],['Has solar power','Has a generator'],['Drives to work','Lives within 5 km'],['Speaks French','Has travelled abroad']];
+function vennSvg(c,k,L){const dot=(cx,cy,n)=>{let s='';const per=Math.min(n,4);for(let i=0;i<n;i++){const r=Math.floor(i/per),cI=i%per;s+=`<circle cx="${cx+(cI-(Math.min(n-r*per,per)-1)/2)*11}" cy="${cy+(r-(Math.ceil(n/per)-1)/2)*12}" r="3.6" fill="var(--ink)"/>`;}return s;};
+ return `<svg viewBox="0 0 340 190" width="100%" style="max-width:420px" aria-hidden="true"><circle cx="125" cy="88" r="72" fill="var(--sky)" fill-opacity=".55" stroke="var(--ink)" stroke-width="1.5"/><circle cx="215" cy="88" r="72" fill="var(--apricot)" fill-opacity=".55" stroke="var(--ink)" stroke-width="1.5"/>
+ ${dot(92,88,c[0])}${dot(170,88,c[1])}${dot(248,88,c[2])}${dot(305,24,c[3])}<text x="95" y="178" font-size="11" text-anchor="middle" fill="var(--text-2)">${L[0]}</text><text x="245" y="178" font-size="11" text-anchor="middle" fill="var(--text-2)">${L[1]}</text></svg><p class="mono" style="font-size:11px;color:var(--text-2)">Each dot = ${k} people. Dots outside both circles are in neither group.</p>`;}
+function vennQ(){const L=rP(VPAIRS),k=rP([5,10,20]);let c;do{c=[rI(1,6),rI(1,4),rI(1,6),rI(1,4)];}while(c.reduce((a,b)=>a+b,0)<8);const T=c.reduce((a,b)=>a+b,0),N=T*k;
+ const asks=[[`is in the “${L[0]}” group or the “${L[1]}” group or both`,c[0]+c[1]+c[2]],[`is in both groups`,c[1]],[`is in neither group`,c[3]],[`is in the “${L[0]}” group but not the “${L[1]}” group`,c[0]],[`is in exactly one of the two groups`,c[0]+c[2]]];
+ const [txt,m]=rP(asks),fr=(x)=>{const g=gcd(x,T);return `${x/g} out of ${T/g}`;},ans=fr(m);
+ const regs=[c[0],c[1],c[2],c[3],c[0]+c[1],c[1]+c[2],c[0]+c[2],c[0]+c[1]+c[2],c[0]+c[3],c[2]+c[3],c[1]+c[3]].filter(x=>x!==m&&x>0&&x<T),wr=[`${m} out of ${N}`,...shf([...new Set(regs.map(fr))]).filter(f=>f!==ans),...[m+1,m-1,m+2].filter(x=>x>0&&x<T).map(fr).filter(f=>f!==ans),`${m} out of ${T+c[3]}`];
+ return {pre:vennSvg(c,k,L),q:`${N} people were surveyed. If one person is picked at random, what is the chance that the person ${txt}?`,...sOpts(ans,wr),e:`There are ${T} dots in all. ${m} of them match, so the chance is ${m} out of ${T} = <b>${ans}</b>.`};}
+function critQ(i){const r=i%4;if(r===0){const x=rP(ARGS),o=shf(x.o);return {q:x.q,o,a:o.indexOf(x.o[x.a]),e:x.e};}if(r===1)return vennQ();if(r===2)return orderQ();const [s,as,a,e]=rP(ASSUME);return {pre:`<div class="apass"><span class="mono">Statement</span><br>${s}</div>`,q:`<span class="mono">Assumption</span><br>${as}`,o:['Assumption made','Assumption not made'],a:a?0:1,e};}
+
+/* ---- English: word relationships (written by GetIN) ---- */
+const ANALOG=[
+ ['hospital','doctor','school',['teacher','student','book','class','bus','desk'],'A doctor works in a hospital; a teacher works in a school.'],
+ ['pen','write','knife',['cut','cook','sharp','fork','kitchen','steel'],'A pen is used to write; a knife is used to cut.'],
+ ['thermometer','temperature','ammeter',['current','voltage','heat','meter','wire','power'],'Each instrument measures the quantity: an ammeter measures current.'],
+ ['bird','nest','bee',['hive','honey','flower','sting','wing','queen'],'Home: a bird lives in a nest, a bee in a hive.'],
+ ['hungry','eat','tired',['sleep','bed','work','yawn','night','run'],'You eat when hungry and sleep when tired.'],
+ ['pedal','bicycle','oar',['boat','water','paddle','river','sail','fish'],'You push a pedal to move a bicycle and an oar to move a boat.'],
+ ['author','novel','composer',['symphony','piano','singer','concert','orchestra','lyrics'],'An author writes a novel; a composer writes a symphony.'],
+ ['seed','tree','egg',['chick','nest','shell','yolk','hen','farm'],'A seed grows into a tree; an egg hatches into a chick.'],
+ ['kilogram','mass','metre',['length','speed','scale','ruler','area','time'],'A kilogram is a unit of mass; a metre is a unit of length.'],
+ ['drought','water','famine',['food','rain','hunger','farm','crop','death'],'A drought is a shortage of water; a famine is a shortage of food.'],
+ ['brick','wall','link',['chain','metal','ring','fence','lock','rope'],'Many bricks make a wall; many links make a chain.'],
+ ['lion','pride','fish',['school','sea','net','fin','flock','herd'],'A group of lions is a pride; a group of fish is a school.'],
+ ['captain','ship','pilot',['aircraft','airport','sky','wing','crew','runway'],'A captain commands a ship; a pilot flies an aircraft.'],
+ ['tailor','cloth','carpenter',['wood','hammer','chair','nail','saw','table'],'A tailor works with cloth; a carpenter works with wood.'],
+ ['judge','court','referee',['pitch','whistle','player','goal','card','rule'],'A judge presides in a court; a referee controls play on a pitch.'],
+ ['ear','hear','eye',['see','look','face','light','glasses','tear'],'The ear is the organ for hearing; the eye for seeing.'],
+ ['fuel','engine','food',['body','plate','hunger','cook','kitchen','meal'],'Fuel powers an engine; food powers the body.'],
+ ['cold','freeze','hot',['boil','fire','steam','summer','sun','warm'],'Extreme cold makes water freeze; heat makes it boil.']];
+const langQ=([a,b,c,opts,e])=>{const o=shf(opts);return {q:`<b>${a}</b> is to <b>${b}</b> as <b>${c}</b> is to …?`,o,a:o.indexOf(opts[0]),e};};
+
+/* ---- General knowledge: stable science and geography facts (written by GetIN) ---- */
+const GK=[
+ ['What is the SI unit of electrical resistance?',['ohm','volt','ampere','watt'],'Resistance is measured in <b>ohms</b> (Ω).'],
+ ['Which gas do green plants take in for photosynthesis?',['carbon dioxide','oxygen','nitrogen','hydrogen'],'Plants use <b>carbon dioxide</b>, water and light to make glucose.'],
+ ['Which metal is liquid at room temperature?',['mercury','sodium','aluminium','zinc'],'<b>Mercury</b> melts at about −39 °C.'],
+ ['Which is the largest planet in the solar system?',['Jupiter','Saturn','Earth','Neptune'],'<b>Jupiter</b> is the largest.'],
+ ['Newton’s first law of motion is also called the law of…',['inertia','gravity','acceleration','reaction'],'It describes <b>inertia</b>: objects keep their state of motion unless a force acts.'],
+ ['What is the pH of pure water at 25 °C?',['7','0','1','14'],'Pure water is neutral: pH <b>7</b>.'],
+ ['Which organ filters waste from the blood to make urine?',['kidney','liver','lung','heart'],'The <b>kidneys</b> filter the blood.'],
+ ['When water vapour cools and turns into liquid, the process is called…',['condensation','evaporation','sublimation','melting'],'Vapour to liquid is <b>condensation</b>.'],
+ ['Which vitamin does the skin make when exposed to sunlight?',['vitamin D','vitamin C','vitamin A','vitamin K'],'Sunlight helps the skin make <b>vitamin D</b>.'],
+ ['Which gas makes up most of the Earth’s atmosphere?',['nitrogen','oxygen','carbon dioxide','argon'],'About 78% of air is <b>nitrogen</b>.'],
+ ['What is the capital of Nigeria?',['Abuja','Lagos','Kano','Ibadan'],'<b>Abuja</b> has been the capital since 1991.'],
+ ['Which is the longest river in Africa?',['the Nile','the Niger','the Congo','the Zambezi'],'The <b>Nile</b> is Africa’s longest river.'],
+ ['Which device changes alternating current (AC) into direct current (DC)?',['rectifier','transformer','alternator','capacitor'],'A <b>rectifier</b> converts AC to DC.'],
+ ['Which of these has the most inertia?',['a 10 kg bag of cement','a 5 kg bag of rice','a 2 kg bag of sugar','a 1 kg bag of salt'],'Inertia depends on mass, so the <b>10 kg</b> bag has the most.'],
+ ['Sound travels fastest through which of these?',['steel','air','water','a vacuum'],'Sound travels fastest through solids such as <b>steel</b>, and not at all through a vacuum.'],
+ ['What is the main purpose of a fuse in a circuit?',['to break the circuit if too much current flows','to store charge','to raise the voltage','to measure current'],'A fuse melts and <b>breaks the circuit</b> when the current is too high.']];
+const gkQ=([q,opts,e])=>{const o=shf(opts);return {q,o,a:o.indexOf(opts[0]),e};};
+
+/* ---- More problem solving (new numbers each time) ---- */
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,r)=>fact(n)/(fact(r)*fact(n-r));
+QGEN.push(
+ ()=>{const n=rI(6,10),r=rP([2,3,4]);return rP([0,1])?{q:`A team of ${r} must be chosen from ${n} applicants. How many different teams are possible?`,...nOpts(nCr(n,r),[fact(n)/fact(n-r),n*r,nCr(n,r)*2,n+r],v=>String(Math.round(v))),e:`Order doesn’t matter, so use combinations: ${n}C${r} = ${n}! ÷ (${r}! × ${n-r}!) = <b>${nCr(n,r)}</b>.`}
+  :{q:`${n} finalists compete. Gold, silver and bronze go to the top 3. In how many ways can the medals be given out?`,...nOpts(n*(n-1)*(n-2),[nCr(n,3),n*3,fact(n)/2,n*(n-1)],v=>nf(Math.round(v))),e:`Order matters: ${n} × ${n-1} × ${n-2} = <b>${nf(n*(n-1)*(n-2))}</b>.`};},
+ ()=>{const P=rI(3,12)*100000,r1=rP([5,6,7,8]),r2=r1+rP([5,8,10]),t=rP([2,3]),d=P*(Math.pow(1+r2/100,t)-Math.pow(1+r1/100,t));
+  return {q:`Tunde borrowed ₦${nf(P)} at compound interest for ${t} years. He thought the rate was ${r1}% a year, but it was ${r2}%. How much more will he repay than he expected?`,...nOpts(d,[P*(r2-r1)/100*t,P*Math.pow(1+r2/100,t),d*1.15,P*(r2-r1)/100],n=>fNa(n)),e:`Expected: ₦${nf(P)} × ${1+r1/100}<sup>${t}</sup> = ${fNa(P*Math.pow(1+r1/100,t))}. Actual: × ${1+r2/100}<sup>${t}</sup> = ${fNa(P*Math.pow(1+r2/100,t))}. Difference = <b>${fNa(d)}</b>.`};},
+ ()=>{const k=rI(5,8),pr=[2,3,5,7].filter(p=>p<=k+1),a=rP(pr),b=rP(pr.filter(x=>x!==a)),ans=a*b,big=shf([11,13,17,19,22,26,34,38].filter(x=>x>k+1));
+  return {q:`If n is a whole number greater than ${k}, n! must be divisible by which of these?`,...sOpts(String(ans),big.slice(0,4).map(String)),e:`n ≥ ${k+1}, so n! includes every number from 1 to ${k+1}, including ${a} and ${b}. So it is divisible by ${a} × ${b} = <b>${ans}</b>. Primes larger than ${k+1} need not divide it.`};},
+ ()=>{const m=rP([[15,'r/4'],[20,'r/3'],[30,'r/2'],[45,'3r/4']]);return {q:`A car travels for h hours at a steady r km/h. How many kilometres does it cover in the last ${m[0]} minutes?`,...sOpts(m[1],[`${m[0]}r`,`hr/${60/m[0]}`,`${60/m[0]}rh`,`r/${m[0]}`]),e:`${m[0]} minutes is ${m[0]}/60 of an hour, so distance = r × ${m[0]}/60 = <b>${m[1]}</b>. The total time h doesn’t matter.`};},
+ ()=>{const it=rP([{q:'If p and q are whole numbers with p &lt; 0 &lt; q, which must be true?<br>I. pq &lt; 0 &nbsp; II. p² &lt; q² &nbsp; III. q − p &gt; 0',o:['I and III only','I only','II only','I, II and III'],e:'A negative times a positive is negative (I true). q − p = q + |p| > 0 (III true). II fails: p = −5, q = 1 gives 25 > 1.'},{q:'If x and y are whole numbers with x &lt; y &lt; 0, which must be true?<br>I. xy &gt; 0 &nbsp; II. x + y &lt; 0 &nbsp; III. x² &lt; y²',o:['I and II only','I only','III only','I, II and III'],e:'Two negatives multiply to a positive (I) and add to a negative (II). III fails: x = −3, y = −1 gives 9 > 1.'}]);const o=shf(it.o);return {q:it.q,o,a:o.indexOf(it.o[0]),e:it.e};});
+
+/* ---- More technical / mechanical ---- */
+const TECHK=[
+ ['Which of these is the best conductor of electricity?',['copper','rubber','glass','dry wood'],'Metals such as <b>copper</b> conduct well; the others are insulators.'],
+ ['Two gears mesh directly. How do they turn relative to each other?',['in opposite directions','in the same direction','one turns, the other stays still','at random'],'Meshed teeth push each other, so the gears turn in <b>opposite directions</b>.'],
+ ['Which type of load mainly makes a beam bend?',['a load across the beam (transverse)','a pull along its length','a twist about its axis','its own colour'],'Loads acting <b>across</b> a beam create bending moments.'],
+ ['In liquids and gases, heat mainly moves by…',['convection','conduction only','radiation only','evaporation'],'Moving fluid carries heat: <b>convection</b>.'],
+ ['Heat from the Sun reaches the Earth through space by…',['radiation','convection','conduction','evaporation'],'Space is nearly empty, so only <b>radiation</b> can carry the heat.'],
+ ['What is the SI unit of pressure?',['pascal','newton','joule','watt'],'Pressure = force ÷ area, measured in <b>pascals</b> (N/m²).'],
+ ['What does a flywheel mainly do in an engine?',['stores rotational energy and smooths speed','cools the engine','increases fuel flow','measures speed'],'A heavy <b>flywheel</b> stores energy and evens out speed between power strokes.'],
+ ['Which of these is the best thermal insulator?',['still air trapped in foam','copper','aluminium','steel'],'Trapped <b>still air</b> conducts heat very poorly.'],
+ ['Which bearing is best suited to carry heavy loads along the shaft’s axis?',['a thrust bearing','a ball bearing for radial loads','a bushing for light loads','a pulley'],'<b>Thrust bearings</b> are designed for axial loads.'],
+ ['A wire’s resistance increases when the wire is made…',['longer and thinner','shorter and thicker','colder','straighter'],'R = ρL/A, so a <b>longer, thinner</b> wire has more resistance.']];
+MGEN.push(
+ ()=>{const W=rP([10,20,40,50]),x=rP([0.5,1,1.5,2]),W2=W*rP([1.5,2,2.5,3]);return {q:`A spring stretches ${x} cm under a ${W} N load. How far will it stretch under ${W2} N (within its elastic limit)?`,...nOpts(x*W2/W,[x+W2-W,x*W/W2,x*2,x*W2/W+0.5],v=>nf(v,v%1?2:0).replace(/\.?0+$/,'')+' cm'),e:`Stretch is proportional to load (Hooke’s law): ${x} × ${W2} ÷ ${W} = <b>${nf(x*W2/W,2).replace(/\.?0+$/,'')} cm</b>.`};},
+ ()=>{const l=rP([0.25,0.5,0.4]),r=rP([2,3,4,5,6]),E=l*r;return {q:`A lever has an effort arm of ${E} m and a load arm of ${l} m. What is its mechanical advantage?`,...nOpts(r,[1/r,E+l,E*l,r+1],v=>nf(v,v%1?2:0)),e:`MA = effort arm ÷ load arm = ${E} ÷ ${l} = <b>${r}</b>.`};},
+ ()=>{const top=rP([1,0]),dir=rP(['clockwise','anticlockwise']),mv=(top?(dir==='clockwise'?'right':'left'):(dir==='clockwise'?'left':'right'));return {q:`A gear meshes with a straight toothed rack lying ${top?'above':'below'} it. If the gear turns ${dir}, which way does the rack move?`,...sOpts(mv,[mv==='right'?'left':'right','up','down','it stays still']),e:`The rack moves with the teeth it touches. The ${top?'top':'bottom'} of a gear turning ${dir} moves to the <b>${mv}</b>.`};},
+ ()=>gkQ(rP(TECHK)));
+
 const ABS_SH=['circle','square','triangle'];
 function absSvg(f,sz=84){const c=42,cy=38,ink='var(--ink)';let s='';
  const fill=f.fill?ink:'none';
@@ -1292,7 +1413,12 @@ function absQ(hard){
  return {series:[0,1,2,3].map(at),o,a:o.indexOf(ans),e:'Two or more things change at once. Here, '+rules.map(r=>words[r]).join('; ')+'. Apply every rule once more to get the next figure.'};}
 
 const AKIND={
- full:{n:'Full exam simulation',cat:'Full',q:60,min:60,d:'60 questions in 60 minutes, in four sections of 15: numerical, verbal, abstract and mechanical. Built like the full-length screening tests many companies use.',tip:'About a minute per question. Don’t get stuck: answer, move on, and use Back at the end if you have time left.'},
+ full:{n:'Full exam simulation',cat:'Full',q:60,min:60,exam:1,secs:[['Numerical','num',15],['Verbal','verb',15],['Abstract','abs',15],['Mechanical','mech',15]],d:'Numerical, verbal, abstract and mechanical, 15 each, like many full-length screening tests.',tip:'About a minute per question. Don’t get stuck: answer, move on, and use Back at the end if you have time left.'},
+ geoplex:{n:'Geoplex DrillTeq-style exam',cat:'Full',q:60,min:90,exam:1,secs:[['Numerical','num',10],['Verbal','verb',10],['Logical (shapes)','abs',10],['Integrated reasoning','crit',10],['Problem solving','quant',10],['Technical','mech',10]],d:'Six sections in 1 hr 30 min, laid out like the Geoplex DrillTeq internship test a past applicant reported. Questions are GetIN’s own.',tip:'Six short sections: give each about 15 minutes. Technical questions are usually quick, so bank time there.'},
+ mtn:{n:'MTN Foundation-style exam',cat:'Full',q:60,min:60,exam:1,secs:[['Mathematics','quant',15],['English','lang',15],['Critical reasoning','crit',15],['General knowledge','gk',15]],d:'Maths, English, critical reasoning and general knowledge, 15 each, laid out like the MTN Foundation scholarship test. Questions are GetIN’s own.',tip:'General knowledge questions are quick: answer them fast and spend the saved time on maths.'},
+ crit:{n:'Critical reasoning',cat:'Crit',q:16,min:20,d:'Assumptions, arguments (assume, weaken, strengthen, EXCEPT), Venn-diagram chances and order puzzles.',tip:'Read the conclusion first, then ask what must be true for it to hold. For “EXCEPT” questions, find the one option that does not fit.'},
+ lang:{n:'English: word relationships',cat:'Lang',q:15,min:10,d:'“A is to B as C is to ?” analogies with six choices.',tip:'Say the link between the first pair as a short sentence (“a pen is used to write”), then test each choice in the same sentence.'},
+ gk:{n:'General knowledge',cat:'GK',q:15,min:10,hide:1,d:'Science and general facts.',tip:'Don’t overthink these: go with what you know and move on.'},
  num:{n:'Numerical reasoning',cat:'Numerical',q:20,min:20,d:'Tables and data, 5 answer choices. Calculators are often not allowed, so practise without one.',tip:'Read the question first, then find only the numbers you need. Round at the end, not halfway through.'},
  verb:{n:'Verbal reasoning',cat:'Verbal',q:20,min:20,d:'Short passages. Decide if each statement is True, False or Cannot say.',tip:'Judge only by the passage. If it doesn’t say, the answer is Cannot say, even if you know it’s true in real life.'},
  abs:{n:'Abstract reasoning',cat:'Abstract',q:12,min:10,d:'Find the rule in a series of shapes and pick the next one.',tip:'Look at one thing at a time: the arrow, the dots, the corner square, the fill, the shape. Usually two or three change together.'},
@@ -1300,14 +1426,20 @@ const AKIND={
  quant:{n:'GRE-style maths',cat:'Quant',q:12,min:20,d:'Algebra, graphs, ratios, probability and “compare two quantities”, as in scholarship tests.',tip:'For “compare two quantities”, test easy numbers like 2, ½ and 0. If different numbers give different answers, it cannot be determined.'},
  gre:{n:'GRE-style verbal',cat:'GRE',q:10,min:12,d:'Fill-in-the-blank and “pick two words with the same meaning”, as in scholarship tests.',tip:'Find the clue words (although, rather than, because). For “pick two”, both words must give the sentence the same meaning.'}};
 const FREE_A=5;
-function aBuild(kind){
- if(kind==='num'){const sets=shf(NSETS).slice(0,5).map(f=>f());return sets.flatMap((s,si)=>s.qs.map((q,k)=>({...q,kind,set:s.title,html:s.html,si,k})));}
- if(kind==='verb'){const out=[];for(const P of shf(VPASS)){for(const[s,a,e]of P.s){if(out.length<20)out.push({kind,p:P.p,q:s,o:['True','False','Cannot say'],a,e});}if(out.length>=20)break;}return out;}
- if(kind==='full'){const sec=k=>aBuild(k).slice(0,15).map(q=>({...q,full:1}));const ab=[...Array(15)].map((_,i)=>({kind:'abs',...absQ(i>=6),q:'Which figure comes next in the series?',full:1}));return [...sec('num'),...sec('verb'),...ab,...sec('mech')];}
- if(kind==='quant')return shf(QGEN).slice(0,12).map(g=>({kind,...g()}));
- if(kind==='mech'){const gs=shf(MGEN).concat(shf(MGEN).slice(0,3));return gs.map(g=>({kind,...g()}));}
- if(kind==='abs')return [...Array(12)].map((_,i)=>({kind,...absQ(i>=5),q:'Which figure comes next in the series?'}));
- return shf(GRE).slice(0,10).map(g=>({kind,...g,q:g.s}));}
+const CATL={Crit:'Critical',Lang:'English',GK:'General',Quant:'GRE maths',GRE:'GRE verbal'};
+function aSec(kind,n){const take=(gens,n)=>{let out=[];while(out.length<n)out=out.concat(shf(gens));return out.slice(0,n);};
+ if(kind==='num'){const sets=[];while(sets.length*4<n)sets.push(...shf(NSETS));return sets.slice(0,Math.ceil(n/4)).map(f=>f()).flatMap((s,si)=>s.qs.map((q,k)=>({...q,kind,set:s.title,html:s.html,si,k}))).slice(0,n);}
+ if(kind==='verb'){const out=[];for(const P of shf(VPASS)){for(const[s,a,e]of P.s){if(out.length<n)out.push({kind,p:P.p,q:s,o:['True','False','Cannot say'],a,e});}if(out.length>=n)break;}return out;}
+ if(kind==='abs')return [...Array(n)].map((_,i)=>({kind,...absQ(i>=Math.round(n*.4)),q:'Which figure comes next in the series?'}));
+ if(kind==='quant')return take(QGEN,n).map(g=>({kind,...g()}));
+ if(kind==='mech')return take(MGEN,n).map(g=>({kind,...g()}));
+ if(kind==='crit'){const st=rI(0,3);return [...Array(n)].map((_,i)=>({kind,...critQ(i+st)}));}
+ if(kind==='lang')return take(ANALOG,n).map(x=>({kind,...langQ(x)}));
+ if(kind==='gk')return take(GK,n).map(x=>({kind,...gkQ(x)}));
+ return shf(GRE).slice(0,n).map(g=>({kind,...g,q:g.s}));}
+function aBuild(kind){const K=AKIND[kind];
+ if(K.secs)return K.secs.flatMap(([nm,k,n],si)=>aSec(k,n).map(q=>({...q,full:1,secN:nm,secI:si,secT:K.secs.length})));
+ return aSec(kind,K.q);}
 state.apt=state.apt||{view:'home'};
 const aMulti=q=>q.t==='se'||q.t==='tc2';
 function aRight(q,v){if(v===undefined||v===null)return false;if(q.t==='se')return Array.isArray(v)&&v.length===2&&v.slice().sort().join()===q.a.slice().sort().join();if(q.t==='tc2')return Array.isArray(v)&&v[0]===q.a[0]&&v[1]===q.a[1];return v===q.a;}
@@ -1325,15 +1457,15 @@ function quiz(){const A=state.apt;
  if(A.view==='run')return aRun();
  if(A.view==='done')return aDone();
  return `<div class="qcard ahome"><div><span class="mono">Choose a test</span><h2 class="ah">Practise the formats you’ll meet</h2><p class="asub">Practice mode explains each answer straight away. A timed test runs to the real clock with no hints, then shows your score and every explanation.</p></div>
- <div class="agrid">${Object.entries(AKIND).map(([k,v])=>{const b=aBest(k);return `<div class="acard ${k==='full'?'full':''}"><div class="atop"><span class="cat ${v.cat}">${v.cat==='Full'?'Full exam':v.cat==='Quant'?'GRE maths':v.cat==='GRE'?'GRE verbal':v.cat}</span><span class="mono">${v.q} Qs · ${v.min} min</span></div><b>${v.n}</b><p>${v.d}</p>${b?`<span class="abest">Best ${b.best}% · last ${b.last}% · ${b.n} test${b.n>1?'s':''}</span>`:''}
- <div class="abtns"><button class="btn secondary sm" data-astart="${k}" data-amode="practice">Practise${state.pro?'':` ${FREE_A}`}</button>${state.pro?`<button class="btn primary sm" data-astart="${k}" data-amode="timed">${ms('timer')}Timed test</button>`:`<button class="btn primary sm" data-upgrade>${ms('lock')}Timed test · Pro</button>`}</div></div>`;}).join('')}</div>
+ ${['exam','sec'].map(g=>`<h3 class="agh">${g==='exam'?'Full-length exams':'Practise one section'}</h3><div class="agrid">${Object.entries(AKIND).filter(([k,v])=>!v.hide&&(g==='exam'?v.exam:!v.exam)).map(([k,v])=>{const b=aBest(k);return `<div class="acard ${v.exam?'full':''}"><div class="atop"><span class="cat ${v.cat}">${v.cat==='Full'?(k==='full'?'Mixed':k==='mtn'?'Scholarship':'Internship'):(CATL[v.cat]||v.cat)}</span><span class="mono">${v.q} Qs · ${v.min} min</span></div><b>${v.n}</b><p>${v.d}</p>${b?`<span class="abest">Best ${b.best}% · last ${b.last}% · ${b.n} test${b.n>1?'s':''}</span>`:''}
+ <div class="abtns"><button class="btn secondary sm" data-astart="${k}" data-amode="practice">Practise${state.pro?'':` ${FREE_A}`}</button>${state.pro?`<button class="btn primary sm" data-astart="${k}" data-amode="timed">${ms('timer')}Timed test</button>`:`<button class="btn primary sm" data-upgrade>${ms('lock')}Timed test · Pro</button>`}</div></div>`;}).join('')}</div>`).join('')}
  <button class="crow" data-aquick>${ms('quiz')}<span class="t"><b>Quick warm-up</b><span>8 mixed questions: numerical, mechanical, verbal, logical</span></span>${ms('chevron_right')}</button></div>${aFoot}`;}
 
 function aStem(q){
  if(q.kind==='num')return `<div class="aset"><span class="mono">${q.set}</span>${q.html}</div><p class="qtext sm">${q.q}</p>`;
  if(q.kind==='verb')return `<div class="apass">${q.p}</div><p class="qtext sm"><span class="mono">Statement</span><br>${q.q}</p>`;
  if(q.kind==='abs')return `<div class="aser">${q.series.map(f=>`<span class="afr">${absSvg(f,72)}</span>`).join('')}<span class="afr q">?</span></div><p class="qtext sm">${q.q}</p>`;
- if(q.kind==='quant'||q.kind==='mech')return `${q.qc?'<p class="mono">Compare Quantity A with Quantity B.</p>':''}<p class="qtext sm">${q.q}</p>`;
+ if(['quant','mech','crit','lang','gk'].includes(q.kind))return `${q.pre||''}${q.qc?'<p class="mono">Compare Quantity A with Quantity B.</p>':''}<p class="qtext sm">${q.q}</p>`;
  const lab=q.t==='se'?'Pick the two words that complete the sentence and give it the same meaning.':q.t==='tc2'?'Pick one word for each blank.':'Pick the word that best completes the sentence.';
  return `<p class="mono">${lab}</p><p class="qtext sm">${q.s}</p>`;}
 function aOpts(q,v,show){
@@ -1350,8 +1482,8 @@ function aRun(){const A=state.apt,q=A.qs[A.i],n=A.qs.length,K=AKIND[A.kind],v=A.
  if(pr)foot=show?`<div class="explain">${ms('lightbulb')}<p>${aRight(q,v)?'<b>Correct.</b> ':'<b>Not quite.</b> '}${q.e}</p><button class="btn primary" data-anext>${last?'See my score':'Next question'} ${ms('arrow_forward')}</button></div>`
   :need?`<div class="explain">${ms('lightbulb')}<p>${q.t==='se'?'Choose two answers, then check.':'Choose one word for each blank, then check.'}</p><button class="btn primary" data-acheck ${ready?'':'disabled'}>Check answer</button></div>`:`<div class="explain">${ms('lightbulb')}<p>${(q.full?AKIND[q.kind]:K).tip}</p></div>`;
  else foot=`<div class="anav"><button class="btn secondary" data-aprev ${A.i?'':'disabled'}>Back</button><span class="mono">${A.ans.filter(x=>x!==undefined).length} of ${n} answered</span>${last?`<button class="btn primary" data-asubmit>Submit test</button>`:`<button class="btn primary" data-anext>Next ${ms('arrow_forward')}</button>`}</div>`;
- const QK=q.full?AKIND[q.kind]:K,sec=q.full?` · Section ${['num','verb','abs','mech'].indexOf(q.kind)+1} of 4`:'';
- return `<div class="qcard arun"><div class="qtop"><span class="cat ${QK.cat}">${QK.cat}${sec}</span><span class="mono">Question ${A.i+1} of ${n}</span>${pr?'':`<span class="aclock" id="aclock">${ms('timer')}${mmss(aLeft())}</span>`}<button class="aquit" data-ahome aria-label="Leave test">${ms('close')}</button></div><div class="bars abars">${bars}</div>
+ const QK=q.full?AKIND[q.kind]:K,sec=q.full?`${q.secN} · Section ${q.secI+1} of ${q.secT}`:(CATL[QK.cat]||QK.cat);
+ return `<div class="qcard arun"><div class="qtop"><span class="cat ${QK.cat}">${sec}</span><span class="mono">Question ${A.i+1} of ${n}</span>${pr?'':`<span class="aclock" id="aclock">${ms('timer')}${mmss(aLeft())}</span>`}<button class="aquit" data-ahome aria-label="Leave test">${ms('close')}</button></div><div class="bars abars">${bars}</div>
  ${aStem(q)}${aOpts(q,v,show)}${foot}</div>${aFoot}`;}
 function aShowAns(q,v){if(v===undefined||v===null||(Array.isArray(v)&&!v.length))return 'No answer';const L='ABCDEF';
  if(q.t==='se')return v.map(k=>q.o[k]).join(' + ');if(q.t==='tc2')return v.map((k,ci)=>k===undefined?'—':q.c[ci][k]).join(' … ');if(q.kind==='abs')return 'Figure '+L[v];return q.o[v];}
@@ -1360,7 +1492,7 @@ function aDone(){const A=state.apt,K=AKIND[A.kind],n=A.qs.length,free=!state.pro
  const verdict=A.pc>=80?'Strong. Try a timed test at full speed.':A.pc>=70?'Good. Aim to repeat this under time pressure.':A.pc>=50?'Getting there. Read the explanations for the ones you missed, then try again.':'Start with practice mode and read every explanation before timing yourself.';
  return `<div class="qcard"><div class="qtop"><span class="cat ${K.cat}">${K.n}</span><span class="mono">${A.mode==='timed'?`Timed · ${mmss(Math.min(A.used,A.lim))} used`:'Practice'}</span></div>
  <div class="done"><h2 class="two"><span class="lead">You scored</span><br>${A.sc} of ${n} (${A.pc}%).</h2><p style="color:var(--text-2);font-size:15px">${verdict} Most screening tests are passed by scoring well above half, so aim for 70% or more before test day.</p>
- ${A.kind==='full'?`<div class="brk brk4">${['num','verb','abs','mech'].map(k=>{const qs=A.qs.map((q,i)=>[q,i]).filter(([q])=>q.kind===k),ok=qs.filter(([q,i])=>aRight(q,A.ans[i])).length,c={num:'sky',verb:'lilac',abs:'mint',mech:'apricot'}[k];return `<div class="mini ${c}" style="height:auto"><span class="mono c-${c}">${AKIND[k].cat}</span><b>${ok}/${qs.length}</b></div>`;}).join('')}</div>`:''}
+ ${K.secs?`<div class="brk brk4">${K.secs.map(([nm,k],si)=>{const qs=A.qs.map((q,i)=>[q,i]).filter(([q])=>q.secI===si),ok=qs.filter(([q,i])=>aRight(q,A.ans[i])).length,c=['sky','lilac','mint','apricot','sky','lilac'][si];return `<div class="mini ${c}" style="height:auto"><span class="mono c-${c}">${nm}</span><b>${ok}/${qs.length}</b></div>`;}).join('')}</div>`:''}
  ${free?`<div class="lock"><span class="li">${ms('lock')}</span><div style="flex:1"><b>That was a ${FREE_A}-question sample</b><span>Pro unlocks the full ${K.q}-question test, timed mode and new numbers every attempt.</span></div><button class="btn primary" data-upgrade>Get Pro · ₦5,000</button></div>`:''}
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-astart="${A.kind}" data-amode="${A.mode}">Try a new set ${ms('refresh')}</button><button class="btn secondary" data-ahome>All tests</button></div></div>
  <div class="arev"><h3>Review your answers</h3>${A.qs.map((q,k)=>{const ok=aRight(q,A.ans[k]);return `<details class="arow ${ok?'ok':'no'}"><summary><span class="adot">${ms(ok?'check_circle':'close')}</span><span class="t">${k+1}. ${q.kind==='abs'?'Shape series':q.qc?'Compare two quantities':q.q.replace(/<[^>]+>/g,'')}</span></summary>
