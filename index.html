@@ -7,6 +7,7 @@
 <meta name="description" content="GetIN helps Nigerian university students find real, paid internships, check if they qualify, and prepare with past questions, mentors and mock interviews.">
 <meta name="theme-color" content="#F5F5F5">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GetIN"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="canonical" href="https://daniel-gua.github.io/getin/">
 <meta property="og:type" content="website">
@@ -614,6 +615,7 @@ details.model ul{margin:10px 0 0;padding-left:20px}details.model li{font-size:14
 html,body{overflow-x:clip}
 
 /* ---- proctored tests ---- */
+.prios{display:flex;gap:12px;background:var(--apricot);color:var(--apricot-ink);border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.5}.prios .ms{flex:none;font-size:22px}.prios p{margin-top:4px}.prios ol{margin:8px 0 8px 18px}.asaved{font-size:13px;color:var(--text-2)}
 .prset{gap:18px}.prrules{background:var(--canvas);border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.55}.prrules ul{margin:8px 0 10px 18px;display:flex;flex-direction:column;gap:4px}.prrules p{color:var(--text-2)}
 .prpriv{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--text-2);background:var(--green-tint);border-radius:14px;padding:12px 14px}.prpriv .ms{color:var(--green);flex:none;font-size:18px}
 .prmedia{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.prprev{width:200px;height:150px;border-radius:16px;background:var(--canvas);display:grid;place-items:center;overflow:hidden;position:relative;flex:none}.prprev video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.prprev>span .ms{font-size:48px;color:var(--text-3)}
@@ -1459,18 +1461,67 @@ const aMulti=q=>q.t==='se'||q.t==='tc2';
 function aRight(q,v){if(v===undefined||v===null)return false;if(q.t==='se')return Array.isArray(v)&&v.length===2&&v.slice().sort().join()===q.a.slice().sort().join();if(q.t==='tc2')return Array.isArray(v)&&v[0]===q.a[0]&&v[1]===q.a[1];return v===q.a;}
 const aFoot=`<div class="tray-foot">${ms('verified')}Written by GetIN in the formats common in Nigerian graduate and internship tests. Not copied from any company’s test or prep book.</div>`;
 function aBest(k){const h=(S.apt||state.aptH||{})[k];return h||null;}
+/* ---- Full screen helpers (standard + older Safari) and device type ---- */
+const fsReqFn=()=>document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+function fsGo(){const f=fsReqFn();if(!f)return Promise.resolve();try{const r=f.call(document.documentElement);return r&&r.catch?r.catch(()=>{}):Promise.resolve();}catch(e){return Promise.resolve();}}
+function fsExit(){try{const f=document.exitFullscreen||document.webkitExitFullscreen;if(fsEl()&&f)f.call(document);}catch(e){}}
+const isIOS=()=>/iPhone|iPod|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const needHome=()=>!fsReqFn()&&!isStandalone();
+function prDevice(){const ua=navigator.userAgent;const t=/iPhone|iPod/.test(ua)?'iphone':isIOS()?'ipad':/Android/.test(ua)?'android':'computer';return t+(isStandalone()?'-homescreen':'-browser');}
+
+/* ---- Face checks, all on the student's device (MediaPipe face detection) ---- */
+const FDV='0.4.1646425229',FD={det:null,state:'idle',busy:false,faces:-1,none:0,many:0,away:0,cb:null};
+function fdLoad(){if(FD.state!=='idle')return FD.p;FD.state='loading';
+ FD.p=new Promise(res=>{const s=document.createElement('script');s.src=`https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@${FDV}/face_detection.js`;s.crossOrigin='anonymous';
+  s.onload=async()=>{try{FD.det=new window.FaceDetection({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@${FDV}/${f}`});FD.det.setOptions({model:'full',minDetectionConfidence:.55});
+   FD.det.onResults(r=>{FD.faces=(r.detections||[]).length;FD.lm=FD.faces===1?r.detections[0].landmarks:null;FD.cb&&FD.cb(FD.faces);});await FD.det.initialize();FD.state='ready';}catch(e){FD.state='failed';}res(FD.state);};
+  s.onerror=()=>{FD.state='failed';res('failed');};document.head.appendChild(s);setTimeout(()=>{if(FD.state==='loading'){FD.state='failed';res('failed');}},45000);});return FD.p;}
+async function fdCheck(video){if(FD.state!=='ready'||FD.busy||!video||!video.videoWidth)return;FD.busy=true;try{await FD.det.send({image:video});}catch(e){}FD.busy=false;}
+function fdLookingAway(){const L=FD.lm;if(!L||L.length<3)return false;const r=L[0],l=L[1],n=L[2],d=Math.abs(l.x-r.x)||1e-3,mx=(l.x+r.x)/2;return Math.abs(n.x-mx)/d>.55;}
+function fdRules(){if(!PR.on||FD.state!=='ready')return;
+ FD.none=FD.faces===0?FD.none+1:0;FD.many=FD.faces>1?FD.many+1:0;FD.away=fdLookingAway()?FD.away+1:0;
+ if(FD.none===4)prFlag('No face in view');if(FD.many===2)prFlag('Another person in view');if(FD.away===5)prFlag('Looking away from the screen',true);}
+function fdSetupLoop(){const v=document.querySelector('#prprev video'),el=document.getElementById('prface');if(!v||!el||state.apt.view!=='psetup')return;
+ fdCheck(v).then(()=>{const f=FD.faces;state.apt.face=f===1;el.className='prmsg '+(f===1?'prok':'prbad');
+  el.innerHTML=FD.state!=='ready'?`${ms('error')} Face check unavailable.`:f===1?`${ms('check_circle')} Face check: one face in view.`:f===0?`${ms('error')} No face found. Sit facing the camera in good light.`:`${ms('error')} ${f} faces found. Only you should be in view.`;prSetupBtn();setTimeout(fdSetupLoop,900);});}
+
+/* ---- Results history (Supabase when signed in, this device otherwise) ---- */
+const MODE_L={practice:'Practice',timed:'Timed',practice_exam:'Practice exam',proctored:'Proctored'};
+function aRow(A,status){const K=AKIND[A.kind];
+ return {test:A.kind,mode:A.proc?'proctored':A.xprac?'practice_exam':A.mode==='timed'?'timed':'practice',score:A.sc||0,total:A.qs.length,
+  sections:K.secs?K.secs.map(([nm],si)=>{const qs=A.qs.map((q,i)=>[q,i]).filter(([q])=>q.secI===si);return {name:nm,score:qs.filter(([q,i])=>aRight(q,A.ans[i])).length,total:qs.length};}):[],
+  flags:(A.flags||[]).slice(0,50),warnings:(A.warns||[]).slice(0,50),status,seconds_used:Math.min(A.used||0,10800),device:prDevice()};}
+async function aSave(A,status){if(!A.proc&&A.mode==='practice'&&A.qs.length<=FREE_A)return;
+ const row=aRow(A,status),loc={...row,percent:Math.floor(row.score*100/row.total),created_at:new Date().toISOString()};
+ state.aHist=[loc,...(state.aHist||[])].slice(0,20);
+ if(!(LIVE&&AU&&sb)){A.saved='device';return;}
+ A.saved='saving';const {error}=await sb.from('test_attempts').insert(row);A.saved=error?'failed':'online';
+ if(error)toast('Couldn’t save this result online. It’s kept on this device for now.');
+ if(state.prepTab==='test'&&location.hash.startsWith('#/prep'))$('#pside')&&($('#pside').innerHTML=prepSide());}
+async function aLoadHist(force){if(!(LIVE&&AU&&sb)||(state.aHistFor===AU.id&&!force))return;state.aHistFor=AU.id;
+ const {data,error}=await sb.from('test_attempts').select('test,mode,score,total,percent,status,flags,created_at').order('created_at',{ascending:false}).limit(20);
+ if(!error&&data){state.aHist=data;if(state.prepTab==='test'&&location.hash.startsWith('#/prep')&&$('#pside'))$('#pside').innerHTML=prepSide();}}
+function aHistBox(){const H=state.aHist||[];
+ const rows=H.slice(0,6).map(h=>{const K=AKIND[h.test]||{n:h.test},bad=h.status==='not_successful'||h.status==='abandoned';
+  return `<div class="mrow"><span class="mscore sm ${bad?'rose':h.percent>=70?'green':h.percent>=50?'amber':'rose'}">${bad?'✕':h.percent}</span><span class="t"><b>${K.n}</b><span>${MODE_L[h.mode]||h.mode} · ${new Date(h.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}${h.status==='not_successful'?' · rules broken':h.status==='abandoned'?' · ended early':h.status==='passed_rules'?' · no rule breaks':''}</span></span></div>`;}).join('');
+ return `<div class="box"><h3>Recent results</h3>${rows||'<p style="font-size:13px;color:var(--text-2)">Your finished tests will appear here.</p>'}
+ <p style="font-size:12px;color:var(--text-3);margin-top:8px">${LIVE&&AU?'Saved to your account, so you’ll see them on any device.':LIVE?'<a href="#/signin">Sign in</a> to keep your results on every device.':'Saved on this device only.'}</p></div>`;}
+
 /* ---------------- Proctored exams (camera + mic + lockdown), all on the student's device ---------------- */
-const PR={stream:null,on:false,last:{},dark:0,loud:0,cv:null,an:null,ac:null,t:null};
-const fsOK=()=>!!(document.documentElement.requestFullscreen);
+const PR={stream:null,on:false,last:{},dark:0,loud:0,cv:null,an:null,ac:null,t:null,area:0};
+const fsOK=()=>!!fsReqFn();
 function prT(){const A=state.apt;return mmss(Math.max(0,Math.floor((Date.now()-A.t0)/1000)));}
 function prFlag(why,warn){const A=state.apt;if(!PR.on||!A||A.view!=='run'||!A.proc)return;const now=Date.now();if(PR.last[why]&&now-PR.last[why]<2500)return;PR.last[why]=now;
  (warn?A.warns:A.flags).push({why,at:prT()});prBanner();if(!warn)toast('Flag recorded: '+why);}
 function prBanner(){const A=state.apt,el=document.getElementById('prban');if(!el||!A.proc)return;el.innerHTML=prBanHtml(A);}
 function prBanHtml(A){if(!A.flags.length)return A.warns.length?`<div class="prwarn soft">${ms('error')}<span>${A.warns.length} warning${A.warns.length>1?'s':''}: ${A.warns[A.warns.length-1].why}. Keep quiet and stay in view.</span></div>`:'';
- return `<div class="prwarn">${ms('error')}<span><b>${A.flags.length} rule break${A.flags.length>1?'s':''} recorded</b> (latest: ${A.flags[A.flags.length-1].why}, ${A.flags[A.flags.length-1].at}). You can finish, but this attempt will be marked as not successful.</span>${fsOK()&&!document.fullscreenElement?`<button class="btn secondary sm" data-prfs>Back to full screen</button>`:''}</div>`;}
+ return `<div class="prwarn">${ms('error')}<span><b>${A.flags.length} rule break${A.flags.length>1?'s':''} recorded</b> (latest: ${A.flags[A.flags.length-1].why}, ${A.flags[A.flags.length-1].at}). You can finish, but this attempt will be marked as not successful.</span>${fsOK()&&!fsEl()?`<button class="btn secondary sm" data-prfs>Back to full screen</button>`:''}</div>`;}
 function prVis(){if(document.visibilityState==='hidden')prFlag('Left the test tab or minimised the window');}
 function prBlur(){setTimeout(()=>{if(PR.on&&!document.hasFocus()&&document.visibilityState==='visible')prFlag('Switched to another window');},400);}
-function prFs(){if(PR.on&&fsOK()&&!document.fullscreenElement)prFlag('Left full screen');prBanner();}
+function prFs(){if(PR.on&&fsOK()&&!fsEl())prFlag('Left full screen');prBanner();}
+function prResize(){if(!PR.on||!PR.area)return;const a=innerWidth*innerHeight;if(a<PR.area*.7)prFlag('Split screen or window made smaller');}
 function prHash(){if(PR.on&&!location.hash.startsWith('#/prep')){prFlag('Left the test page');location.hash='#/prep';}}
 function prBlock(e){if(!PR.on)return;e.preventDefault();toast('Copying and pasting are switched off during the test');}
 function prKey(e){if(!PR.on)return;if((e.ctrlKey||e.metaKey)&&/^[cvxpu]$/i.test(e.key)){e.preventDefault();toast('Shortcuts are switched off during the test');}}
@@ -1478,6 +1529,7 @@ function prWatch(){const v=document.querySelector('#prcam video');if(!PR.on)retu
  try{if(v&&v.videoWidth){PR.cv=PR.cv||document.createElement('canvas');PR.cv.width=32;PR.cv.height=24;const c=PR.cv.getContext('2d',{willReadFrequently:true});c.drawImage(v,0,0,32,24);const d=c.getImageData(0,0,32,24).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];const avg=s/(d.length/4)/3;
   PR.dark=avg<14?PR.dark+1:0;if(PR.dark===2)prFlag('Camera covered or too dark');}}catch(e){}
  try{if(PR.an){const b=new Uint8Array(PR.an.fftSize);PR.an.getByteTimeDomainData(b);let s=0;for(const x of b)s+=(x-128)*(x-128);const rms=Math.sqrt(s/b.length);PR.loud=rms>18?PR.loud+1:0;if(PR.loud===3)prFlag('Talking or loud noise detected',true);}}catch(e){}
+ fdCheck(document.querySelector('#prcam video')).then(fdRules);
  const tr=PR.stream?PR.stream.getTracks():[];if(tr.some(t=>t.readyState==='ended'))prFlag(tr.find(t=>t.readyState==='ended').kind==='video'?'Camera switched off':'Microphone switched off');}
 async function prGetMedia(){const out=document.getElementById('prmsg'),box=document.getElementById('prprev');
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){out.innerHTML='This browser can’t use the camera. Try Chrome or Edge on a laptop or Android phone.';return;}
@@ -1485,27 +1537,29 @@ async function prGetMedia(){const out=document.getElementById('prmsg'),box=docum
   box.innerHTML='<video autoplay muted playsinline></video><span class="prmeter"><i id="prlvl"></i></span>';box.querySelector('video').srcObject=PR.stream;
   try{PR.ac=new (window.AudioContext||window.webkitAudioContext)();PR.an=PR.ac.createAnalyser();PR.an.fftSize=512;PR.ac.createMediaStreamSource(PR.stream).connect(PR.an);
    const lv=()=>{if(!PR.an||!document.getElementById('prlvl'))return;const b=new Uint8Array(PR.an.fftSize);PR.an.getByteTimeDomainData(b);let s=0;for(const x of b)s+=(x-128)*(x-128);document.getElementById('prlvl').style.width=Math.min(100,Math.sqrt(s/b.length)*4)+'%';requestAnimationFrame(lv);};lv();}catch(e){}
-  out.innerHTML=`${ms('check_circle')} Camera and microphone are working.`;out.className='prok';state.apt.media=1;prSetupBtn();}
+  out.innerHTML=`${ms('check_circle')} Camera and microphone are working.`;out.className='prmsg prok';state.apt.media=1;prSetupBtn();
+  const fe=document.getElementById('prface');if(fe){fe.className='prmsg';fe.innerHTML='Loading the face check (one-time download)…';}fdLoad().then(st=>{if(st==='ready')fdSetupLoop();else if(fe){fe.className='prmsg prbad';fe.innerHTML=`${ms('error')} The face check couldn’t load. You can still start, but this will be noted on your result.`;prSetupBtn();}});}
  catch(e){out.className='prbad';out.innerHTML=`${ms('error')} ${e&&e.name==='NotAllowedError'?'Access was blocked. Allow the camera and microphone in your browser’s address bar, then try again.':'No camera or microphone was found. Connect one and try again.'}`;}}
-function prSetupBtn(){const A=state.apt,b=document.querySelector('[data-prgo]');if(b)b.disabled=!(A.media&&A.agree);}
+function prSetupBtn(){const A=state.apt,b=document.querySelector('[data-prgo]');if(b)b.disabled=!(A.media&&A.agree&&(A.face||FD.state==='failed')&&!needHome());}
 function prStart(){const A=state.apt;A.proc=1;A.flags=[];A.warns=[];A.view='run';A.t0=Date.now();PR.on=true;PR.last={};PR.dark=0;PR.loud=0;
  let cam=document.getElementById('prcam');if(!cam){cam=document.createElement('div');cam.id='prcam';document.body.appendChild(cam);}cam.innerHTML='<video autoplay muted playsinline></video><span>Camera on · not recorded</span>';cam.querySelector('video').srcObject=PR.stream;
  PR.stream.getTracks().forEach(t=>t.addEventListener('ended',()=>prFlag(t.kind==='video'?'Camera switched off':'Microphone switched off')));
- document.addEventListener('visibilitychange',prVis);window.addEventListener('blur',prBlur);document.addEventListener('fullscreenchange',prFs);window.addEventListener('hashchange',prHash);
+ document.addEventListener('visibilitychange',prVis);window.addEventListener('blur',prBlur);document.addEventListener('fullscreenchange',prFs);document.addEventListener('webkitfullscreenchange',prFs);window.addEventListener('hashchange',prHash);window.addEventListener('resize',prResize);FD.none=FD.many=FD.away=0;if(FD.state!=='ready')A.warns.push({why:'Face check unavailable on this device',at:'0:00'});
  ['copy','paste','cut','contextmenu'].forEach(ev=>document.addEventListener(ev,prBlock));document.addEventListener('keydown',prKey);
- PR.t=setInterval(prWatch,1500);if(fsOK())document.documentElement.requestFullscreen().catch(()=>{});}
+ PR.t=setInterval(prWatch,1500);PR.area=0;fsGo().then(()=>setTimeout(()=>{PR.area=innerWidth*innerHeight;},1200));}
 function prStop(){if(!PR.on&&!PR.stream)return;PR.on=false;clearInterval(PR.t);
- document.removeEventListener('visibilitychange',prVis);window.removeEventListener('blur',prBlur);document.removeEventListener('fullscreenchange',prFs);window.removeEventListener('hashchange',prHash);
+ document.removeEventListener('visibilitychange',prVis);window.removeEventListener('blur',prBlur);document.removeEventListener('fullscreenchange',prFs);document.removeEventListener('webkitfullscreenchange',prFs);window.removeEventListener('hashchange',prHash);window.removeEventListener('resize',prResize);
  ['copy','paste','cut','contextmenu'].forEach(ev=>document.removeEventListener(ev,prBlock));document.removeEventListener('keydown',prKey);
  if(PR.stream)PR.stream.getTracks().forEach(t=>t.stop());PR.stream=null;try{PR.ac&&PR.ac.close();}catch(e){}PR.ac=null;PR.an=null;
- const c=document.getElementById('prcam');if(c)c.remove();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
+ const c=document.getElementById('prcam');if(c)c.remove();fsExit();}
 function prSetup(){const A=state.apt,K=AKIND[A.kind];
  return `<div class="qcard prset"><div class="qtop"><span class="cat Full">Proctored test</span><button class="aquit" data-prcancel aria-label="Cancel">${ms('close')}</button></div>
  <div><h2 class="ah">${K.n}</h2><p class="asub">${A.qs.length} questions in ${K.pmin||60} minutes, run like a real online screening test.</p></div>
- <div class="prrules"><b>Test rules</b><ul><li>Your camera and microphone must stay on for the whole test.</li><li>The test runs in full screen. Don’t leave full screen, switch tabs, minimise the window or open other apps.</li><li>Copy, paste and right-click are switched off.</li><li>Sit alone in a quiet room. Talking or loud noise is recorded as a warning.</li></ul>
+ <div class="prrules"><b>Test rules</b><ul><li>Your camera and microphone must stay on for the whole test.</li><li>The test runs in full screen. Don’t leave full screen, switch tabs, minimise the window or open other apps.</li><li>Copy, paste and right-click are switched off.</li><li>Sit alone, facing the camera, in a quiet room. No one else may appear on camera.</li><li>Talking, loud noise or looking away for long is recorded as a warning.</li></ul>
  <p>If you break a rule, it is flagged straight away. You can still finish, but the attempt will be marked <b>not successful</b>, as in real proctored tests.</p></div>
- <div class="prpriv">${ms('shield')}<span>Your video and sound stay on your device. GetIN does not record, save or upload them. We only use them to check that the camera and microphone stay on.</span></div>
- <div class="prmedia"><div id="prprev" class="prprev"><span>${ms('person')}</span></div><div style="flex:1;display:flex;flex-direction:column;gap:10px"><button class="btn secondary" data-prmedia>Check camera and microphone</button><p id="prmsg" class="prmsg">Your browser will ask for permission.</p></div></div>
+ ${needHome()?`<div class="prios">${ms('error')}<div><b>${isIOS()?'On iPhone, open GetIN from your Home Screen':'This browser can’t run full screen'}</b><p>${isIOS()?'iPhone browsers can’t lock a website to full screen, so proctored tests run from GetIN on your Home Screen. It opens full screen with no tabs, and leaving it is still flagged.':'Proctored tests need full screen. Open GetIN in Chrome or Edge, or add it to your Home Screen and open it from there.'}</p>${isIOS()?`<ol><li>In Safari, tap the Share button.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open GetIN from your Home Screen and sign in.</li><li>Go to Prep → Aptitude test → Proctored · 1 hr.</li></ol>`:''}<p>Or use a laptop or Android phone. The 40-minute practice exam works here as it is.</p></div></div>`:''}
+ <div class="prpriv">${ms('shield')}<span>Your video and sound stay on your device. GetIN does not record, save or upload them. The face check also runs on your device; only the flags and your score are saved.</span></div>
+ <div class="prmedia"><div id="prprev" class="prprev"><span>${ms('person')}</span></div><div style="flex:1;display:flex;flex-direction:column;gap:10px"><button class="btn secondary" data-prmedia>Check camera and microphone</button><p id="prmsg" class="prmsg">Your browser will ask for permission.</p><p id="prface" class="prmsg"></p></div></div>
  <label class="prag"><input type="checkbox" data-pragree ${A.agree?'checked':''}> I’ve read the rules and I’m ready to start.</label>
  <button class="btn primary l" data-prgo disabled>Start proctored test ${ms('arrow_forward')}</button></div>${aFoot}`;}
 
@@ -1514,7 +1568,7 @@ function aStart(kind,mode){const K=AKIND[kind];
  if(mode==='proc'){state.apt={view:'psetup',kind,mode:'timed',qs:aBuild(kind),i:0,ans:[],sel:[],chk:[],t0:0,lim:(K.pmin||60)*60,flags:[],warns:[]};return;}
  const timed=mode==='timed';let qs=aBuild(kind);if(!timed&&!state.pro)qs=qs.slice(0,FREE_A);
  state.apt={view:'run',kind,mode,qs,i:0,ans:[],sel:[],chk:[],t0:Date.now(),lim:timed?K.min*60:0};}
-function aFinish(){const A=state.apt;if(A.view!=='run')return;prStop();A.fail=!!(A.proc&&A.flags.length);A.view='done';A.used=Math.round((Date.now()-A.t0)/1000);
+function aFinish(){const A=state.apt;if(A.view!=='run')return;prStop();A.fail=!!(A.proc&&A.flags.length);A.view='done';setTimeout(()=>aSave(A,A.proc?(A.fail?'not_successful':'passed_rules'):'completed'),0);A.used=Math.round((Date.now()-A.t0)/1000);
  const sc=A.qs.filter((q,k)=>aRight(q,A.ans[k])).length,pc=Math.round(sc/A.qs.length*100);A.sc=sc;A.pc=pc;
  if(!A.fail&&(A.mode==='timed'||A.qs.length>FREE_A)){const tgt=signedIn()?(S.apt=S.apt||{}):(state.aptH=state.aptH||{});const o=tgt[A.kind]||{best:0,n:0};tgt[A.kind]={best:Math.max(o.best,pc),last:pc,n:o.n+1,d:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})};if(signedIn())store();}}
 function aLeft(){const A=state.apt;return Math.max(0,A.lim-Math.floor((Date.now()-A.t0)/1000));}
@@ -1522,6 +1576,7 @@ function aLeft(){const A=state.apt;return Math.max(0,A.lim-Math.floor((Date.now(
 function quiz(){const A=state.apt;
  if(A.view==='quick')return `<div class="abk"><button class="btn secondary sm" data-ahome>← All tests</button></div>`+quickQuiz();
  if(A.view==='psetup')return prSetup();
+ if(A.view==='home')aLoadHist();
  if(A.view==='run')return aRun();
  if(A.view==='done')return aDone();
  return `<div class="qcard ahome"><div><span class="mono">Choose a test</span><h2 class="ah">Practise the formats you’ll meet</h2><p class="asub">Practice mode explains each answer straight away. A timed test runs to the real clock with no hints, then shows your score and every explanation.</p></div>
@@ -1564,6 +1619,7 @@ function aDone(){const A=state.apt,K=AKIND[A.kind],n=A.qs.length,free=!state.pro
  <div class="done"><h2 class="two"><span class="lead">${A.fail?'Your score (not counted)':'You scored'}</span><br>${A.sc} of ${n} (${A.pc}%).</h2><p style="color:var(--text-2);font-size:15px">${verdict} Most screening tests are passed by scoring well above half, so aim for 70% or more before test day.</p>
  ${K.secs?`<div class="brk brk4">${K.secs.map(([nm,k],si)=>{const qs=A.qs.map((q,i)=>[q,i]).filter(([q])=>q.secI===si),ok=qs.filter(([q,i])=>aRight(q,A.ans[i])).length,c=['sky','lilac','mint','apricot','sky','lilac'][si];return `<div class="mini ${c}" style="height:auto"><span class="mono c-${c}">${nm}</span><b>${ok}/${qs.length}</b></div>`;}).join('')}</div>`:''}
  ${free?`<div class="lock"><span class="li">${ms('lock')}</span><div style="flex:1"><b>That was a ${FREE_A}-question sample</b><span>Pro unlocks the full ${K.q}-question test, timed mode and new numbers every attempt.</span></div><button class="btn primary" data-upgrade>Get Pro · ₦5,000</button></div>`:''}
+ <p class="asaved">${LIVE&&AU?'Saved to your account.':LIVE?'Saved on this device. <a href="#/signin">Sign in</a> to keep results on every device.':'Saved on this device.'}</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-astart="${A.kind}" data-amode="${A.proc?'proc':A.xprac?'xprac':A.mode}">${A.proc?'Take another proctored test':'Try a new set'} ${ms('refresh')}</button><button class="btn secondary" data-ahome>All tests</button></div></div>
  <div class="arev"><h3>Review your answers</h3>${A.qs.map((q,k)=>{const ok=aRight(q,A.ans[k]);return `<details class="arow ${ok?'ok':'no'}"><summary><span class="adot">${ms(ok?'check_circle':'close')}</span><span class="t">${k+1}. ${q.kind==='abs'?'Shape series':q.qc?'Compare two quantities':q.q.replace(/<br>/g,': ').replace(/<[^>]+>/g,'').replace(/^Assumption: /,'Assumption: ')}</span></summary>
  ${q.kind==='abs'?`<div class="aser sm">${q.series.map(f=>`<span class="afr">${absSvg(f,48)}</span>`).join('')}<span class="afr">${absSvg(q.o[q.a],48)}</span></div>`:''}<p><b>Your answer:</b> ${aShowAns(q,A.ans[k])}<br><b>Correct:</b> ${aCorr(q)}</p><p>${q.e}</p></details>`;}).join('')}</div></div>${aFoot}`;}
@@ -1574,11 +1630,11 @@ function aClick(e){
  if(pt){e.preventDefault();const d=pt.dataset;if('prmedia' in d){prGetMedia();return;}
   if('prgo' in d){if(!PR.stream){toast('Check your camera and microphone first');return;}prStart();rerenderPrep();return;}
   if('prcancel' in d){prStop();state.apt={view:'home'};rerenderPrep();return;}
-  if('prfs' in d){document.documentElement.requestFullscreen().then(prBanner).catch(()=>{});return;}}
+  if('prfs' in d){fsGo().then(()=>setTimeout(prBanner,300));return;}}
  const t=e.target.closest('[data-astart],[data-aopt],[data-acheck],[data-anext],[data-aprev],[data-asubmit],[data-ahome],[data-aquick]');if(!t||t.disabled)return;const d=t.dataset,A=state.apt;
  if(d.astart!==undefined){if(['timed','xprac','proc'].includes(d.amode)&&!state.pro)return;aStart(d.astart,d.amode);}
  else if('aquick' in d){state.apt={view:'quick'};state.qi=0;state.pick=-1;state.res=[];}
- else if('ahome' in d){if(A.view==='run'&&A.proc){if(!confirm('End the proctored test now? It will be marked as not successful.'))return;prStop();}else if(A.view==='run'&&A.mode==='timed'&&A.ans.some(x=>x!==undefined)&&!confirm('Leave this test? Your answers won’t be saved.'))return;state.apt={view:'home'};}
+ else if('ahome' in d){if(A.view==='run'&&A.proc){if(!confirm('End the proctored test now? It will be marked as not successful.'))return;prStop();A.used=Math.round((Date.now()-A.t0)/1000);A.sc=A.qs.filter((q,k)=>aRight(q,A.ans[k])).length;A.flags.push({why:'Ended the test early',at:prT()});aSave(A,'abandoned');}else if(A.view==='run'&&A.mode==='timed'&&A.ans.some(x=>x!==undefined)&&!confirm('Leave this test? Your answers won’t be saved.'))return;state.apt={view:'home'};}
  else if(d.aopt!==undefined){const q=A.qs[A.i],k=+d.aopt,pr=A.mode==='practice';if(pr&&A.chk[A.i])return;
   if(q.t==='se'){let v=(A.ans[A.i]||[]).slice();v=v.includes(k)?v.filter(x=>x!==k):v.concat(k).slice(-2);A.ans[A.i]=v;}
   else if(q.t==='tc2'){const v=(A.ans[A.i]||[undefined,undefined]).slice();v[+d.acol]=k;A.ans[A.i]=v;}
@@ -1608,6 +1664,7 @@ function prepSide(){
  <div class="box"><h3>On test day</h3><p style="font-size:13px;color:var(--text-2)">Most online tests have no negative marking, so answer every question. Flag hard ones, move on and come back if time allows.</p></div>`;}
  const H=Object.entries(AKIND).map(([k,v])=>[v,aBest(k)]).filter(x=>x[1]);
  return `<div class="score gs">${guil(380,200,16,.13)}${ros(220,'right:-70px;top:-70px')}<span class="mono">Your best</span><div class="big">${H.length?Math.max(...H.map(x=>x[1].best)):0}<span>%</span></div><p>${H.length?'Across '+H.reduce((a,x)=>a+x[1].n,0)+' completed tests':'Finish a test to see your score here'}</p></div>
+ ${aHistBox()}
  ${H.length?`<div class="box"><h3>By test</h3>${H.map(([v,b])=>`<div class="mrow"><span class="mscore sm ${b.best>=70?'green':b.best>=50?'amber':'rose'}">${b.best}</span><span class="t"><b>${v.n}</b><span>Last ${b.last}% · ${b.d}</span></span></div>`).join('')}</div>`:''}
  <div class="box"><h3>What these tests look like</h3><p style="font-size:13px;color:var(--text-2)">Many Nigerian graduate and internship screenings use timed numerical, verbal and abstract sections, often about a minute per question. Engineering employers often add mechanical reasoning, and scholarship tests may add GRE-style maths and verbal. Check the company’s invite for the exact format.</p></div>
  <a class="mentor" href="#/mentors" style="background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:22px;padding:14px">${mface(LEAD(),44)}<div><b>Stuck on a test type?</b><span>Ask Daniel, ex-NNPC, for a prep session</span></div>${ms('chevron_right')}</a>`;}
@@ -2117,7 +2174,8 @@ document.addEventListener('click',e=>{
  if('paynow' in d){t.disabled=true;t.innerHTML='Processing…';setTimeout(()=>{state.pro=true;state.paid=true;persist();$('#sheet').innerHTML=checkout();},900);return;}
  if('me' in d){pop.innerHTML=profilePop();pop.classList.toggle('open');return;}
  if('export' in d){pop.classList.remove('open');const d2={...S};delete d2.session;const data={exported:new Date().toISOString(),email:ACC.email(),...d2};
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='getin-my-data.json';a.click();toast('Your data is downloading');return;}
+  (async()=>{if(LIVE&&AU&&sb){const {data:ta}=await sb.from('test_attempts').select('*').order('created_at',{ascending:false});data.test_results=ta||[];}else data.test_results=state.aHist||[];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='getin-my-data.json';a.click();toast('Your data is downloading');})();return;}
  if('delacct' in d){pop.classList.remove('open');if(!confirm('Delete your GetIN account and everything saved with it? This can’t be undone.'))return;
   ACC.remove().then(()=>{hydrate();location.hash='#/';render();toast('Your account and data are deleted')},er=>toast(errMsg(er)));return;}
  if('signout' in d){e.preventDefault();ACC.signOut().then(()=>{hydrate();location.hash='#/';render();toast('Signed out')});return;}

@@ -178,3 +178,30 @@ language sql stable security definer set search_path = public as $$
   from public.intern_reports where approved order by created_at desc limit 500;
 $$;
 grant execute on function public.get_intern_insights() to anon, authenticated;
+
+-- 9. Aptitude test results (practice, timed, practice exams and proctored tests)
+--    Students can save and read only their own results; admins can read all.
+--    No update or delete policies, so a saved result cannot be changed.
+--    Deleting the account (auth.users) removes the results too.
+create table if not exists public.test_attempts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  test text not null check (char_length(test) between 1 and 40),
+  mode text not null check (mode in ('practice','timed','practice_exam','proctored')),
+  score int not null check (score >= 0),
+  total int not null check (total > 0 and total <= 200 and score <= total),
+  percent int generated always as ((score * 100) / total) stored,
+  sections jsonb not null default '[]'::jsonb check (jsonb_typeof(sections) = 'array' and pg_column_size(sections) < 8000),
+  flags jsonb not null default '[]'::jsonb check (jsonb_typeof(flags) = 'array' and pg_column_size(flags) < 8000),
+  warnings jsonb not null default '[]'::jsonb check (jsonb_typeof(warnings) = 'array' and pg_column_size(warnings) < 8000),
+  status text not null check (status in ('completed','passed_rules','not_successful','abandoned')),
+  seconds_used int not null default 0 check (seconds_used >= 0 and seconds_used <= 3 * 3600),
+  device text check (char_length(device) <= 40),
+  created_at timestamptz not null default now()
+);
+create index if not exists test_attempts_user_idx on public.test_attempts (user_id, created_at desc);
+alter table public.test_attempts enable row level security;
+create policy "students save their own attempts" on public.test_attempts
+  for insert to authenticated with check (user_id = (select auth.uid()));
+create policy "students read their own attempts" on public.test_attempts
+  for select to authenticated using (user_id = (select auth.uid()) or public.is_admin());
