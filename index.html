@@ -632,6 +632,32 @@ html,body{overflow-x:clip}
 .certnote{font-size:12px;color:var(--text-3);text-align:center;max-width:560px;margin:0 auto}
 @media (max-width:640px){.cert .in{padding:28px 18px}.cert h1{font-size:32px}.cert .score b{font-size:52px}.cert .meta{grid-template-columns:minmax(0,1fr)}.cert .band{padding:14px 18px}.certacts .btn{flex:1 1 100%}}
 @media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:1px solid #ccc}.cert .band{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.rkbar{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 20px}
+.rk .thead,.rkrow{display:grid;grid-template-columns:48px minmax(0,1fr) 70px 80px;gap:12px;align-items:center;padding:12px 18px}
+.rk .thead{padding-top:14px;padding-bottom:6px}.rk .thead span:nth-child(n+3){text-align:right}
+.rkrow{border-top:1px solid var(--hair)}.rkrow.mine{background:#FFF7D1}
+.rkrow .n{font-weight:700;font-size:15px;color:var(--text-2)}.rkrow .who{display:flex;flex-direction:column;min-width:0}.rkrow .who b{font-size:15px}.rkrow .who a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.rkrow .who>span{font-size:13px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkrow .c{text-align:right;font-size:14px;color:var(--text-2)}.rkrow .p{text-align:right;font-weight:700;font-size:17px}
+.rkrow .you{font-style:normal;font-size:11px;font-weight:700;background:#111;color:#fff;border-radius:6px;padding:1px 6px;width:max-content;margin:2px 0}
+.medal{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal;font-size:13px;color:#111}.medal.m1{background:#FBCE07}.medal.m2{background:#E3E6EA}.medal.m3{background:#F2C9A0}
+.stand{background:#111;color:#fff;border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.stand .big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.stand .big .mono{width:100%;color:#bbb}.stand .big b{font-size:48px;line-height:1;letter-spacing:-.03em}.stand .rk{font-size:18px;font-weight:700;color:#FBCE07}
+.stand .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stand .stats div{background:rgba(255,255,255,.08);border-radius:14px;padding:10px}.stand .stats b{display:block;font-size:20px}.stand .stats span{font-size:12px;color:#bbb}
+.stand .hint{font-size:13px;color:#ddd;display:flex;gap:6px;align-items:center}.stand .hint a{color:#FBCE07}.stand .hint .ms{width:16px;height:16px;fill:#FBCE07}
+.how{display:flex;flex-direction:column;padding:6px 0;border-top:1px solid var(--hair);font-size:13px}.how:first-of-type{border-top:0}.how span{color:var(--text-2)}
+.profform{gap:12px}.profform textarea{width:100%;font:inherit;font-size:15px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px var(--hair);padding:12px;resize:vertical;background:#fff}
+.profform .cnt{float:right;color:var(--text-3);font-weight:400}.inp.handle span{color:var(--text-3);font-size:14px;white-space:nowrap}
+.tog{display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--text-2);cursor:pointer}.tog input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#111}.tog b{display:block;color:var(--text);font-size:14px}
+.pubcard{background:#fff;border-radius:28px;box-shadow:inset 0 0 0 1px var(--hair),0 20px 50px rgba(0,0,0,.06);padding:32px;display:flex;flex-direction:column;gap:18px}
+.pubcard .top{display:flex;gap:18px;align-items:flex-start}.pubcard .av{width:72px;height:72px;border-radius:50%;background:#FBCE07;display:grid;place-items:center;font-weight:800;font-size:26px;flex:none}
+.pubcard h1{font-size:32px;line-height:1.1;margin:0 0 4px;overflow-wrap:anywhere}.pubcard .sub{margin-top:8px;color:var(--text-2);font-size:15px}.pubcard .top>div:nth-child(2){flex:1;min-width:0}
+.pubcard .pts{text-align:right}.pubcard .pts b{display:block;font-size:36px;line-height:1}.pubcard .pts span{font-size:12px;color:var(--text-3)}
+.pubcard .bio{font-size:16px;line-height:1.5}.pubcard .skills{display:flex;flex-wrap:wrap;gap:6px}.pubcard .plinks{display:flex;gap:14px}.pubcard .plinks a{display:flex;gap:4px;align-items:center;font-weight:600;color:var(--text)}.pubcard .plinks .ms{width:16px;height:16px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:1px solid var(--hair);padding-top:18px}.pgrid .mono{display:block;color:var(--text-3);margin-bottom:8px}
+.pc{display:flex;gap:10px;align-items:center;padding:8px 0;color:var(--text);text-decoration:none}.pc .ms{width:24px;height:24px;fill:#B08900;flex:none}.pc span{display:flex;flex-direction:column;font-size:13px;color:var(--text-2)}.pc b{color:var(--text);font-size:14px}
+.pb2{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid var(--hair)}.pgrid .none{font-size:14px;color:var(--text-3)}
+@media (max-width:640px){.rk .thead,.rkrow{grid-template-columns:36px minmax(0,1fr) 44px 56px;gap:8px;padding:10px 12px}.stand .big b{font-size:40px}.pubcard{padding:20px}.pubcard .top{flex-wrap:wrap}.pubcard .pts{text-align:left;width:100%}.pgrid{grid-template-columns:1fr}}
+.rklink{display:flex;align-items:center;gap:12px;background:#111;color:#fff;border-radius:22px;padding:14px 16px;text-decoration:none;margin-bottom:16px}.rklink .ms{width:22px;height:22px;fill:#FBCE07;flex:none}.rklink span{flex:1;display:flex;flex-direction:column;font-size:13px;color:#bbb}.rklink b{color:#fff;font-size:15px}
 /* ---- admin review ---- */
 .admseg{flex-wrap:wrap;margin-bottom:12px}.admseg button:last-child{margin-left:auto}
 .admstats{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.admstats span{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:14px;padding:8px 12px;font-size:12px;color:var(--text-2);display:flex;flex-direction:column}.admstats b{font-size:18px;color:var(--ink)}
@@ -720,6 +746,7 @@ html,body{overflow-x:clip}
  .side .nav{display:flex;flex-direction:row;flex:1;gap:0;justify-content:space-around}
  .side .nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 2px;margin:0;min-width:0;flex:1;justify-content:center;align-items:center;text-align:center;border-radius:12px}
  .side .nav a em{display:none}
+ .side .nav a.nrk{display:none}
  .side .me{flex:none;padding:4px;margin:0;gap:0}.side .me>div,.side .me>.ms{display:none}
  .panel{margin:0;border-radius:0;box-shadow:none;padding:20px 16px 110px;min-height:100vh;min-width:0}
  .phead{flex-wrap:wrap;gap:12px;align-items:flex-start}.phead h1{font-size:32px}
@@ -984,8 +1011,8 @@ function calcUpdate(){const {s,p,u}=state.calc;const on=Math.round(s*p/100),tota
 
 /* ---------------- App ---------------- */
 function shell(active,inner){
- const N=[['home','Home','#/'],['work','Internships','#/internships'],['apartment','Directory','#/directory','pro'],['quiz','Prep','#/prep'],['groups','Mentors','#/mentors'],['check_circle','Applied','#/applied',String(APPS.length)]];
- return `<div class="app"><aside class="side">${lockup()}<nav class="nav">${N.map(([i,l,h,t])=>`<a href="${h}" class="${l===active?'on':''}">${ms(i)}${l}${t==='pro'?'<em class="protag">PRO</em>':t?`<em class="mono plain">${t}</em>`:''}</a>`).join('')}</nav>
+ const N=[['home','Home','#/'],['work','Internships','#/internships'],['apartment','Directory','#/directory','pro'],['quiz','Prep','#/prep'],['groups','Mentors','#/mentors'],['star','Rankings','#/rankings'],['check_circle','Applied','#/applied',String(APPS.length)]];
+ return `<div class="app"><aside class="side">${lockup()}<nav class="nav">${N.map(([i,l,h,t])=>`<a href="${h}" class="${l===active?'on':''}${l==='Rankings'?' nrk':''}">${ms(i)}${l}${t==='pro'?'<em class="protag">PRO</em>':t?`<em class="mono plain">${t}</em>`:''}</a>`).join('')}</nav>
  <div class="procard ${state.pro?'on':''}">${guil(224,150,14,.14)}<span class="e"><i></i><span class="mono">${state.pro?'Pro · until 31 Jul':'GetIN Pro'}</span></span><p>${state.pro?'Everything is unlocked this session.':'Past questions, mentors and 500+ companies.'}</p>${state.pro?'<a class="btn secondary block" href="#/prep">Open Prep</a>':'<button class="btn secondary block" data-upgrade>Upgrade · ₦5,000</button>'}</div>
  <div class="me" data-me>${avatar()}<div style="flex:1;min-width:0"><b>${signedIn()?esc(ME.name):'Sample profile'}</b><span>${signedIn()?shortCourse(ME.course)+' · '+ME.level:'Sign in to use yours'}</span></div>${ms('expand_more','grey')}</div></aside>
  <main class="panel">${inner}</main></div>`;}
@@ -1682,7 +1709,9 @@ function aClick(e){
 document.addEventListener('click',aClick,true);
 setInterval(()=>{const A=state.apt;if(!A||A.view!=='run'||A.mode!=='timed')return;const el=document.getElementById('aclock');const l=aLeft();if(el)el.innerHTML=ms('timer')+mmss(l),el.classList.toggle('low',l<=60);if(l<=0){aFinish();if(location.hash.startsWith('#/prep'))rerenderPrep();}},1000);
 
-function prepSide(){
+function prepSide(){return rkLink()+prepSide0();}
+const rkLink=()=>`<a class="rklink" href="#/rankings">${ms('star')}<span><b>Rankings</b>Every test and mock interview earns you points</span>${ms('chevron_right')}</a>`;
+function prepSide0(){
  if(state.prepTab==='ins')return `<div class="box"><h3>How this works</h3><p style="font-size:13px;color:var(--text-2)">Past interns fill in a short form. We only show answers from people who agreed, without names or emails.</p></div><a class="mentor" href="#/mentors" style="background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:22px;padding:14px">${mface(LEAD(),44)}<div><b>Want the full story?</b><span>Book a session with a past intern</span></div>${ms('chevron_right')}</a>`;
  if(state.prepTab==='mock'){const M=state.mk,Q=M.stage==='q'?(M.qs[M.i]==='custom'?{t:'star'}:MKQ[M.qs[M.i]]):null,H=(S.mocks||[]).slice(-4).reverse();
   const guide=Q&&Q.t==='sjt'?`<h3>How we score “what would you do?” questions</h3><p style="font-size:13px;color:var(--text-2)">Panels want a sensible order of steps: understand the problem, act fairly and safely, escalate if needed, and keep the goal in view.</p>`:Q&&Q.t==='tech'?`<h3>How we score technical answers</h3><p style="font-size:13px;color:var(--text-2)">We check which key ideas you covered, whether you gave an example, and the length. Explain it simply, as if to a supervisor.</p>`
@@ -1921,7 +1950,7 @@ function mockSum(){const M=state.mk,done=M.fb.map((f,k)=>f?[k,f]:null).filter(Bo
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto">${weak&&weak[1].score<8?`<button class="btn primary" data-mretry="${weak[0]}">Retry my weakest answer ${ms('refresh')}</button>`:''}<button class="btn secondary" data-magain>New interview</button><a class="btn secondary" href="#/mentors">Rehearse with a mentor</a></div></div></div>`;}
 function saveMock(){const M=state.mk,done=M.fb.filter(Boolean);if(!done.length||!signedIn())return;
  const rec={id:M.sid,d:today(),set:M.set==='co'?COSETS[M.co].n+' practice':MSETS[M.set].n,avg:Math.round(done.reduce((a,f)=>a+f.score,0)/done.length*10)/10,n:done.length};
- S.mocks=(S.mocks||[]).filter(x=>x.id!==M.sid).concat([rec]).slice(-20);store();}
+ S.mocks=(S.mocks||[]).filter(x=>x.id!==M.sid).concat([rec]).slice(-20);store();logAct('mock_interview',String(M.sid));}
 function mockCo(){const c=COSETS[state.mk.co];
  return `<div class="qcard mock"><div class="qtop"><div class="who">${coin(c.coin?{coin:c.coin}:{dot:c.dot},'s40')}<div><b>${c.n}: what to expect</b><span>Based on ${c.src}</span></div></div><button class="ib" data-magain aria-label="Back">${ms('close')}</button></div>
  <div class="howto">${c.proc.map((x,k)=>`<div><i class="${k===0?'d':''}">${k+1}</i>${x}</div>`).join('')}</div>
@@ -2084,7 +2113,7 @@ function closeModal(){$('#scrim').classList.remove('open');}
 function profilePop(){if(!signedIn())return `<div class="pr">${avatar()}<div><b>You’re not signed in</b><span>You’re looking at a sample profile.</span></div></div><a href="#/signin">${ms('person')}Sign in</a><a href="#/signup">${ms('edit')}Create an account</a>`;
  return `<div class="pr">${avatar()}<div><b>${esc(ME.name)}</b><span>${shortCourse(ME.course)} · ${ME.level} · ${GSHORT[ME.grade]||''}<br>${esc(ME.school)}</span><span style="font-size:12px;display:block;margin-top:2px">${esc(ACC.email()||'')}</span></div></div>
  <div class="pplan ${state.pro?'pro':''}">${ms(state.pro?'workspace_premium':'person')}<span>${state.pro?'<b>Pro</b> until 31 Jul 2027':'<b>Free plan</b>'}</span>${state.pro?'':'<button data-upgrade>Upgrade</button>'}</div>
- <button class="pb" data-toast="Alerts on for new openings in ${esc(ME.course)}">${ms('notifications')}Opening alerts</button>${state.adm&&state.adm.isAdmin?`<a class="pb" href="#/admin">${ms('verified')}Review openings</a>`:''}<hr><button class="pb" data-export>${ms('download')}Download my data</button><a href="#/privacy">${ms('shield')}Privacy</a><button class="pb danger" data-delacct>${ms('delete')}Delete my account</button><hr><a href="#/" data-signout>${ms('logout')}Sign out</a>`;}
+ <a class="pb" href="#/profile">${ms('person')}My profile</a><a class="pb" href="#/rankings">${ms('star')}Rankings</a><button class="pb" data-toast="Alerts on for new openings in ${esc(ME.course)}">${ms('notifications')}Opening alerts</button>${state.adm&&state.adm.isAdmin?`<a class="pb" href="#/admin">${ms('verified')}Review openings</a>`:''}<hr><button class="pb" data-export>${ms('download')}Download my data</button><a href="#/privacy">${ms('shield')}Privacy</a><button class="pb danger" data-delacct>${ms('delete')}Delete my account</button><hr><a href="#/" data-signout>${ms('logout')}Sign out</a>`;}
 
 /* ---------------- Privacy notice and terms ---------------- */
 const DRAFT='<div class="draft"><b>Draft for review.</b> GetIN’s Head, Legal will review this before launch. The contact email and the partner university’s name will be added then.</div>';
@@ -2097,7 +2126,7 @@ function privacy(){return `<div class="site">${topnav()}<article class="legal">
 <tr><td>Name and email address</td><td>To create your account, sign you in and send account emails</td></tr>
 <tr><td>University, course, level and class of degree</td><td>To show internships you can apply for and check if you qualify</td></tr>
 <tr><td>Saved internships, applications, alerts and mentor bookings</td><td>To run your tracker, alerts and bookings</td></tr>
-<tr><td>Your plan (Free or Pro) and payment status</td><td>To give you the Pro features you paid for</td></tr><tr><td>If you share your internship experience: your answers, and your email only if you give it</td><td>To show other students anonymous advice and questions. Your email and university are never shown.</td></tr></table>
+<tr><td>Your plan (Free or Pro) and payment status</td><td>To give you the Pro features you paid for</td></tr><tr><td>If you share your internship experience: your answers, and your email only if you give it</td><td>To show other students anonymous advice and questions. Your email and university are never shown.</td></tr><tr><td>Test results, and points for tests, mock interviews, CV checks, applications you track and days you use GetIN</td><td>To show your progress and rank you on the GetIN rankings. Only your chosen nickname, school, course and level appear there, and you can hide yourself in your profile.</td></tr><tr><td>Your profile (bio, skills, LinkedIn and portfolio links), if you fill it in</td><td>Private unless you turn on your public profile link. Your email and CGPA are never shown.</td></tr></table>
 <p>We never see or store your card or bank details. When payments start, the payment provider handles them.</p><p>We don’t collect your phone number, home address, ID numbers or exact location.</p>
 <h2>Our legal basis</h2><ul><li><b>Your consent</b>, which you give when you create an account. You can withdraw it at any time by deleting your account.</li><li><b>Our contract with you</b>, to provide Pro after you pay the access fee.</li></ul>
 <h2>Where your data is kept</h2>${LIVE?'<p>Your account is stored in a secure cloud database run by Supabase, our data processor. Only you can see your own data; GetIN’s team can see it only to run and support the service.</p>':'<p>Right now, while GetIN is being tested, your account is saved <b>only in this browser on this device</b>. When accounts go live, it will be stored in a secure cloud database, and we’ll update this notice first.</p>'}
@@ -2277,7 +2306,127 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-getcert],[
  else if('admcopy' in t.dataset){navigator.clipboard?.writeText(state.adm.post||'').then(()=>toast('Copied. Paste it in the channel.'),()=>toast('Select the text and copy it'));}
  else if('admpostx' in t.dataset){state.adm.post=null;admPaint();}});
 
-function render(){persist();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/share':'Share your internship','/admin':'Review openings',[r.startsWith('/cert/')?r:'-']:'Certificate','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
+/* ---- Student profiles, points and rankings ---- */
+const UNIS=['University of Ilorin','University of Lagos','University of Ibadan','Obafemi Awolowo University','Federal University of Technology, Akure','Other Nigerian university'];
+const UNI_SHORT={'University of Ilorin':'UNILORIN','University of Lagos':'UNILAG','University of Ibadan':'UI','Obafemi Awolowo University':'OAU','Federal University of Technology, Akure':'FUTA','Other Nigerian university':'Other'};
+const COURSES=['Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Chemical Engineering','Civil Engineering','Computer Engineering','Biomedical Engineering','Agricultural Engineering'];
+const LEVELS=['100L','200L','300L','400L','500L'];
+const PTS_HOW=[['Proctored test','Your best score on each proctored test, up to 100 points per test. Only tests with no rule breaks count.'],['Practice test','5 points for each finished practice or timed test, up to 6 a day.'],['Mock interview','10 points each, up to 3 a day.'],['CV check','10 points, once a day.'],['Application tracked','15 points for each internship you mark as applied, up to 5 a day.'],['Daily streak','3 points for each day you use GetIN. Keep it going to grow your streak.']];
+state.rk={tab:'students',period:'week',scope:'all',rows:null,schools:null,me:null,key:''};
+let PROF=undefined,PROF_FOR=null;
+const uShort=u=>UNI_SHORT[u]||u||'';
+const toHandle=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30);
+const live=()=>LIVE&&AU&&sb;
+async function logAct(kind,ref){if(!live())return;try{const {data}=await sb.rpc('log_activity',{p_kind:kind,p_ref:ref||null});if(data>0&&kind!=='visit')setTimeout(()=>toast(`+${data} points`),1600);state.rk.key='';}catch(e){}}
+function logVisit(){if(!live())return;const k='getin-visit-'+AU.id;const d=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Lagos'});try{if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d);}catch(e){}logAct('visit');}
+async function loadProf(force){if(!live()){PROF=null;return null;}if(PROF!==undefined&&PROF_FOR===AU.id&&!force)return PROF;
+ const id=AU.id,{data}=await sb.from('student_profiles').select('*').eq('id',id).maybeSingle();PROF=data||null;PROF_FOR=id;return PROF;}
+function profDefaults(){const P=PROF||{};return {nickname:P.nickname||'',full_name:P.full_name??(ME.name||''),university:P.university||(UNIS.includes(ME.school)?ME.school:ME.school?'Other Nigerian university':UNIS[0]),
+ course:P.course||ME.course||COURSES[0],level:P.level||ME.level||'300L',bio:P.bio||'',skills:(P.skills||[]).join(', '),linkedin:P.linkedin||'',website:P.website||'',handle:P.handle||'',is_public:!!P.is_public,on_leaderboard:P.on_leaderboard!==false};}
+
+/* standing card used on Profile and Rankings */
+function standCard(M,period){if(!M)return '';const pl=period==='week'?'this week':'this session';
+ return `<div class="stand"><div class="big"><span class="mono">Your points ${pl}</span><b>${M.points}</b>${M.rank?`<span class="rk">#${M.rank}${M.out_of>=100?'':` of ${M.out_of}`}</span>`:''}</div>
+ <div class="stats"><div><b>${M.streak}</b><span>day streak</span></div><div><b>${M.proctored}</b><span>proctored</span></div><div><b>${M.practice}</b><span>practice</span></div><div><b>${M.activity}</b><span>other</span></div></div>
+ ${M.listed?'':`<p class="hint">${ms('error')}You’re not on the rankings yet. <a href="#/profile">Choose a nickname</a> to join.</p>`}</div>`;}
+function howBox(){return `<div class="box"><h3>How to earn points</h3>${PTS_HOW.map(([t,d])=>`<div class="how"><b>${t}</b><span>${d}</span></div>`).join('')}<p style="font-size:12px;color:var(--text-3);margin-top:6px">Weekly rankings restart every Monday. Session rankings run from 1 September.</p></div>`;}
+
+/* ---- Rankings page ---- */
+function rankings(){const R=state.rk;
+ const seg=(k,o)=>`<div class="seg">${o.map(([v,l])=>`<button class="${R[k]===v?'on':''}" data-rk="${k}:${v}">${l}</button>`).join('')}</div>`;
+ setTimeout(rkLoad,0);
+ return shell('Rankings',`<div class="phead"><div><span class="mono">Rankings · ${R.period==='week'?'this week, restarts Monday':'2026/27 session'}</span><h1 class="two"><span class="lead">Practise more,</span><br>climb higher.</h1></div></div>
+ <div class="rkbar">${seg('tab',[['students','Students'],['schools','Universities']])}${seg('period',[['week','This week'],['session','This session']])}${R.tab==='students'?seg('scope',[['all','Everyone'],['school','My school'],['course','My course']]):''}</div>
+ <div class="split r380"><div id="rkmain">${rkBody()}</div><div class="col" style="gap:16px"><div id="rkme">${rkMe()}</div>${howBox()}</div></div>`);}
+function rkMe(){const R=state.rk;if(!LIVE)return '';if(!AU)return `<div class="box"><h3>Join the rankings</h3><p style="font-size:14px;color:var(--text-2)">Create a free account, pick a nickname, and every test, mock interview and application earns you points.</p><a class="btn primary" href="#/signup" style="margin-top:8px">Create an account</a></div>`;
+ return R.me?standCard(R.me,R.period):'<div class="box"><p style="font-size:14px;color:var(--text-2)">Loading your points…</p></div>';}
+function rkBody(){const R=state.rk;
+ if(!LIVE)return `<div class="empty"><b>Rankings need the GetIN database</b>They work on the live site.</div>`;
+ if(R.tab==='students'&&R.scope!=='all'&&!AU)return `<div class="empty"><b>Log in to see your school and course</b><a href="#/signin">Log in</a></div>`;
+ const rows=R.tab==='students'?R.rows:R.schools;if(!rows)return `<div class="empty"><b>Loading…</b></div>`;
+ if(!rows.length)return `<div class="empty"><b>No points yet ${R.period==='week'?'this week':'this session'}</b>Take a test or a mock interview to be first.</div>`;
+ if(R.tab==='schools')return `<div class="tray table rk"><div class="thead"><span class="mono">#</span><span class="mono">University</span><span class="mono">Students</span><span class="mono">Points</span></div>
+  ${rows.map(s=>`<div class="rkrow ${AU&&PROF&&PROF.university===s.university?'mine':''}"><span class="n">${medal(s.rank)}</span><span class="who"><b>${esc(uShort(s.university))}</b><span>${esc(s.university)} · avg ${s.average}</span></span><span class="c">${s.students}</span><span class="p">${s.points}</span></div>`).join('')}</div>`;
+ return `<div class="tray table rk"><div class="thead"><span class="mono">#</span><span class="mono">Student</span><span class="mono">Level</span><span class="mono">Points</span></div>
+  ${rows.map(r=>`<div class="rkrow ${r.is_me?'mine':''}"><span class="n">${medal(r.rank)}</span><span class="who">${r.handle?`<a href="#/u/${esc(r.handle)}"><b>${esc(r.nickname)}</b></a>`:`<b>${esc(r.nickname)}</b>`}${r.is_me?'<em class="you">You</em>':''}<span>${esc(uShort(r.university))} · ${esc(shortCourse(r.course||''))}</span></span><span class="c">${esc(r.level||'')}</span><span class="p">${r.points}</span></div>`).join('')}</div>`;}
+const medal=n=>n<=3?`<i class="medal m${n}">${n}</i>`:n;
+async function rkLoad(){const R=state.rk;if(!LIVE)return;if(!sb){setTimeout(rkLoad,500);return;}
+ const key=[R.tab,R.period,R.scope,AU&&AU.id].join('|');if(R.key===key)return;R.key=key;
+ if(AU&&PROF===undefined)await loadProf();
+ const jobs=[];
+ if(R.tab==='students'){if(R.scope==='all'||AU){R.rows=null;jobs.push(sb.rpc('get_leaderboard',{p_period:R.period,p_scope:R.scope,p_limit:50}).then(({data,error})=>{R.rows=error?[]:data||[];}));}}
+ else{R.schools=null;jobs.push(sb.rpc('get_school_leaderboard',{p_period:R.period}).then(({data,error})=>{R.schools=error?[]:data||[];}));}
+ if(AU){R.me=null;jobs.push(sb.rpc('my_standing',{p_period:R.period,p_scope:R.tab==='students'?R.scope:'all'}).then(({data})=>{R.me=data||null;}));}
+ const p0=location.hash;paintRk();await Promise.all(jobs);if(location.hash===p0)paintRk();}
+function paintRk(){const a=$('#rkmain'),b=$('#rkme');if(a)a.innerHTML=rkBody();if(b)b.innerHTML=rkMe();}
+
+/* ---- My profile ---- */
+function profilePage(){if(AU&&PROF_FOR!==AU.id)PROF=undefined;setTimeout(profLoad,0);
+ if(!LIVE)return shell('Profile',`<div class="empty" style="margin-top:40px"><b>Profiles need the GetIN database</b>They work on the live site.</div>`);
+ if(!AU)return shell('Profile',`<div class="empty" style="margin-top:40px"><b>Log in to set up your profile</b><a class="btn primary" href="#/signin" style="margin-top:10px">Log in</a></div>`);
+ return shell('Profile',`<div class="phead"><div><span class="mono">Your profile</span><h1 class="two"><span class="lead">Show what</span><br>you can do.</h1></div></div><div id="profmain">${PROF===undefined?'<div class="empty"><b>Loading…</b></div>':profBody()}</div>`);}
+async function profLoad(){if(!live())return;const had=PROF;await loadProf(true);
+ const {data}=await sb.rpc('my_standing',{p_period:'session',p_scope:'all'});state.rk.meSession=data||null;
+ const el=$('#profmain');if(el&&location.hash==='#/profile')el.innerHTML=profBody();}
+function profBody(){const V=profDefaults(),link=SITE()+'#/u/'+(V.handle||'your-name');
+ const sel=(n,o,v)=>`<label class="select f"><select name="${n}">${o.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select>${ms('expand_more','r')}</label>`;
+ return `<div class="split r380"><form class="profform box" id="profform">
+  <h3>Profile</h3>
+  <div class="two-c"><div class="fld2"><label>Nickname for rankings</label><div class="inp"><input name="nickname" maxlength="24" value="${esc(V.nickname)}" placeholder="e.g. GearHead or Ada B." required></div></div>
+  <div class="fld2"><label>Full name (shown only on your public profile)</label><div class="inp"><input name="full_name" maxlength="80" value="${esc(V.full_name)}"></div></div></div>
+  <div class="fld2"><label>University</label>${sel('university',UNIS,V.university)}</div>
+  <div class="two-c"><div class="fld2"><label>Course</label>${sel('course',COURSES,V.course)}</div><div class="fld2"><label>Level</label>${sel('level',LEVELS,V.level)}</div></div>
+  <div class="fld2"><label>About you <span class="cnt" id="biocnt">${V.bio.length}/300</span></label><textarea name="bio" maxlength="300" rows="3" placeholder="What you’re good at and the kind of internship you want.">${esc(V.bio)}</textarea></div>
+  <div class="fld2"><label>Skills (separate with commas, up to 12)</label><div class="inp"><input name="skills" value="${esc(V.skills)}" placeholder="AutoCAD, SolidWorks, MATLAB, 3D printing"></div></div>
+  <div class="two-c"><div class="fld2"><label>LinkedIn</label><div class="inp"><input name="linkedin" type="url" value="${esc(V.linkedin)}" placeholder="https://www.linkedin.com/in/…"></div></div>
+  <div class="fld2"><label>Portfolio or GitHub</label><div class="inp"><input name="website" type="url" value="${esc(V.website)}" placeholder="https://…"></div></div></div>
+  <div class="fld2"><label>Your profile link</label><div class="inp handle"><span>…/getin/#/u/</span><input name="handle" maxlength="30" value="${esc(V.handle)}" placeholder="ada-bello"></div></div>
+  <label class="tog"><input type="checkbox" name="is_public" ${V.is_public?'checked':''}><span><b>Public profile</b>Anyone with your link can see your name, school, course, skills, certificates and best proctored scores. Never your email or CGPA.</span></label>
+  <label class="tog"><input type="checkbox" name="on_leaderboard" ${V.on_leaderboard?'checked':''}><span><b>Show me on the rankings</b>Only your nickname, school, course and level are shown.</span></label>
+  <div class="ferr" id="proferr"></div>
+  <button class="btn primary l" type="submit">Save profile</button></form>
+  <div class="col" style="gap:16px">${standCard(state.rk.meSession,'session')}
+  ${PROF&&PROF.is_public&&PROF.handle?`<div class="box"><h3>Your public profile</h3><p style="font-size:13px;color:var(--text-2);overflow-wrap:anywhere">${esc(link)}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn secondary" href="#/u/${esc(PROF.handle)}">${ms('visibility')}View</a><button class="btn secondary" data-certcopy="${esc(link)}">${ms('content_copy')}Copy link</button><a class="btn secondary" href="${waLink('My GetIN profile: '+link)}" target="_blank" rel="noopener">${ms('ios_share')}WhatsApp</a></div></div>`
+  :`<div class="box"><h3>Share your profile</h3><p style="font-size:14px;color:var(--text-2)">Turn on <b>Public profile</b> and save to get a link you can put on your CV or send to recruiters.</p></div>`}
+  <a class="btn secondary block" href="#/rankings">${ms('star')}See the rankings</a></div></div>`;}
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#profform')&&$('#proferr'))$('#proferr').textContent='';if(e.target.name==='bio'&&e.target.closest('#profform')){const c=$('#biocnt');if(c)c.textContent=e.target.value.length+'/300';}
+ if(e.target.name==='nickname'&&e.target.closest('#profform')){const h=e.target.form.handle;if(h&&!h.dataset.touched&&!(PROF&&PROF.handle))h.value=toHandle(e.target.value);}
+ if(e.target.name==='handle'&&e.target.closest('#profform'))e.target.dataset.touched=1;});
+document.addEventListener('submit',async e=>{const f=e.target.closest('#profform');if(!f)return;e.preventDefault();const fd=new FormData(f),err=$('#proferr');err.textContent='';
+ const g=k=>(fd.get(k)||'').toString().trim();
+ const row={id:AU.id,nickname:g('nickname'),full_name:g('full_name')||null,university:g('university'),course:g('course'),level:g('level'),bio:g('bio')||null,
+  skills:g('skills').split(',').map(s=>s.trim()).filter(Boolean).slice(0,12).map(s=>s.slice(0,40)),linkedin:g('linkedin')||null,website:g('website')||null,
+  handle:toHandle(g('handle'))||null,is_public:!!fd.get('is_public'),on_leaderboard:!!fd.get('on_leaderboard'),updated_at:new Date().toISOString()};
+ if(row.nickname.length<2){err.textContent='Choose a nickname of at least 2 characters.';return;}
+ if(/[<>]/.test(row.nickname)){err.textContent='Nicknames can’t contain < or >.';return;}
+ if(row.is_public&&(!row.handle||row.handle.length<3)){err.textContent='Choose a profile link of at least 3 letters or numbers.';return;}
+ if(row.linkedin&&!/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(row.linkedin)){err.textContent='Use your full LinkedIn link, starting with https://www.linkedin.com/';return;}
+ if(row.website&&!/^https:\/\//.test(row.website)){err.textContent='Use a full link starting with https://';return;}
+ const b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='Saving…';
+ const {error}=await sb.from('student_profiles').upsert(row);b.disabled=false;b.textContent='Save profile';
+ if(error){err.textContent=error.code==='23505'?(/handle/.test(error.message||'')?'That profile link is taken. Try another.':'That nickname is taken. Try another.'):'Couldn’t save: '+(error.message||'try again');return;}
+ PROF={...(PROF||{}),...row};state.rk.key='';toast('Profile saved');profLoad();});
+
+/* ---- Public profile ---- */
+const PUB={};
+function publicProfile(h){h=String(h).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30);const P=PUB[h];
+ const body=P===undefined?`<div class="empty"><b>Loading profile…</b></div>`:P===null?`<div class="empty"><b>Profile not found</b>This profile doesn’t exist or isn’t public.</div>`:(()=>{const link=SITE()+'#/u/'+h;
+  return `<div class="pubcard"><div class="top"><div class="av">${esc((P.name||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</div><div><h1>${esc(P.name||'')}</h1><span class="mono">${esc(P.nickname||'')} · on GetIN since ${new Date(P.since).toLocaleDateString('en-GB',{month:'short',year:'numeric'})}</span>
+   <p class="sub">${esc(P.course||'')} · ${esc(P.level||'')}<br>${esc(P.university||'')}</p></div><div class="pts"><b>${P.points}</b><span>points this session</span></div></div>
+  ${P.bio?`<p class="bio">${esc(P.bio)}</p>`:''}
+  ${P.skills&&P.skills.length?`<div class="skills">${P.skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>`:''}
+  ${P.linkedin||P.website?`<div class="plinks">${P.linkedin?`<a href="${esc(P.linkedin)}" target="_blank" rel="noopener nofollow">${ms('north_east')}LinkedIn</a>`:''}${P.website?`<a href="${esc(P.website)}" target="_blank" rel="noopener nofollow">${ms('north_east')}Portfolio</a>`:''}</div>`:''}
+  <div class="pgrid"><div><span class="mono">Certificates</span>${P.certificates.length?P.certificates.map(c=>`<a class="pc" href="#/cert/${esc(c.code)}">${ms('workspace_premium')}<span><b>${esc(c.test_name)}</b>${c.percent}% · ${fmtLong(c.issued_at)}</span></a>`).join(''):'<p class="none">No certificates yet.</p>'}</div>
+  <div><span class="mono">Best proctored scores</span>${P.best.length?P.best.map(b=>`<div class="pb2"><span>${esc((AKIND[b.test]||{n:b.test}).n)}</span><b>${b.percent}%</b></div>`).join(''):'<p class="none">No proctored tests yet.</p>'}</div></div></div>
+  <div class="certacts"><button class="btn secondary l" data-certcopy="${esc(link)}">${ms('content_copy')}Copy link</button><a class="btn secondary l" href="${waLink(link)}" target="_blank" rel="noopener">${ms('ios_share')}Share on WhatsApp</a></div>
+  <p class="certnote">Scores come from GetIN practice tests. Ask the student for their CV and transcript for anything official.</p>`;})();
+ return `<div class="site">${topnav()}<article class="certpage">${body}</article>${foot()}</div>`;}
+async function pubLoad(h){h=String(h).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30);if(PUB[h]!==undefined)return;
+ if(!LIVE){PUB[h]=null;}else{if(!sb){setTimeout(()=>pubLoad(h),500);return;}const {data,error}=await sb.rpc('get_public_profile',{p_handle:h});if(error){const el=$('.certpage');if(el)el.innerHTML='<div class="empty"><b>Couldn’t load the profile</b>Check your connection and refresh.</div>';return;}PUB[h]=data||null;}
+ if(location.hash.toLowerCase()==='#/u/'+h)render();}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rk]');if(!t)return;const [k,v]=t.dataset.rk.split(':');state.rk[k]=v;if(k==='tab'&&v==='schools')state.rk.scope='all';render();});
+
+function render(){persist();if(AU)logVisit();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/share':'Share your internship','/admin':'Review openings',[r.startsWith('/cert/')?r:'-']:'Certificate','/rankings':'Rankings','/profile':'Your profile',[r.startsWith('/u/')?r:'--']:'Student profile','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
  if(r==='/internships'){$('#root').innerHTML=internships();}
  else if(r==='/directory'){$('#root').innerHTML=directory();dirRender();}
  else if(r==='/universities'){$('#root').innerHTML=universities();calcUpdate();}
@@ -2289,6 +2438,9 @@ function render(){persist();const r=location.hash.replace('#','')||'/';document.
  else if(r==='/newpass'){$('#root').innerHTML=`<div class="site">${topnav()}<article class="legal" style="max-width:460px"><h1>Choose a new password</h1><form id="fnp" class="col" style="gap:12px;margin-top:20px"><label class="inp"><input id="np-p" type="password" placeholder="New password (8+ characters)" autocomplete="new-password"></label><label class="inp"><input id="np-p2" type="password" placeholder="Type it again" autocomplete="new-password"></label><div class="ferr" id="np-err"></div><button class="btn primary l block" type="submit">Save new password</button></form></article>${foot()}</div>`;}
  else if(r==='/share'){$('#root').innerHTML=share();}
  else if(r==='/admin'){$('#root').innerHTML=admin();}
+ else if(r==='/rankings'){$('#root').innerHTML=rankings();}
+ else if(r==='/profile'){$('#root').innerHTML=profilePage();}
+ else if(r.startsWith('/u/')){$('#root').innerHTML=publicProfile(r.slice(3));pubLoad(r.slice(3));}
  else if(r.startsWith('/cert/')){$('#root').innerHTML=certPage(r.slice(6));certLoad(r.slice(6));}
  else if(r==='/privacy'){$('#root').innerHTML=privacy();}
  else if(r==='/terms'){$('#root').innerHTML=terms();}
@@ -2311,7 +2463,7 @@ document.addEventListener('click',e=>{
  if('shagain' in D){state.shDone=false;render();return;}
  if(D.mtab){state.mtab=D.mtab;if(location.hash!=='#/mentors'){e.preventDefault();location.hash='#/mentors';}else render();return;}
  if(D.cvd){state.cvd=D.cvd;state.cvt=$('#cvtext').value;state.cvjd=$('#cvjd').value;render();return;}
- if('cvgo' in D){state.cvt=$('#cvtext').value;state.cvjd=$('#cvjd').value;if(wc(state.cvt)<40){toast('Paste or upload your full CV first');return;}state.cvr=cvCheck(state.cvt,state.cvd||discOf(ME.course),state.cvjd);render();return;}
+ if('cvgo' in D){state.cvt=$('#cvtext').value;state.cvjd=$('#cvjd').value;if(wc(state.cvt)<40){toast('Paste or upload your full CV first');return;}logAct('cv_check');state.cvr=cvCheck(state.cvt,state.cvd||discOf(ME.course),state.cvjd);render();return;}
  if('cvclear' in D){state.cvr=null;state.cvt='';state.cvjd='';render();return;}
  if('cvmentor' in D){state.mtab='list';state.mcat='cv';render();toast('Pick a time with a CV mentor and send your CV when they confirm');return;}
  if(D.kj){state.kj=D.kj;render();return;}
@@ -2334,7 +2486,7 @@ document.addEventListener('change',async e=>{
  if(e.target.id==='cvfile'){const f=e.target.files[0];if(!f)return;
   try{let txt;if(/\.txt$/i.test(f.name))txt=await f.text();else{toast('Reading your PDF…');txt=await readPdf(f);}
    if(wc(txt)<40){toast('We couldn’t read text from that file. If it’s a scanned image, paste the text instead.');return;}
-   state.cvt=txt;state.cvjd=$('#cvjd').value;state.cvr=cvCheck(txt,state.cvd||discOf(ME.course),state.cvjd);render();}catch(er){toast('Couldn’t open that PDF. Paste the text instead.')}}});
+   state.cvt=txt;state.cvjd=$('#cvjd').value;state.cvr=cvCheck(txt,state.cvd||discOf(ME.course),state.cvjd);logAct('cv_check');render();}catch(er){toast('Couldn’t open that PDF. Paste the text instead.')}}});
 document.addEventListener('input',e=>{
  if(e.target.id==='kw1'||e.target.id==='kw2'){state[e.target.id]=e.target.value;const o=$('#kitout');if(o)o.value=kitLetters()[state.klt||'cover'];}
  if(e.target.id==='q'){state.q=e.target.value;$('#jlist').innerHTML=jobRows();}
@@ -2356,7 +2508,7 @@ document.addEventListener('click',e=>{
  if('paynow' in d){t.disabled=true;t.innerHTML='Processing…';setTimeout(()=>{state.pro=true;state.paid=true;persist();$('#sheet').innerHTML=checkout();},900);return;}
  if('me' in d){pop.innerHTML=profilePop();pop.classList.toggle('open');return;}
  if('export' in d){pop.classList.remove('open');const d2={...S};delete d2.session;const data={exported:new Date().toISOString(),email:ACC.email(),...d2};
-  (async()=>{if(LIVE&&AU&&sb){const {data:ta}=await sb.from('test_attempts').select('*').order('created_at',{ascending:false});data.test_results=ta||[];}else data.test_results=state.aHist||[];
+  (async()=>{if(LIVE&&AU&&sb){const {data:ta}=await sb.from('test_attempts').select('*').order('created_at',{ascending:false});data.test_results=ta||[];const {data:sp}=await sb.from('student_profiles').select('*').eq('id',AU.id).maybeSingle();data.public_profile=sp||null;const {data:act}=await sb.from('activity').select('kind,ref,points,day').order('day',{ascending:false});data.points_activity=act||[];}else data.test_results=state.aHist||[];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='getin-my-data.json';a.click();toast('Your data is downloading');})();return;}
  if('delacct' in d){pop.classList.remove('open');if(!confirm('Delete your GetIN account and everything saved with it? This can’t be undone.'))return;
   ACC.remove().then(()=>{hydrate();location.hash='#/';render();toast('Your account and data are deleted')},er=>toast(errMsg(er)));return;}
@@ -2417,7 +2569,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-alert],[data-markapp]');if(!t)return;
  if(!signedIn()){location.hash='#/signup';setTimeout(()=>toast('Create a free account to use this'),80);return;}
  if(t.dataset.alert){const id=t.dataset.alert;S.alerts.includes(id)?S.alerts.splice(S.alerts.indexOf(id),1):S.alerts.push(id);store();refreshJobs();toast(S.alerts.includes(id)?'Alert on. We’ll tell you when it reopens':'Alert off');return;}
- if(t.dataset.markapp){const id=t.dataset.markapp;if(S.apps.some(a=>a.id===id)){location.hash='#/applied';return;}S.apps.push({id,d:today()});S.stage[id]=0;hydrate();store();refreshJobs();toast('Added to your tracker');}});
+ if(t.dataset.markapp){const id=t.dataset.markapp;if(S.apps.some(a=>a.id===id)){location.hash='#/applied';return;}S.apps.push({id,d:today()});S.stage[id]=0;logAct('application',id);hydrate();store();refreshJobs();toast('Added to your tracker');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('#pop').classList.remove('open');}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#calc'){document.getElementById('calc')?.scrollIntoView({behavior:'smooth'});return;}render();});
 hydrate();render();ACC.init();loadSurvey();setInterval(loadSurvey,300000);

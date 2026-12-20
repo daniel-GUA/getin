@@ -386,3 +386,180 @@ language sql stable security definer set search_path = public as $$
   select code, name, test_name, score, total, percent, issued_at from public.certificates where code = upper(btrim(p_code));
 $$;
 grant execute on function public.get_certificate(text) to anon, authenticated;
+-- 14. Student profiles, points and rankings.
+--     student_profiles: what a student chooses to show. Private unless is_public is on.
+--     activity: points for things GetIN can't see in test_attempts (mock interviews, CV checks,
+--     applications tracked, daily visits). Only log_activity() writes here, with daily caps.
+--     Points are worked out in the database from test_attempts and activity, never sent by the browser.
+create table if not exists public.student_profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  handle text unique check (handle ~ '^[a-z0-9][a-z0-9-]{2,29}$'),
+  nickname text check (char_length(btrim(nickname)) between 2 and 24 and nickname !~ '[<>]'),
+  full_name text check (char_length(full_name) <= 80),
+  university text check (char_length(university) <= 80),
+  course text check (char_length(course) <= 80),
+  level text check (char_length(level) <= 10),
+  bio text check (char_length(bio) <= 300),
+  skills text[] not null default '{}' check (cardinality(skills) <= 12),
+  linkedin text check (linkedin is null or (linkedin ~ '^https://([a-z]+\.)?linkedin\.com/' and char_length(linkedin) <= 200)),
+  website text check (website is null or (website ~ '^https://' and char_length(website) <= 200)),
+  is_public boolean not null default false,
+  on_leaderboard boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists student_profiles_nickname_key on public.student_profiles (lower(btrim(nickname)));
+alter table public.student_profiles enable row level security;
+create policy "students read their own profile" on public.student_profiles
+  for select to authenticated using (id = (select auth.uid()) or (select public.is_admin()));
+create policy "students create their own profile" on public.student_profiles
+  for insert to authenticated with check (id = (select auth.uid()));
+create policy "students edit their own profile" on public.student_profiles
+  for update to authenticated using (id = (select auth.uid())) with check (id = (select auth.uid()));
+
+create table if not exists public.activity (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind text not null check (kind in ('visit','mock_interview','cv_check','application')),
+  ref text not null check (char_length(ref) <= 80),
+  points int not null check (points between 0 and 50),
+  day date not null default (now() at time zone 'Africa/Lagos')::date,
+  created_at timestamptz not null default now(),
+  unique (user_id, kind, ref)
+);
+create index if not exists activity_user_day_idx on public.activity (user_id, day);
+alter table public.activity enable row level security;
+create policy "students read their own activity" on public.activity
+  for select to authenticated using (user_id = (select auth.uid()));
+
+-- Points per kind and the most that count each day
+create or replace function public.log_activity(p_kind text, p_ref text default null)
+returns int language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); d date := (now() at time zone 'Africa/Lagos')::date;
+  pts int; cap int; n int; r text;
+begin
+  if uid is null then return 0; end if;
+  case p_kind
+    when 'visit' then pts := 3; cap := 1;
+    when 'mock_interview' then pts := 10; cap := 3;
+    when 'cv_check' then pts := 10; cap := 1;
+    when 'application' then pts := 15; cap := 5;
+    else return 0;
+  end case;
+  r := left(coalesce(nullif(btrim(p_ref), ''), d::text), 80);
+  if p_kind in ('visit', 'cv_check') then r := d::text; end if;
+  select count(*) into n from public.activity where user_id = uid and kind = p_kind and day = d;
+  if n >= cap then return 0; end if;
+  insert into public.activity (user_id, kind, ref, points, day) values (uid, p_kind, r, pts, d)
+  on conflict (user_id, kind, ref) do nothing;
+  if not found then return 0; end if;
+  return pts;
+end $$;
+revoke execute on function public.log_activity(text, text) from public, anon;
+grant execute on function public.log_activity(text, text) to authenticated;
+
+-- Start of this week (Monday, Lagos time) or of the academic session (1 September)
+create or replace function public.period_start(p text) returns timestamptz
+language sql stable set search_path = public as $$
+  select case when p = 'week' then (date_trunc('week', now() at time zone 'Africa/Lagos') at time zone 'Africa/Lagos')
+  else make_timestamptz(
+    extract(year from now() at time zone 'Africa/Lagos')::int - case when extract(month from now() at time zone 'Africa/Lagos') >= 9 then 0 else 1 end,
+    9, 1, 0, 0, 0, 'Africa/Lagos') end;
+$$;
+
+-- Points since a date, for every student who has any
+--   proctored: best score on each proctored test passed with no rule breaks (up to 100 per test)
+--   practice: 5 per finished practice or timed test, up to 6 a day
+--   activity: mock interviews, CV checks, applications tracked, daily visits
+create or replace function public.points_since(p_since timestamptz)
+returns table (user_id uuid, proctored int, practice int, activity int, active_days int, total int)
+language sql stable security definer set search_path = public as $$
+  with pr as (
+    select x.user_id, sum(x.best) as v from (
+      select t.user_id, t.test, max(t.percent) as best from public.test_attempts t
+      where t.mode = 'proctored' and t.status = 'passed_rules' and t.created_at >= p_since group by 1, 2) x group by 1),
+  pa as (
+    select y.user_id, sum(least(y.n, 6)) * 5 as v from (
+      select t.user_id, (t.created_at at time zone 'Africa/Lagos')::date as d, count(*) as n from public.test_attempts t
+      where t.mode <> 'proctored' and t.status in ('completed', 'passed_rules') and t.created_at >= p_since group by 1, 2) y group by 1),
+  ac as (select a.user_id, sum(a.points) as v from public.activity a where a.created_at >= p_since group by 1),
+  dd as (
+    select z.user_id, count(distinct z.d) as v from (
+      select a.user_id, a.day as d from public.activity a where a.created_at >= p_since
+      union select t.user_id, (t.created_at at time zone 'Africa/Lagos')::date from public.test_attempts t where t.created_at >= p_since) z group by 1),
+  u as (select pr.user_id from pr union select pa.user_id from pa union select ac.user_id from ac)
+  select u.user_id, coalesce(pr.v, 0)::int, coalesce(pa.v, 0)::int, coalesce(ac.v, 0)::int, coalesce(dd.v, 0)::int,
+         (coalesce(pr.v, 0) + coalesce(pa.v, 0) + coalesce(ac.v, 0))::int
+  from u left join pr using (user_id) left join pa using (user_id) left join ac using (user_id) left join dd using (user_id);
+$$;
+revoke execute on function public.points_since(timestamptz) from public, anon, authenticated;
+
+-- Students ranking. p_period: 'week' or 'session'. p_scope: 'all', 'school' or 'course' (school and course need a signed-in student)
+create or replace function public.get_leaderboard(p_period text, p_scope text default 'all', p_limit int default 50)
+returns table (rank int, nickname text, university text, course text, level text, handle text, points int, is_me boolean)
+language sql stable security definer set search_path = public as $$
+  with me as (select sp.university, sp.course from public.student_profiles sp where sp.id = auth.uid()),
+  r as (
+    select sp.id, sp.nickname, sp.university, sp.course, sp.level, case when sp.is_public then sp.handle end as handle, p.total
+    from public.points_since(public.period_start(p_period)) p join public.student_profiles sp on sp.id = p.user_id
+    where sp.on_leaderboard and sp.nickname is not null and p.total > 0
+      and (p_scope = 'all'
+        or (p_scope = 'school' and sp.university = (select me.university from me))
+        or (p_scope = 'course' and sp.university = (select me.university from me) and sp.course = (select me.course from me))))
+  select (rank() over (order by r.total desc))::int, r.nickname, r.university, r.course, r.level, r.handle, r.total, r.id = auth.uid()
+  from r order by 1, 2 limit least(greatest(coalesce(p_limit, 50), 1), 100);
+$$;
+grant execute on function public.get_leaderboard(text, text, int) to anon, authenticated;
+
+-- Universities ranking: total points of their students who are on the leaderboard
+create or replace function public.get_school_leaderboard(p_period text)
+returns table (rank int, university text, students int, points int, average int)
+language sql stable security definer set search_path = public as $$
+  with s as (
+    select sp.university, count(*) as n, sum(p.total) as t
+    from public.points_since(public.period_start(p_period)) p join public.student_profiles sp on sp.id = p.user_id
+    where sp.on_leaderboard and sp.university is not null and p.total > 0 group by 1)
+  select (rank() over (order by s.t desc))::int, s.university, s.n::int, s.t::int, (s.t / s.n)::int from s order by 1, 2 limit 50;
+$$;
+grant execute on function public.get_school_leaderboard(text) to anon, authenticated;
+
+-- The signed-in student's own points, rank and streak
+create or replace function public.my_standing(p_period text, p_scope text default 'all')
+returns json language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); p record; rk int; outof int; st int := 0; d date := (now() at time zone 'Africa/Lagos')::date; sp record;
+begin
+  if uid is null then return null; end if;
+  select * into sp from public.student_profiles where id = uid;
+  select * into p from public.points_since(public.period_start(p_period)) x where x.user_id = uid;
+  select count(*) + 1 into rk from public.get_leaderboard(p_period, p_scope, 100) l where l.points > coalesce(p.total, 0) and not l.is_me;
+  select count(*) into outof from public.get_leaderboard(p_period, p_scope, 100);
+  -- days in a row with any activity or test, ending today (or yesterday if nothing yet today)
+  if not exists (select 1 from public.activity where user_id = uid and day = d)
+     and not exists (select 1 from public.test_attempts where user_id = uid and (created_at at time zone 'Africa/Lagos')::date = d) then d := d - 1; end if;
+  while exists (select 1 from public.activity where user_id = uid and day = d)
+     or exists (select 1 from public.test_attempts where user_id = uid and (created_at at time zone 'Africa/Lagos')::date = d) loop
+    st := st + 1; d := d - 1; exit when st >= 365;
+  end loop;
+  return json_build_object('points', coalesce(p.total, 0), 'proctored', coalesce(p.proctored, 0), 'practice', coalesce(p.practice, 0),
+    'activity', coalesce(p.activity, 0), 'active_days', coalesce(p.active_days, 0), 'streak', st,
+    'rank', case when sp.nickname is not null and sp.on_leaderboard and coalesce(p.total, 0) > 0 then rk end, 'out_of', outof,
+    'listed', sp.nickname is not null and coalesce(sp.on_leaderboard, false));
+end $$;
+revoke execute on function public.my_standing(text, text) from public, anon;
+grant execute on function public.my_standing(text, text) to authenticated;
+
+-- A public profile, only if the student switched it on. No email, CGPA or account details.
+create or replace function public.get_public_profile(p_handle text)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'name', coalesce(nullif(sp.full_name, ''), sp.nickname), 'nickname', sp.nickname, 'university', sp.university, 'course', sp.course,
+    'level', sp.level, 'bio', sp.bio, 'skills', sp.skills, 'linkedin', sp.linkedin, 'website', sp.website, 'since', sp.created_at,
+    'certificates', coalesce((select json_agg(json_build_object('code', c.code, 'test_name', c.test_name, 'percent', c.percent, 'issued_at', c.issued_at) order by c.issued_at desc)
+       from public.certificates c where c.user_id = sp.id), '[]'::json),
+    'best', coalesce((select json_agg(json_build_object('test', b.test, 'percent', b.best) order by b.best desc) from (
+       select t.test, max(t.percent) as best from public.test_attempts t
+       where t.user_id = sp.id and t.mode = 'proctored' and t.status = 'passed_rules' group by 1) b), '[]'::json),
+    'points', coalesce((select x.total from public.points_since(public.period_start('session')) x where x.user_id = sp.id), 0))
+  from public.student_profiles sp where sp.handle = lower(btrim(p_handle)) and sp.is_public;
+$$;
+grant execute on function public.get_public_profile(text) to anon, authenticated;
