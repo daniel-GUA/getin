@@ -205,3 +205,135 @@ create policy "students save their own attempts" on public.test_attempts
   for insert to authenticated with check (user_id = (select auth.uid()));
 create policy "students read their own attempts" on public.test_attempts
   for select to authenticated using (user_id = (select auth.uid()) or public.is_admin());
+
+
+-- 10. Live opportunities: companies GetIN watches, openings it finds, checker runs and settings.
+--     Openings start as 'new' and students see them only after an admin approves them.
+-- Companies whose careers pages GetIN watches
+create table if not exists public.companies (
+  id bigint generated always as identity primary key,
+  name text not null check (char_length(name) between 1 and 160),
+  domain text not null unique check (char_length(domain) between 3 and 120),
+  sector text check (char_length(sector) <= 60),
+  careers_url text check (char_length(careers_url) <= 600),
+  ats text check (char_length(ats) <= 30),
+  status text not null default 'new' check (status in ('new','ok','no_careers_page','needs_browser','unreachable','blocked','error','paused')),
+  active boolean not null default true,
+  last_checked timestamptz,
+  last_ok timestamptz,
+  error text check (char_length(error) <= 300),
+  openings_seen int not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists companies_check_idx on public.companies (active, last_checked nulls first);
+
+-- Openings the checker finds; a person approves them before students see them
+create table if not exists public.openings (
+  id uuid primary key default gen_random_uuid(),
+  company_id bigint not null references public.companies(id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 300),
+  url text not null unique check (char_length(url) <= 1000),
+  location text check (char_length(location) <= 200),
+  source text check (char_length(source) <= 30),
+  engineering boolean not null default false,
+  in_nigeria boolean not null default false,
+  status text not null default 'new' check (status in ('new','approved','rejected','closed')),
+  first_seen timestamptz not null default now(),
+  last_seen timestamptz not null default now(),
+  gone_at timestamptz,
+  -- filled in by the reviewer
+  courses text[] not null default '{}',
+  levels text[] not null default '{}',
+  min_cgpa numeric(3,2) check (min_cgpa is null or (min_cgpa >= 0 and min_cgpa <= 5)),
+  closes date,
+  paid text check (paid in ('paid','unpaid','unknown')),
+  kind text check (kind in ('siwes','internship','graduate','programme')),
+  notes text check (char_length(notes) <= 1000),
+  reviewed_by uuid references auth.users(id) on delete set null,
+  reviewed_at timestamptz
+);
+create index if not exists openings_status_idx on public.openings (status, first_seen desc);
+create index if not exists openings_company_idx on public.openings (company_id);
+
+-- One row per checker run, for monitoring
+create table if not exists public.checker_runs (
+  id bigint generated always as identity primary key,
+  started_at timestamptz not null default now(),
+  finished_at timestamptz,
+  checked int not null default 0,
+  found int not null default 0,
+  new_openings int not null default 0,
+  errors int not null default 0,
+  note text
+);
+
+-- Private settings (no policies: only the service role can read)
+create table if not exists public.checker_config (
+  key text primary key,
+  value text not null
+);
+
+alter table public.companies enable row level security;
+alter table public.openings enable row level security;
+alter table public.checker_runs enable row level security;
+alter table public.checker_config enable row level security;
+
+-- Students and visitors see only approved openings, and the companies' names
+create policy "public reads approved openings" on public.openings
+  for select to anon, authenticated using (status = 'approved' or (select public.is_admin()));
+create policy "admins review openings" on public.openings
+  for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "public reads companies" on public.companies
+  for select to anon, authenticated using (true);
+create policy "admins edit companies" on public.companies
+  for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admins add companies" on public.companies
+  for insert to authenticated with check ((select public.is_admin()));
+create policy "admins read runs" on public.checker_runs
+  for select to authenticated using ((select public.is_admin()));
+
+-- A random key the scheduler sends to the checker
+insert into public.checker_config (key, value)
+values ('run_key', encode(gen_random_bytes(24), 'hex'))
+on conflict (key) do nothing;
+
+-- 11. Schedules (pg_cron + pg_net): check 30 companies every 5 minutes, reload the list daily.
+create extension if not exists pg_net;
+create extension if not exists pg_cron;
+
+-- Runs the checker every 5 minutes; each run checks the 30 companies checked longest ago
+select cron.schedule(
+  'getin-career-check',
+  '*/5 * * * *',
+  $$
+  select net.http_post(
+    url := 'https://qonyfcvgmxmdwksuctib.supabase.co/functions/v1/career-check',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-run-key', (select value from public.checker_config where key = 'run_key')),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 150000
+  );
+  $$
+);
+
+-- Reloads the company list from the website repo once a day (picks up new companies)
+select cron.schedule(
+  'getin-company-list-sync',
+  '17 3 * * *',
+  $$
+  select net.http_post(
+    url := 'https://qonyfcvgmxmdwksuctib.supabase.co/functions/v1/career-check',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-run-key', (select value from public.checker_config where key = 'run_key')),
+    body := '{"action":"sync"}'::jsonb,
+    timeout_milliseconds := 150000
+  );
+  $$
+);
+
+-- 12. found_url: the link the checker found. The reviewer may change url (the link students see)
+--     without the checker treating it as a new opening.
+alter table public.openings add column if not exists found_url text;
+update public.openings set found_url = url where found_url is null;
+alter table public.openings alter column found_url set not null;
+alter table public.openings drop constraint if exists openings_url_key;
+create unique index if not exists openings_found_url_key on public.openings (found_url);
+alter table public.openings add constraint openings_found_url_len check (char_length(found_url) <= 1000);
