@@ -1161,6 +1161,7 @@ function quickQuiz(){
  <div class="opts">${q.o.map((o,k)=>{const c=ans?(k===q.a?'right':k===p?'wrong':'dim'):'';return `<button class="opt ${c}" data-opt="${k}" ${ans?'disabled':''}><span class="k">${'ABCD'[k]}</span>${o}${c==='right'?ms('check_circle'):c==='wrong'?ms('close'):''}</button>`;}).join('')}</div>
  ${ans?`<div class="explain">${ms('lightbulb')}<p>${p===q.a?'<b>Correct.</b> ':'<b>Not quite.</b> '}${q.e}</p><button class="btn primary" data-qnext>${i<n-1?'Next question':'See my score'} ${ms('arrow_forward')}</button></div>`:`<div class="explain">${ms('timer')}<p>Take your time. Most aptitude tests give you <b>about 45 seconds</b> a question.</p></div>`}</div>
  <div class="tray-foot">${ms('verified')}Written by GetIN to match common test styles, not copied from any company’s test.</div>`;}
+/*QBANK-START*/
 /* ---------------- Aptitude tests (original GetIN questions, common Nigerian screening formats) ---------------- */
 const rI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const rP=a=>a[Math.floor(Math.random()*a.length)];
@@ -1542,9 +1543,13 @@ function aBuild(kind,tot){const K=AKIND[kind];
  if(K.secs){let ns=K.secs.map(x=>x[2]);if(tot){const all=ns.reduce((a,b)=>a+b,0),raw=ns.map(n=>n*tot/all);ns=raw.map(Math.floor);let r=tot-ns.reduce((a,b)=>a+b,0);raw.map((v,i)=>[v-Math.floor(v),i]).sort((a,b)=>b[0]-a[0]).slice(0,r).forEach(([,i])=>ns[i]++);}
   return K.secs.flatMap(([nm,k],si)=>aSec(k,ns[si]).map(q=>({...q,full:1,secN:nm,secI:si,secT:K.secs.length})));}
  return aSec(kind,K.q);}
-state.apt=state.apt||{view:'home'};
 const aMulti=q=>q.t==='se'||q.t==='tc2';
 function aRight(q,v){if(v===undefined||v===null)return false;if(q.t==='se')return Array.isArray(v)&&v.length===2&&v.slice().sort().join()===q.a.slice().sort().join();if(q.t==='tc2')return Array.isArray(v)&&v[0]===q.a[0]&&v[1]===q.a[1];return v===q.a;}
+AKIND.match={n:'Department match',cat:'Full',q:12,min:12,hide:1,secs:[['Numerical','num',3],['Verbal','verb',3],['Abstract','abs',3],['Technical','mech',3]],d:'12 questions in 12 minutes: numerical, verbal, abstract and technical. Your opponent gets exactly the same questions.',tip:'About a minute a question. Ties go to whoever finished faster.'};
+function seeded(seed,fn){let a=seed>>>0;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};const keep=Math.random;Math.random=rnd;try{return fn();}finally{Math.random=keep;}}
+/*QBANK-END*/
+const QBANK_V='bcfa8e6df11b';
+state.apt=state.apt||{view:'home'};
 const aFoot=`<div class="tray-foot">${ms('verified')}Written by GetIN in the formats common in Nigerian graduate and internship tests. Not copied from any company’s test or prep book.</div>`;
 function aBest(k){const h=(S.apt||state.aptH||{})[k];return h||null;}
 /* ---- Full screen helpers (standard + older Safari) and device type ---- */
@@ -1583,7 +1588,9 @@ async function aSave(A,status){if(A.match)return;if(!A.proc&&A.mode==='practice'
  const row=aRow(A,status),loc={...row,percent:Math.floor(row.score*100/row.total),created_at:new Date().toISOString()};
  state.aHist=[loc,...(state.aHist||[])].slice(0,20);
  if(!(LIVE&&AU&&sb)){A.saved='device';return;}
- A.saved='saving';const {data:ins,error}=await sb.from('test_attempts').insert(row).select('id').single();A.saved=error?'failed':'online';if(ins&&ins.id){A.attemptId=ins.id;state.aHist[0].id=ins.id;}if(A.proc&&!A.fail&&A.pc>=70&&$('#certbox'))$('#certbox').outerHTML=certBox(A);
+ if(!A.sid){A.saved='device';return;}
+ A.saved='saving';const {data:ins,error}=await scoreFn({action:'submit',sid:A.sid,answers:A.ans,status,flags:row.flags,warnings:row.warnings,device:row.device});A.saved=error?'failed':'online';
+ if(ins&&ins.id){A.attemptId=ins.id;Object.assign(state.aHist[0],{id:ins.id,score:ins.score,total:ins.total,percent:ins.percent,status:ins.status});if(ins.score!==A.sc){A.sc=ins.score;A.pc=Math.round(ins.score/ins.total*100);if(location.hash.startsWith('#/prep'))rerenderPrep();}}if(A.proc&&!A.fail&&A.pc>=70&&$('#certbox'))$('#certbox').outerHTML=certBox(A);
  if(error)toast('Couldn’t save this result online. It’s kept on this device for now.');
  if(state.prepTab==='test'&&location.hash.startsWith('#/prep'))$('#pside')&&($('#pside').innerHTML=prepSide());}
 async function aLoadHist(force){if(!(LIVE&&AU&&sb)||(state.aHistFor===AU.id&&!force))return;state.aHistFor=AU.id;
@@ -1649,11 +1656,21 @@ function prSetup(){const A=state.apt,K=AKIND[A.kind];
  <label class="prag"><input type="checkbox" data-pragree ${A.agree?'checked':''}> I’ve read the rules and I’m ready to start.</label>
  <button class="btn primary l" data-prgo disabled>Start proctored test ${ms('arrow_forward')}</button></div>${aFoot}`;}
 
-function aStart(kind,mode){const K=AKIND[kind];
- if(mode==='xprac'){state.apt={view:'run',kind,mode:'timed',xprac:1,qs:aBuild(kind,40),i:0,ans:[],sel:[],chk:[],t0:Date.now(),lim:40*60};return;}
- if(mode==='proc'){state.apt={view:'psetup',kind,mode:'timed',qs:aBuild(kind),i:0,ans:[],sel:[],chk:[],t0:0,lim:(K.pmin||60)*60,flags:[],warns:[]};return;}
- const timed=mode==='timed';let qs=aBuild(kind);if(!timed&&!state.pro)qs=qs.slice(0,FREE_A);
- state.apt={view:'run',kind,mode,qs,i:0,ans:[],sel:[],chk:[],t0:Date.now(),lim:timed?K.min*60:0};}
+async function scoreFn(body){try{const {data,error}=await sb.functions.invoke('score-test',{body});if(!error)return {data,error:data&&data.error?{message:data.error}:null};let msg=error.message;try{const j=await error.context.json();if(j&&j.error)msg=j.error;}catch(e){}return {data:null,error:{message:msg}};}catch(e){return {data:null,error:{message:'Couldn’t reach GetIN. Check your connection.'}};}}
+/* Signed-in tests are scored on the server: GetIN gives a seed, the questions are built from it here,
+   and only the answers are sent back (Supabase function score-test). */
+function aStart(kind,mode){const save=LIVE&&AU&&sb&&!(mode==='practice'&&!state.pro);if(!save)return aStartLocal(kind,mode,null,null);
+ state.apt={view:'loading',kind};
+ scoreFn({action:'start',kind,mode,free:mode==='practice'&&!state.pro,v:QBANK_V}).then(({data,error})=>{
+  if(state.apt.view!=='loading'||state.apt.kind!==kind)return;
+  if(error||!data||!data.sid){aStartLocal(kind,mode,null,null);state.apt.offline=1;toast((error&&error.message&&!/reach/.test(error.message)?error.message+' ':'')+'This test won’t be saved.');}
+  else aStartLocal(kind,mode,data.seed,data.sid);
+  rerenderPrep();});}
+function aStartLocal(kind,mode,seed,sid){const K=AKIND[kind],gen=f=>seed==null?f():seeded(seed,f);
+ if(mode==='xprac'){state.apt={view:'run',kind,mode:'timed',xprac:1,qs:gen(()=>aBuild(kind,40)),i:0,ans:[],sel:[],chk:[],t0:Date.now(),lim:40*60,sid};return;}
+ if(mode==='proc'){state.apt={view:'psetup',kind,mode:'timed',qs:gen(()=>aBuild(kind)),i:0,ans:[],sel:[],chk:[],t0:0,lim:(K.pmin||60)*60,flags:[],warns:[],sid};return;}
+ const timed=mode==='timed';let qs=gen(()=>aBuild(kind));if(!timed&&!state.pro)qs=qs.slice(0,FREE_A);
+ state.apt={view:'run',kind,mode,qs,i:0,ans:[],sel:[],chk:[],t0:Date.now(),lim:timed?K.min*60:0,sid};}
 function aFinish(){const A=state.apt;if(A.view!=='run')return;prStop();A.fail=!!(A.proc&&A.flags.length);A.view='done';setTimeout(()=>aSave(A,A.proc?(A.fail?'not_successful':'passed_rules'):'completed'),0);A.used=Math.round((Date.now()-A.t0)/1000);
  const sc=A.qs.filter((q,k)=>aRight(q,A.ans[k])).length,pc=Math.round(sc/A.qs.length*100);A.sc=sc;A.pc=pc;if(A.match&&!A.msent){A.msent=1;A.mres=null;setTimeout(()=>mtSubmit(A),0);}
  if(!A.fail&&(A.mode==='timed'||A.qs.length>FREE_A)){const tgt=signedIn()?(S.apt=S.apt||{}):(state.aptH=state.aptH||{});const o=tgt[A.kind]||{best:0,n:0};tgt[A.kind]={best:Math.max(o.best,pc),last:pc,n:o.n+1,d:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})};if(signedIn())store();}}
@@ -1663,6 +1680,7 @@ function quiz(){const A=state.apt;
  if(A.view==='quick')return `<div class="abk"><button class="btn secondary sm" data-ahome>← All tests</button></div>`+quickQuiz();
  if(A.view==='psetup')return prSetup();
  if(A.view==='home')aLoadHist();
+ if(A.view==='loading')return `<div class="qcard"><div class="empty"><b>Preparing your test…</b>Your questions are being set up.</div></div>`;
  if(A.view==='run')return aRun();
  if(A.view==='done')return aDone();
  return `<div class="qcard ahome"><div><span class="mono">Choose a test</span><h2 class="ah">Practise the formats you’ll meet</h2><p class="asub">Practice mode explains each answer straight away. A timed test runs to the real clock with no hints, then shows your score and every explanation.</p></div>
@@ -2487,8 +2505,6 @@ async function pubLoad(h){h=String(h).toLowerCase().replace(/[^a-z0-9-]/g,'').sl
 document.addEventListener('click',e=>{const t=e.target.closest('[data-rk]');if(!t)return;const [k,v]=t.dataset.rk.split(':');state.rk[k]=v;if(k==='tab'&&v==='schools')state.rk.scope='all';render();});
 
 /* ---- Department match: same questions for both students, built from a shared seed ---- */
-AKIND.match={n:'Department match',cat:'Full',q:12,min:12,hide:1,secs:[['Numerical','num',3],['Verbal','verb',3],['Abstract','abs',3],['Technical','mech',3]],d:'12 questions in 12 minutes: numerical, verbal, abstract and technical. Your opponent gets exactly the same questions.',tip:'About a minute a question. Ties go to whoever finished faster.'};
-function seeded(seed,fn){let a=seed>>>0;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};const keep=Math.random;Math.random=rnd;try{return fn();}finally{Math.random=keep;}}
 state.mt={list:null,cur:null,busy:false,err:''};
 const RES_L={win:'You won',loss:'You lost',draw:'Draw'};
 function matchPage(){setTimeout(mtLoad,0);
@@ -2512,11 +2528,12 @@ function mtRow(m){const r=m.result,cls=r==='win'?'green':r==='loss'?'rose':r==='
 async function mtLoad(){if(!live())return;if(PROF===undefined||PROF_FOR!==AU.id)await loadProf(true);
  const {data}=await sb.rpc('my_matches');const L=data||[];state.mt.list=L;state.mt.cur=L.find(m=>!m.me_done)||null;mtPaint();}
 function mtPaint(){const el=$('#mtmain');if(el&&location.hash==='#/match')el.innerHTML=mtMain();}
-async function mtFind(){const T=state.mt;T.busy=true;T.err='';mtPaint();const {data,error}=await sb.rpc('find_or_create_match');T.busy=false;
+async function mtFind(){const T=state.mt;T.busy=true;T.err='';mtPaint();const {data,error}=await sb.rpc('find_or_create_match',{p_qbank:QBANK_V});T.busy=false;
  if(error){T.err=error.message||'Couldn’t start a match. Try again.';mtPaint();return;}T.cur=data;T.list=[data,...(T.list||[]).filter(m=>m.id!==data.id)];mtPaint();}
-function mtPlay(){const C=state.mt.cur;if(!C)return;const qs=seeded(C.seed,()=>aBuild('match'));
+const QB={};async function qbankApi(v){if(!v||v===QBANK_V)return {seeded,aBuild};if(QB[v])return QB[v];const r=await fetch('qbank/'+v+'.js');if(!r.ok)throw new Error('qbank');QB[v]=new Function(await r.text()+'\nreturn {seeded,aBuild};')();return QB[v];}
+async function mtPlay(){const C=state.mt.cur;if(!C)return;let api;try{api=await qbankApi(C.qbank);}catch(e){toast('Couldn’t load this match’s questions. Refresh and try again.');return;}const qs=api.seeded(C.seed,()=>api.aBuild('match')).slice(0,C.n||12);
  state.apt={view:'run',kind:'match',mode:'timed',qs,i:0,ans:[],sel:[],chk:[],t0:Date.now(),lim:C.secs,match:C.id,mres:null};state.prepTab='test';location.hash='#/prep';render();}
-async function mtSubmit(A){const {data,error}=await sb.rpc('submit_match',{p_id:A.match,p_score:A.sc});A.mres=error?{err:error.message}:data;state.mt.list=null;state.mt.cur=null;
+async function mtSubmit(A){const {data,error}=await scoreFn({action:'submit_match',match_id:A.match,answers:A.ans,v:QBANK_V});if(data&&typeof data.me_score==='number'&&data.me_score!==A.sc){A.sc=data.me_score;A.pc=Math.round(A.sc/A.qs.length*100);}A.mres=error?{err:error.message}:data;state.mt.list=null;state.mt.cur=null;
  const b=$('#mtres');if(b)b.outerHTML=mtResBox(A);if(!error&&data&&data.result==='win')setTimeout(()=>toast('+20 points'),400);else if(!error)setTimeout(()=>toast('+5 points'),400);}
 function mtResBox(A){const R=A.mres;if(!R)return `<div class="mtres" id="mtres"><b>Sending your score…</b></div>`;if(R.err)return `<div class="mtres bad" id="mtres"><b>Couldn’t send your score</b><p>${esc(R.err)}</p></div>`;
  return `<div class="mtres ${R.result||''}" id="mtres">${R.result?`<b>${RES_L[R.result]}: ${R.me_score}–${R.opp_score}</b><p>Against ${esc(R.opp_nick)} from ${esc(uShort(R.opp_uni))}. You took ${mmss(R.me_secs)}, they took ${mmss(R.opp_secs)}.</p>`
