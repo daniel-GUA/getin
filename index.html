@@ -658,6 +658,28 @@ html,body{overflow-x:clip}
 .pb2{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid var(--hair)}.pgrid .none{font-size:14px;color:var(--text-3)}
 @media (max-width:640px){.rk .thead,.rkrow{grid-template-columns:36px minmax(0,1fr) 44px 56px;gap:8px;padding:10px 12px}.stand .big b{font-size:40px}.pubcard{padding:20px}.pubcard .top{flex-wrap:wrap}.pubcard .pts{text-align:left;width:100%}.pgrid{grid-template-columns:1fr}}
 .rklink{display:flex;align-items:center;gap:12px;background:#111;color:#fff;border-radius:22px;padding:14px 16px;text-decoration:none;margin-bottom:16px}.rklink .ms{width:22px;height:22px;fill:#FBCE07;flex:none}.rklink span{flex:1;display:flex;flex-direction:column;font-size:13px;color:#bbb}.rklink b{color:#fff;font-size:15px}
+.hidden{display:none!important}.lnk{border:0;background:none;font:inherit;font-weight:600;font-size:14px;color:var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0;align-self:flex-start}
+.xprows{display:flex;flex-direction:column;gap:8px}.xprow{display:grid;grid-template-columns:1.2fr 1fr 80px;gap:8px}
+.small{font-size:12px;color:var(--text-3)}
+.rklink.alt{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1px var(--hair)}.rklink.alt span{color:var(--text-2)}.rklink.alt b{color:var(--text)}.rklink.alt .ms{fill:#111}.rklink.alt .ms:last-child{fill:var(--text-3)}
+.rklink.mtban{margin:-4px 0 20px}
+.mtcard{background:var(--surface);border-radius:26px;box-shadow:inset 0 0 0 1px var(--hair);padding:24px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin-bottom:22px}.mtcard p{font-size:15px;color:var(--text-2);margin:0}.mtcard .mono{color:var(--text-3)}
+.vs{display:flex;align-items:center;gap:16px;width:100%}.vs>div{flex:1;background:#fff;border-radius:18px;box-shadow:inset 0 0 0 1px var(--hair);padding:14px;display:flex;flex-direction:column}.vs b{font-size:18px}.vs span{font-size:13px;color:var(--text-2)}.vs i{font-style:normal;font-weight:800;color:var(--text-3)}
+.mtl .mtrow{display:flex;gap:12px;align-items:center;padding:12px 18px;border-top:1px solid var(--hair)}.mtl .mtrow:first-child{border-top:0}.mtrow .t{flex:1;display:flex;flex-direction:column;min-width:0}.mtrow .t span{font-size:13px;color:var(--text-2)}.mtrow .when{font-size:12px;color:var(--text-3)}
+.mscore.grey{background:var(--surface);color:var(--text-2)}
+.mtres{background:var(--surface);border-radius:20px;padding:18px 20px;margin:18px 0 4px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.mtres b{font-size:17px}.mtres p{font-size:14px;color:var(--text-2);margin:0 0 6px}.mtres.win{background:#E6F6EC}.mtres.loss{background:#FDECEC}.mtres.draw{background:#FFF7D1}.mtres.bad{background:#FDECEC}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.excard{background:#fff;border-radius:22px;box-shadow:inset 0 0 0 1px var(--hair);padding:18px;display:flex;flex-direction:column;gap:10px;color:var(--text);text-decoration:none;transition:box-shadow .2s}.excard:hover{box-shadow:inset 0 0 0 1px #111}
+.excard .top{display:flex;gap:12px;align-items:center}.excard .top>div{display:flex;flex-direction:column;min-width:0}.excard .top span:not(.exav){font-size:13px;color:var(--text-2)}
+.exav{width:44px;height:44px;border-radius:50%;background:#FBCE07;display:grid;place-items:center;font-weight:800;flex:none}
+.xp{display:flex;gap:10px;align-items:flex-start}.xp .ms{width:20px;height:20px;flex:none;margin-top:2px;fill:var(--text-2)}.xp span{display:flex;flex-direction:column;font-size:13px;color:var(--text-2)}.xp b{color:var(--text);font-size:14px}
+.excard .ft{margin-top:auto;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between}.excard .ft .ms{width:18px;height:18px}
+.pxp{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--hair);padding-top:18px}.pxp .mono{color:var(--text-3)}
+.prq{background:var(--surface);border-radius:20px;box-shadow:inset 0 0 0 1px var(--hair);padding:16px 18px;display:flex;flex-direction:column;gap:8px}.prq .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.prq .h>div{display:flex;flex-direction:column}.prq .h span{font-size:13px;color:var(--text-2)}.prq .h a{color:inherit}
+.prq p{font-size:14px;margin:0}.prq .note{color:var(--text-2)}.prq .ok{display:flex;gap:8px;align-items:flex-start;color:var(--text)}.prq .ok .ms{width:18px;height:18px;fill:#1A7F45;flex:none;margin-top:2px}.prq .row{display:flex;gap:8px;flex-wrap:wrap}.prreply{display:flex;flex-direction:column;gap:8px}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}.pill.amber{background:#FFF1CC;color:#8A5A00}.pill.green{background:#E6F6EC;color:#1A7F45}.pill.grey{background:#EEE;color:#666}
+#peerform textarea{width:100%;font:inherit;font-size:15px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px var(--hair);padding:12px;resize:vertical}
+@media (max-width:640px){.xprow{grid-template-columns:1fr 1fr 64px}.vs{gap:8px}.vs b{font-size:15px}#exq{width:100%}.phead .search{width:100%!important}}
 /* ---- admin review ---- */
 .admseg{flex-wrap:wrap;margin-bottom:12px}.admseg button:last-child{margin-left:auto}
 .admstats{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.admstats span{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:14px;padding:8px 12px;font-size:12px;color:var(--text-2);display:flex;flex-direction:column}.admstats b{font-size:18px;color:var(--ink)}
@@ -1553,7 +1575,7 @@ function aRow(A,status){const K=AKIND[A.kind];
  return {test:A.kind,mode:A.proc?'proctored':A.xprac?'practice_exam':A.mode==='timed'?'timed':'practice',score:A.sc||0,total:A.qs.length,
   sections:K.secs?K.secs.map(([nm],si)=>{const qs=A.qs.map((q,i)=>[q,i]).filter(([q])=>q.secI===si);return {name:nm,score:qs.filter(([q,i])=>aRight(q,A.ans[i])).length,total:qs.length};}):[],
   flags:(A.flags||[]).slice(0,50),warnings:(A.warns||[]).slice(0,50),status,seconds_used:Math.min(A.used||0,10800),device:prDevice()};}
-async function aSave(A,status){if(!A.proc&&A.mode==='practice'&&A.qs.length<=FREE_A)return;
+async function aSave(A,status){if(A.match)return;if(!A.proc&&A.mode==='practice'&&A.qs.length<=FREE_A)return;
  const row=aRow(A,status),loc={...row,percent:Math.floor(row.score*100/row.total),created_at:new Date().toISOString()};
  state.aHist=[loc,...(state.aHist||[])].slice(0,20);
  if(!(LIVE&&AU&&sb)){A.saved='device';return;}
@@ -1629,7 +1651,7 @@ function aStart(kind,mode){const K=AKIND[kind];
  const timed=mode==='timed';let qs=aBuild(kind);if(!timed&&!state.pro)qs=qs.slice(0,FREE_A);
  state.apt={view:'run',kind,mode,qs,i:0,ans:[],sel:[],chk:[],t0:Date.now(),lim:timed?K.min*60:0};}
 function aFinish(){const A=state.apt;if(A.view!=='run')return;prStop();A.fail=!!(A.proc&&A.flags.length);A.view='done';setTimeout(()=>aSave(A,A.proc?(A.fail?'not_successful':'passed_rules'):'completed'),0);A.used=Math.round((Date.now()-A.t0)/1000);
- const sc=A.qs.filter((q,k)=>aRight(q,A.ans[k])).length,pc=Math.round(sc/A.qs.length*100);A.sc=sc;A.pc=pc;
+ const sc=A.qs.filter((q,k)=>aRight(q,A.ans[k])).length,pc=Math.round(sc/A.qs.length*100);A.sc=sc;A.pc=pc;if(A.match&&!A.msent){A.msent=1;A.mres=null;setTimeout(()=>mtSubmit(A),0);}
  if(!A.fail&&(A.mode==='timed'||A.qs.length>FREE_A)){const tgt=signedIn()?(S.apt=S.apt||{}):(state.aptH=state.aptH||{});const o=tgt[A.kind]||{best:0,n:0};tgt[A.kind]={best:Math.max(o.best,pc),last:pc,n:o.n+1,d:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})};if(signedIn())store();}}
 function aLeft(){const A=state.apt;return Math.max(0,A.lim-Math.floor((Date.now()-A.t0)/1000));}
 
@@ -1679,7 +1701,7 @@ function aDone(){const A=state.apt,K=AKIND[A.kind],n=A.qs.length,free=!state.pro
  <div class="done"><h2 class="two"><span class="lead">${A.fail?'Your score (not counted)':'You scored'}</span><br>${A.sc} of ${n} (${A.pc}%).</h2><p style="color:var(--text-2);font-size:15px">${verdict} Most screening tests are passed by scoring well above half, so aim for 70% or more before test day.</p>
  ${K.secs?`<div class="brk brk4">${K.secs.map(([nm,k],si)=>{const qs=A.qs.map((q,i)=>[q,i]).filter(([q])=>q.secI===si),ok=qs.filter(([q,i])=>aRight(q,A.ans[i])).length,c=['sky','lilac','mint','apricot','sky','lilac'][si];return `<div class="mini ${c}" style="height:auto"><span class="mono c-${c}">${nm}</span><b>${ok}/${qs.length}</b></div>`;}).join('')}</div>`:''}
  ${free?`<div class="lock"><span class="li">${ms('lock')}</span><div style="flex:1"><b>That was a ${FREE_A}-question sample</b><span>Pro unlocks the full ${K.q}-question test, timed mode and new numbers every attempt.</span></div><button class="btn primary" data-upgrade>Get Pro · ₦5,000</button></div>`:''}
- ${A.proc&&!A.fail&&A.pc>=70?certBox(A):''}
+ ${A.match?mtResBox(A):''}${A.proc&&!A.fail&&A.pc>=70?certBox(A):''}
  <p class="asaved">${LIVE&&AU?'Saved to your account.':LIVE?'Saved on this device. <a href="#/signin">Sign in</a> to keep results on every device.':'Saved on this device.'}</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-astart="${A.kind}" data-amode="${A.proc?'proc':A.xprac?'xprac':A.mode}">${A.proc?'Take another proctored test':'Try a new set'} ${ms('refresh')}</button><button class="btn secondary" data-ahome>All tests</button></div></div>
  <div class="arev"><h3>Review your answers</h3>${A.qs.map((q,k)=>{const ok=aRight(q,A.ans[k]);return `<details class="arow ${ok?'ok':'no'}"><summary><span class="adot">${ms(ok?'check_circle':'close')}</span><span class="t">${k+1}. ${q.kind==='abs'?'Shape series':q.qc?'Compare two quantities':q.q.replace(/<br>/g,': ').replace(/<[^>]+>/g,'').replace(/^Assumption: /,'Assumption: ')}</span></summary>
@@ -1709,7 +1731,9 @@ function aClick(e){
 document.addEventListener('click',aClick,true);
 setInterval(()=>{const A=state.apt;if(!A||A.view!=='run'||A.mode!=='timed')return;const el=document.getElementById('aclock');const l=aLeft();if(el)el.innerHTML=ms('timer')+mmss(l),el.classList.toggle('low',l<=60);if(l<=0){aFinish();if(location.hash.startsWith('#/prep'))rerenderPrep();}},1000);
 
-function prepSide(){return rkLink()+prepSide0();}
+function prepSide(){return (state.prepTab==='mock'?exLink():rkLink()+mtLink())+prepSide0();}
+const mtLink=()=>`<a class="rklink alt" href="#/match">${ms('groups')}<span><b>Department match</b>Take on a student from another school</span>${ms('chevron_right')}</a>`;
+const exLink=()=>`<a class="rklink alt" href="#/exinterns">${ms('work')}<span><b>Practise with an ex-intern</b>Request a mini mock interview</span>${ms('chevron_right')}</a>`;
 const rkLink=()=>`<a class="rklink" href="#/rankings">${ms('star')}<span><b>Rankings</b>Every test and mock interview earns you points</span>${ms('chevron_right')}</a>`;
 function prepSide0(){
  if(state.prepTab==='ins')return `<div class="box"><h3>How this works</h3><p style="font-size:13px;color:var(--text-2)">Past interns fill in a short form. We only show answers from people who agreed, without names or emails.</p></div><a class="mentor" href="#/mentors" style="background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:22px;padding:14px">${mface(LEAD(),44)}<div><b>Want the full story?</b><span>Book a session with a past intern</span></div>${ms('chevron_right')}</a>`;
@@ -1972,7 +1996,7 @@ function mentorsList(){
 function mentors(){const T=[['list','Mentors','group'],['cv','CV review','description'],['kit','Application kit','checklist']],t=state.mtab||'list';
  const H={list:['Learn from people','who got in.','Mentors · each mentor confirms their own times'],cv:['Make your CV','impossible to skip.','CV review · checked in your browser, never uploaded'],kit:['Send the right documents,','the right way.','Application kit · letters, checklists and templates']}[t];
  return shell('Mentors',`<div class="phead"><div><span class="mono">${H[2]}</span><h1 class="two"><span class="lead">${H[0]}</span><br>${H[1]}</h1></div><div class="seg">${T.map(([k,l,i])=>`<button class="${t===k?'on':''}" data-mtab="${k}">${ms(i)}${l}</button>`).join('')}</div></div>
- ${t==='cv'?cvView():t==='kit'?kitView():mentorsList()}`);}
+ ${t==='cv'?cvView():t==='kit'?kitView():exLink()+mentorsList()}`);}
 
 /* ---------------- CV review ---------------- */
 const KW={mech:['AutoCAD','SolidWorks','MATLAB','maintenance','pump','compressor','thermodynamics','CNC','machining','3D printing','HSE','Excel'],elec:['AutoCAD','MATLAB','PLC','power systems','transformer','wiring','protection','Proteus','Multisim','maintenance','HSE','Excel'],chem:['Aspen HYSYS','process','heat exchanger','distillation','P&ID','HAZOP','MATLAB','laboratory','HSE','Excel','mass balance','safety'],civ:['AutoCAD','Revit','ETABS','SAP2000','surveying','concrete','site supervision','structural','HSE','Excel','estimation','drawings'],ctrl:['Python','C++','Arduino','PLC','MATLAB','Simulink','embedded','sensors','robotics','Git','automation','Excel']};
@@ -2113,7 +2137,7 @@ function closeModal(){$('#scrim').classList.remove('open');}
 function profilePop(){if(!signedIn())return `<div class="pr">${avatar()}<div><b>You’re not signed in</b><span>You’re looking at a sample profile.</span></div></div><a href="#/signin">${ms('person')}Sign in</a><a href="#/signup">${ms('edit')}Create an account</a>`;
  return `<div class="pr">${avatar()}<div><b>${esc(ME.name)}</b><span>${shortCourse(ME.course)} · ${ME.level} · ${GSHORT[ME.grade]||''}<br>${esc(ME.school)}</span><span style="font-size:12px;display:block;margin-top:2px">${esc(ACC.email()||'')}</span></div></div>
  <div class="pplan ${state.pro?'pro':''}">${ms(state.pro?'workspace_premium':'person')}<span>${state.pro?'<b>Pro</b> until 31 Jul 2027':'<b>Free plan</b>'}</span>${state.pro?'':'<button data-upgrade>Upgrade</button>'}</div>
- <a class="pb" href="#/profile">${ms('person')}My profile</a><a class="pb" href="#/rankings">${ms('star')}Rankings</a><button class="pb" data-toast="Alerts on for new openings in ${esc(ME.course)}">${ms('notifications')}Opening alerts</button>${state.adm&&state.adm.isAdmin?`<a class="pb" href="#/admin">${ms('verified')}Review openings</a>`:''}<hr><button class="pb" data-export>${ms('download')}Download my data</button><a href="#/privacy">${ms('shield')}Privacy</a><button class="pb danger" data-delacct>${ms('delete')}Delete my account</button><hr><a href="#/" data-signout>${ms('logout')}Sign out</a>`;}
+ <a class="pb" href="#/profile">${ms('person')}My profile</a><a class="pb" href="#/rankings">${ms('star')}Rankings</a><a class="pb" href="#/requests">${ms('forum')}Mock interview requests</a><button class="pb" data-toast="Alerts on for new openings in ${esc(ME.course)}">${ms('notifications')}Opening alerts</button>${state.adm&&state.adm.isAdmin?`<a class="pb" href="#/admin">${ms('verified')}Review openings</a>`:''}<hr><button class="pb" data-export>${ms('download')}Download my data</button><a href="#/privacy">${ms('shield')}Privacy</a><button class="pb danger" data-delacct>${ms('delete')}Delete my account</button><hr><a href="#/" data-signout>${ms('logout')}Sign out</a>`;}
 
 /* ---------------- Privacy notice and terms ---------------- */
 const DRAFT='<div class="draft"><b>Draft for review.</b> GetIN’s Head, Legal will review this before launch. The contact email and the partner university’s name will be added then.</div>';
@@ -2126,7 +2150,7 @@ function privacy(){return `<div class="site">${topnav()}<article class="legal">
 <tr><td>Name and email address</td><td>To create your account, sign you in and send account emails</td></tr>
 <tr><td>University, course, level and class of degree</td><td>To show internships you can apply for and check if you qualify</td></tr>
 <tr><td>Saved internships, applications, alerts and mentor bookings</td><td>To run your tracker, alerts and bookings</td></tr>
-<tr><td>Your plan (Free or Pro) and payment status</td><td>To give you the Pro features you paid for</td></tr><tr><td>If you share your internship experience: your answers, and your email only if you give it</td><td>To show other students anonymous advice and questions. Your email and university are never shown.</td></tr><tr><td>Test results, and points for tests, mock interviews, CV checks, applications you track and days you use GetIN</td><td>To show your progress and rank you on the GetIN rankings. Only your chosen nickname, school, course and level appear there, and you can hide yourself in your profile.</td></tr><tr><td>Your profile (bio, skills, LinkedIn and portfolio links), if you fill it in</td><td>Private unless you turn on your public profile link. Your email and CGPA are never shown.</td></tr></table>
+<tr><td>Your plan (Free or Pro) and payment status</td><td>To give you the Pro features you paid for</td></tr><tr><td>If you share your internship experience: your answers, and your email only if you give it</td><td>To show other students anonymous advice and questions. Your email and university are never shown.</td></tr><tr><td>Test results, and points for tests, mock interviews, CV checks, applications you track and days you use GetIN</td><td>To show your progress and rank you on the GetIN rankings. Only your chosen nickname, school, course and level appear there, and you can hide yourself in your profile.</td></tr><tr><td>Your profile (bio, skills, LinkedIn and portfolio links), if you fill it in</td><td>Private unless you turn on your public profile link. Your email and CGPA are never shown.</td></tr><tr><td>Department matches: your nickname, school, score and time</td><td>To pair you with a student from another school and show both of you the result.</td></tr><tr><td>Mock interview requests: the company, times, note and the contact you give</td><td>So the ex-intern can reply. Your contact is shown to them only if they accept.</td></tr></table>
 <p>We never see or store your card or bank details. When payments start, the payment provider handles them.</p><p>We don’t collect your phone number, home address, ID numbers or exact location.</p>
 <h2>Our legal basis</h2><ul><li><b>Your consent</b>, which you give when you create an account. You can withdraw it at any time by deleting your account.</li><li><b>Our contract with you</b>, to provide Pro after you pay the access fee.</li></ul>
 <h2>Where your data is kept</h2>${LIVE?'<p>Your account is stored in a secure cloud database run by Supabase, our data processor. Only you can see your own data; GetIN’s team can see it only to run and support the service.</p>':'<p>Right now, while GetIN is being tested, your account is saved <b>only in this browser on this device</b>. When accounts go live, it will be stored in a secure cloud database, and we’ll update this notice first.</p>'}
@@ -2322,7 +2346,7 @@ function logVisit(){if(!live())return;const k='getin-visit-'+AU.id;const d=new D
 async function loadProf(force){if(!live()){PROF=null;return null;}if(PROF!==undefined&&PROF_FOR===AU.id&&!force)return PROF;
  const id=AU.id,{data}=await sb.from('student_profiles').select('*').eq('id',id).maybeSingle();PROF=data||null;PROF_FOR=id;return PROF;}
 function profDefaults(){const P=PROF||{};return {nickname:P.nickname||'',full_name:P.full_name??(ME.name||''),university:P.university||(UNIS.includes(ME.school)?ME.school:ME.school?'Other Nigerian university':UNIS[0]),
- course:P.course||ME.course||COURSES[0],level:P.level||ME.level||'300L',bio:P.bio||'',skills:(P.skills||[]).join(', '),linkedin:P.linkedin||'',website:P.website||'',handle:P.handle||'',is_public:!!P.is_public,on_leaderboard:P.on_leaderboard!==false};}
+ course:P.course||ME.course||COURSES[0],level:P.level||ME.level||'300L',bio:P.bio||'',skills:(P.skills||[]).join(', '),linkedin:P.linkedin||'',website:P.website||'',handle:P.handle||'',experience:Array.isArray(P.experience)?P.experience:[],mentor_open:!!P.mentor_open,is_public:!!P.is_public,on_leaderboard:P.on_leaderboard!==false};}
 
 /* standing card used on Profile and Rankings */
 function standCard(M,period){if(!M)return '';const pl=period==='week'?'this week':'this session';
@@ -2337,6 +2361,7 @@ function rankings(){const R=state.rk;
  setTimeout(rkLoad,0);
  return shell('Rankings',`<div class="phead"><div><span class="mono">Rankings · ${R.period==='week'?'this week, restarts Monday':'2026/27 session'}</span><h1 class="two"><span class="lead">Practise more,</span><br>climb higher.</h1></div></div>
  <div class="rkbar">${seg('tab',[['students','Students'],['schools','Universities']])}${seg('period',[['week','This week'],['session','This session']])}${R.tab==='students'?seg('scope',[['all','Everyone'],['school','My school'],['course','My course']]):''}</div>
+ <a class="rklink mtban" href="#/match">${ms('groups')}<span><b>Department match</b>Same 12 questions as a student in your course from another school. Win 15 extra points.</span>${ms('chevron_right')}</a>
  <div class="split r380"><div id="rkmain">${rkBody()}</div><div class="col" style="gap:16px"><div id="rkme">${rkMe()}</div>${howBox()}</div></div>`);}
 function rkMe(){const R=state.rk;if(!LIVE)return '';if(!AU)return `<div class="box"><h3>Join the rankings</h3><p style="font-size:14px;color:var(--text-2)">Create a free account, pick a nickname, and every test, mock interview and application earns you points.</p><a class="btn primary" href="#/signup" style="margin-top:8px">Create an account</a></div>`;
  return R.me?standCard(R.me,R.period):'<div class="box"><p style="font-size:14px;color:var(--text-2)">Loading your points…</p></div>';}
@@ -2381,6 +2406,8 @@ function profBody(){const V=profDefaults(),link=SITE()+'#/u/'+(V.handle||'your-n
   <div class="two-c"><div class="fld2"><label>LinkedIn</label><div class="inp"><input name="linkedin" type="url" value="${esc(V.linkedin)}" placeholder="https://www.linkedin.com/in/…"></div></div>
   <div class="fld2"><label>Portfolio or GitHub</label><div class="inp"><input name="website" type="url" value="${esc(V.website)}" placeholder="https://…"></div></div></div>
   <div class="fld2"><label>Your profile link</label><div class="inp handle"><span>…/getin/#/u/</span><input name="handle" maxlength="30" value="${esc(V.handle)}" placeholder="ada-bello"></div></div>
+  <div class="fld2"><label>Internship experience (up to 5)</label><div class="xprows">${[0,1,2,3,4].map(i=>{const x=V.experience[i]||{};const show=i<=V.experience.length;return `<div class="xprow ${show?'':'hidden'}"><div class="inp"><input name="xc${i}" maxlength="80" value="${esc(x.company||'')}" placeholder="Company, e.g. Shell Nigeria"></div><div class="inp"><input name="xr${i}" maxlength="60" value="${esc(x.role||'')}" placeholder="Role, e.g. Maintenance intern"></div><div class="inp yr"><input name="xy${i}" maxlength="4" inputmode="numeric" value="${esc(x.year||'')}" placeholder="Year"></div></div>`;}).join('')}</div>${V.experience.length<4?'<button type="button" class="lnk" data-xpadd>+ Add another</button>':''}</div>
+  <label class="tog"><input type="checkbox" name="mentor_open" ${V.mentor_open?'checked':''}><span><b>Take mini mock interview requests</b>Students preparing for the companies above can ask you for a 15-minute practice interview. Needs a public profile. You earn 25 points for each one.</span></label>
   <label class="tog"><input type="checkbox" name="is_public" ${V.is_public?'checked':''}><span><b>Public profile</b>Anyone with your link can see your name, school, course, skills, certificates and best proctored scores. Never your email or CGPA.</span></label>
   <label class="tog"><input type="checkbox" name="on_leaderboard" ${V.on_leaderboard?'checked':''}><span><b>Show me on the rankings</b>Only your nickname, school, course and level are shown.</span></label>
   <div class="ferr" id="proferr"></div>
@@ -2388,7 +2415,7 @@ function profBody(){const V=profDefaults(),link=SITE()+'#/u/'+(V.handle||'your-n
   <div class="col" style="gap:16px">${standCard(state.rk.meSession,'session')}
   ${PROF&&PROF.is_public&&PROF.handle?`<div class="box"><h3>Your public profile</h3><p style="font-size:13px;color:var(--text-2);overflow-wrap:anywhere">${esc(link)}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn secondary" href="#/u/${esc(PROF.handle)}">${ms('visibility')}View</a><button class="btn secondary" data-certcopy="${esc(link)}">${ms('content_copy')}Copy link</button><a class="btn secondary" href="${waLink('My GetIN profile: '+link)}" target="_blank" rel="noopener">${ms('ios_share')}WhatsApp</a></div></div>`
   :`<div class="box"><h3>Share your profile</h3><p style="font-size:14px;color:var(--text-2)">Turn on <b>Public profile</b> and save to get a link you can put on your CV or send to recruiters.</p></div>`}
-  <a class="btn secondary block" href="#/rankings">${ms('star')}See the rankings</a></div></div>`;}
+  <a class="btn secondary block" href="#/requests">${ms('forum')}Mock interview requests</a><a class="btn secondary block" href="#/match">${ms('groups')}Department match</a><a class="btn secondary block" href="#/rankings">${ms('star')}See the rankings</a></div></div>`;}
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#profform')&&$('#proferr'))$('#proferr').textContent='';if(e.target.name==='bio'&&e.target.closest('#profform')){const c=$('#biocnt');if(c)c.textContent=e.target.value.length+'/300';}
  if(e.target.name==='nickname'&&e.target.closest('#profform')){const h=e.target.form.handle;if(h&&!h.dataset.touched&&!(PROF&&PROF.handle))h.value=toHandle(e.target.value);}
  if(e.target.name==='handle'&&e.target.closest('#profform'))e.target.dataset.touched=1;});
@@ -2396,7 +2423,10 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('#profform
  const g=k=>(fd.get(k)||'').toString().trim();
  const row={id:AU.id,nickname:g('nickname'),full_name:g('full_name')||null,university:g('university'),course:g('course'),level:g('level'),bio:g('bio')||null,
   skills:g('skills').split(',').map(s=>s.trim()).filter(Boolean).slice(0,12).map(s=>s.slice(0,40)),linkedin:g('linkedin')||null,website:g('website')||null,
-  handle:toHandle(g('handle'))||null,is_public:!!fd.get('is_public'),on_leaderboard:!!fd.get('on_leaderboard'),updated_at:new Date().toISOString()};
+  handle:toHandle(g('handle'))||null,is_public:!!fd.get('is_public'),on_leaderboard:!!fd.get('on_leaderboard'),updated_at:new Date().toISOString(),
+  experience:[0,1,2,3,4].map(i=>({company:g('xc'+i),role:g('xr'+i),year:g('xy'+i)})).filter(x=>x.company).map(x=>({company:x.company.slice(0,80),role:x.role.slice(0,60)||'Intern',year:x.year.replace(/\D/g,'').slice(0,4)})),mentor_open:!!fd.get('mentor_open')};
+ if(row.mentor_open&&!row.is_public){err.textContent='Turn on Public profile so students can find you for mock interviews.';return;}
+ if(row.mentor_open&&!row.experience.length){err.textContent='Add at least one internship to take mock interview requests.';return;}
  if(row.nickname.length<2){err.textContent='Choose a nickname of at least 2 characters.';return;}
  if(/[<>]/.test(row.nickname)){err.textContent='Nicknames can’t contain < or >.';return;}
  if(row.is_public&&(!row.handle||row.handle.length<3)){err.textContent='Choose a profile link of at least 3 letters or numbers.';return;}
@@ -2416,17 +2446,121 @@ function publicProfile(h){h=String(h).toLowerCase().replace(/[^a-z0-9-]/g,'').sl
   ${P.bio?`<p class="bio">${esc(P.bio)}</p>`:''}
   ${P.skills&&P.skills.length?`<div class="skills">${P.skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>`:''}
   ${P.linkedin||P.website?`<div class="plinks">${P.linkedin?`<a href="${esc(P.linkedin)}" target="_blank" rel="noopener nofollow">${ms('north_east')}LinkedIn</a>`:''}${P.website?`<a href="${esc(P.website)}" target="_blank" rel="noopener nofollow">${ms('north_east')}Portfolio</a>`:''}</div>`:''}
+  ${P.experience&&P.experience.length?`<div class="pxp"><span class="mono">Internship experience</span>${P.experience.map(x=>`<div class="xp">${ms('work')}<span><b>${esc(x.role||'Intern')}</b>${esc(x.company)}${x.year?` · ${esc(x.year)}`:''}</span></div>`).join('')}<span class="small">Self-reported${P.sessions?` · ${P.sessions} mock interview${P.sessions>1?'s':''} given on GetIN`:''}</span></div>`:''}
   <div class="pgrid"><div><span class="mono">Certificates</span>${P.certificates.length?P.certificates.map(c=>`<a class="pc" href="#/cert/${esc(c.code)}">${ms('workspace_premium')}<span><b>${esc(c.test_name)}</b>${c.percent}% · ${fmtLong(c.issued_at)}</span></a>`).join(''):'<p class="none">No certificates yet.</p>'}</div>
   <div><span class="mono">Best proctored scores</span>${P.best.length?P.best.map(b=>`<div class="pb2"><span>${esc((AKIND[b.test]||{n:b.test}).n)}</span><b>${b.percent}%</b></div>`).join(''):'<p class="none">No proctored tests yet.</p>'}</div></div></div>
-  <div class="certacts"><button class="btn secondary l" data-certcopy="${esc(link)}">${ms('content_copy')}Copy link</button><a class="btn secondary l" href="${waLink(link)}" target="_blank" rel="noopener">${ms('ios_share')}Share on WhatsApp</a></div>
+  <div class="certacts">${P.mentor_open&&!P.is_me&&P.experience&&P.experience.length?`<button class="btn primary l" data-peerreq="${esc(h)}">${ms('mic')}Request a mini mock interview</button>`:''}<button class="btn secondary l" data-certcopy="${esc(link)}">${ms('content_copy')}Copy link</button><a class="btn secondary l" href="${waLink(link)}" target="_blank" rel="noopener">${ms('ios_share')}Share on WhatsApp</a></div>
   <p class="certnote">Scores come from GetIN practice tests. Ask the student for their CV and transcript for anything official.</p>`;})();
  return `<div class="site">${topnav()}<article class="certpage">${body}</article>${foot()}</div>`;}
-async function pubLoad(h){h=String(h).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30);if(PUB[h]!==undefined)return;
- if(!LIVE){PUB[h]=null;}else{if(!sb){setTimeout(()=>pubLoad(h),500);return;}const {data,error}=await sb.rpc('get_public_profile',{p_handle:h});if(error){const el=$('.certpage');if(el)el.innerHTML='<div class="empty"><b>Couldn’t load the profile</b>Check your connection and refresh.</div>';return;}PUB[h]=data||null;}
- if(location.hash.toLowerCase()==='#/u/'+h)render();}
+async function pubLoad(h){h=String(h).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30);const was=PUB[h];
+ if(!LIVE){PUB[h]=null;}else{if(!sb){setTimeout(()=>pubLoad(h),500);return;}const {data,error}=await sb.rpc('get_public_profile',{p_handle:h});if(error){if(was===undefined){const el=$('.certpage');if(el)el.innerHTML='<div class="empty"><b>Couldn’t load the profile</b>Check your connection and refresh.</div>';}return;}PUB[h]=data||null;}
+ if(JSON.stringify(was)!==JSON.stringify(PUB[h])&&location.hash.toLowerCase()==='#/u/'+h)render();}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-rk]');if(!t)return;const [k,v]=t.dataset.rk.split(':');state.rk[k]=v;if(k==='tab'&&v==='schools')state.rk.scope='all';render();});
 
-function render(){persist();if(AU)logVisit();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/share':'Share your internship','/admin':'Review openings',[r.startsWith('/cert/')?r:'-']:'Certificate','/rankings':'Rankings','/profile':'Your profile',[r.startsWith('/u/')?r:'--']:'Student profile','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
+/* ---- Department match: same questions for both students, built from a shared seed ---- */
+AKIND.match={n:'Department match',cat:'Full',q:12,min:12,hide:1,secs:[['Numerical','num',3],['Verbal','verb',3],['Abstract','abs',3],['Technical','mech',3]],d:'12 questions in 12 minutes: numerical, verbal, abstract and technical. Your opponent gets exactly the same questions.',tip:'About a minute a question. Ties go to whoever finished faster.'};
+function seeded(seed,fn){let a=seed>>>0;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};const keep=Math.random;Math.random=rnd;try{return fn();}finally{Math.random=keep;}}
+state.mt={list:null,cur:null,busy:false,err:''};
+const RES_L={win:'You won',loss:'You lost',draw:'Draw'};
+function matchPage(){setTimeout(mtLoad,0);
+ const head=`<div class="phead"><div><span class="mono">Department match</span><h1 class="two"><span class="lead">Same questions.</span><br>Two schools. One winner.</h1></div></div>`;
+ if(!LIVE)return shell('Rankings',head+`<div class="empty"><b>Matches need the GetIN database</b>They work on the live site.</div>`);
+ if(!AU)return shell('Rankings',head+`<div class="empty"><b>Log in to play</b><a class="btn primary" href="#/signin" style="margin-top:10px">Log in</a></div>`);
+ return shell('Rankings',head+`<div class="split r380"><div id="mtmain">${mtMain()}</div><div class="col" style="gap:16px">
+  <div class="box"><h3>How it works</h3>${[['Paired across schools','You play a student in your course from another university.'],['Same 12 questions','Numerical, verbal, abstract and technical, with a 12-minute timer.'],['Play when you’re ready','If no one is waiting, you play first and the next student takes you on. Results show when both of you finish.'],['Win points','5 points for playing, 15 more for a win. A tie goes to whoever was faster.']].map(([t,d])=>`<div class="how"><b>${t}</b><span>${d}</span></div>`).join('')}</div>
+  <a class="btn secondary block" href="#/rankings">${ms('star')}See the rankings</a></div></div>`);}
+function mtMain(){const T=state.mt;if(PROF===undefined||T.list===null)return `<div class="empty"><b>Loading…</b></div>`;
+ if(!PROF||!PROF.nickname)return `<div class="box"><h3>Set up your profile first</h3><p style="font-size:14px;color:var(--text-2)">Your opponent sees your nickname and school, so choose a nickname and check your course.</p><a class="btn primary" href="#/profile" style="margin-top:8px">Set up my profile</a></div>`;
+ const C=T.cur;
+ const start=C?`<div class="mtcard">${C.opp_nick?`<span class="mono">Your opponent</span><div class="vs"><div><b>${esc(PROF.nickname)}</b><span>${esc(uShort(PROF.university))}</span></div><i>vs</i><div><b>${esc(C.opp_nick)}</b><span>${esc(uShort(C.opp_uni))}</span></div></div><p>${C.opp_done?`${esc(C.opp_nick)} has already played. Beat their score.`:`${esc(C.opp_nick)} hasn’t played yet.`}</p>`
+   :`<span class="mono">No one is waiting in ${esc(shortCourse(C.course))} yet</span><p>Play now. The next ${esc(C.course)} student from another school who starts a match will get the same questions.</p>`}
+   <button class="btn primary l" data-mtplay>${ms('timer')}Start · 12 minutes</button><p class="small">Once you start, the timer keeps running even if you leave the page.</p></div>`
+  :`<div class="mtcard"><span class="mono">${esc(PROF.course||'')} · ${esc(uShort(PROF.university))}</span><p>Find a student in your course from another school and answer the same 12 questions.</p><button class="btn primary l" data-mtfind ${T.busy?'disabled':''}>${ms('groups')}${T.busy?'Finding…':'Find an opponent'}</button>${T.err?`<p class="ferr" style="margin-top:8px">${esc(T.err)}</p>`:''}</div>`;
+ const rows=(T.list||[]).filter(m=>m.me_done);
+ return start+`<h3 class="agh" style="margin:8px 0 12px">Your matches</h3>${rows.length?`<div class="tray table mtl">${rows.map(mtRow).join('')}</div>`:'<p style="font-size:14px;color:var(--text-2)">No finished matches yet.</p>'}`;}
+function mtRow(m){const r=m.result,cls=r==='win'?'green':r==='loss'?'rose':r==='draw'?'amber':'';
+ return `<div class="mtrow"><span class="mscore sm ${cls||'grey'}">${m.me_score}</span><span class="t"><b>${m.opp_nick?`vs ${esc(m.opp_nick)} · ${esc(uShort(m.opp_uni))}`:'Waiting for an opponent'}</b><span>${r?`${RES_L[r]} · ${m.me_score}–${m.opp_score} of ${m.n} · you ${mmss(m.me_secs||0)}, them ${mmss(m.opp_secs||0)}`:m.opp_nick?'Waiting for them to play':'The next student in your course from another school will take you on'}</span></span><span class="when">${new Date(m.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span></div>`;}
+async function mtLoad(){if(!live())return;if(PROF===undefined||PROF_FOR!==AU.id)await loadProf(true);
+ const {data}=await sb.rpc('my_matches');const L=data||[];state.mt.list=L;state.mt.cur=L.find(m=>!m.me_done)||null;mtPaint();}
+function mtPaint(){const el=$('#mtmain');if(el&&location.hash==='#/match')el.innerHTML=mtMain();}
+async function mtFind(){const T=state.mt;T.busy=true;T.err='';mtPaint();const {data,error}=await sb.rpc('find_or_create_match');T.busy=false;
+ if(error){T.err=error.message||'Couldn’t start a match. Try again.';mtPaint();return;}T.cur=data;T.list=[data,...(T.list||[]).filter(m=>m.id!==data.id)];mtPaint();}
+function mtPlay(){const C=state.mt.cur;if(!C)return;const qs=seeded(C.seed,()=>aBuild('match'));
+ state.apt={view:'run',kind:'match',mode:'timed',qs,i:0,ans:[],sel:[],chk:[],t0:Date.now(),lim:C.secs,match:C.id,mres:null};state.prepTab='test';location.hash='#/prep';render();}
+async function mtSubmit(A){const {data,error}=await sb.rpc('submit_match',{p_id:A.match,p_score:A.sc});A.mres=error?{err:error.message}:data;state.mt.list=null;state.mt.cur=null;
+ const b=$('#mtres');if(b)b.outerHTML=mtResBox(A);if(!error&&data&&data.result==='win')setTimeout(()=>toast('+20 points'),400);else if(!error)setTimeout(()=>toast('+5 points'),400);}
+function mtResBox(A){const R=A.mres;if(!R)return `<div class="mtres" id="mtres"><b>Sending your score…</b></div>`;if(R.err)return `<div class="mtres bad" id="mtres"><b>Couldn’t send your score</b><p>${esc(R.err)}</p></div>`;
+ return `<div class="mtres ${R.result||''}" id="mtres">${R.result?`<b>${RES_L[R.result]}: ${R.me_score}–${R.opp_score}</b><p>Against ${esc(R.opp_nick)} from ${esc(uShort(R.opp_uni))}. You took ${mmss(R.me_secs)}, they took ${mmss(R.opp_secs)}.</p>`
+  :`<b>Score sent: ${R.me_score} of ${R.n}</b><p>${R.opp_nick?`Waiting for ${esc(R.opp_nick)} from ${esc(uShort(R.opp_uni))} to play.`:'Waiting for an opponent from another school.'} You’ll see the result under Department match.</p>`}<a class="btn secondary" href="#/match">Department match</a></div>`;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mtfind],[data-mtplay]');if(!t)return;if('mtfind' in t.dataset)mtFind();else mtPlay();});
+
+/* ---- Ex-interns and mini mock interviews ---- */
+state.ex={q:'',list:null,key:null};
+function exPage(){setTimeout(exLoad,0);
+ return shell('Mentors',`<div class="phead"><div><span class="mono">Ex-interns · mini mock interviews</span><h1 class="two"><span class="lead">Practise with someone</span><br>who got in.</h1></div>
+ <label class="search" style="width:320px">${ms('search')}<input id="exq" placeholder="Search a company, e.g. Shell" value="${esc(state.ex.q)}"></label></div>
+ <p style="font-size:15px;color:var(--text-2);max-width:640px;margin:-8px 0 20px">These students interned at the companies you’re applying to and offer short mock interviews. Open a profile and send a request. Experience is self-reported; check their profile and LinkedIn.</p>
+ <div id="exlist">${exList()}</div>
+ ${LIVE&&AU?`<p style="font-size:13px;color:var(--text-2);margin-top:20px">Interned somewhere? Add it to <a href="#/profile">your profile</a> and turn on mock interview requests. You earn 25 points for each one you give.</p>`:''}`);}
+function exList(){const L=state.ex.list;if(!LIVE)return `<div class="empty"><b>This needs the GetIN database</b>It works on the live site.</div>`;if(L===null)return `<div class="empty"><b>Loading…</b></div>`;
+ if(!L.length)return `<div class="empty"><b>${state.ex.q?`No ex-interns from “${esc(state.ex.q)}” yet`:'No ex-interns yet'}</b>As past interns add their experience, they’ll appear here.</div>`;
+ return `<div class="exgrid">${L.map(x=>`<a class="excard" href="#/u/${esc(x.handle)}"><div class="top"><span class="exav">${esc(initials(x.name||"?"))}</span><div><b>${esc(x.name)}</b><span>${esc(shortCourse(x.course||''))} · ${esc(x.level||'')} · ${esc(uShort(x.university))}</span></div></div>
+  ${(x.experience||[]).slice(0,3).map(p=>`<div class="xp">${ms('work')}<span><b>${esc(p.role||'Intern')}</b>${esc(p.company||'')}${p.year?` · ${esc(p.year)}`:''}</span></div>`).join('')}
+  <span class="ft">${x.sessions?`${x.sessions} mock interview${x.sessions>1?'s':''} given`:'Taking requests'} ${ms('chevron_right')}</span></a>`).join('')}</div>`;}
+let exT=null;
+async function exLoad(){if(!LIVE)return;if(!sb){setTimeout(exLoad,500);return;}const q=state.ex.q.trim();if(state.ex.key===q&&state.ex.list)return;state.ex.key=q;
+ const {data}=await sb.rpc('get_ex_interns',{p_company:q||null});if(state.ex.key!==q)return;state.ex.list=data||[];const el=$('#exlist');if(el)el.innerHTML=exList();}
+document.addEventListener('input',e=>{if(e.target.id==='exq'){state.ex.q=e.target.value;clearTimeout(exT);exT=setTimeout(()=>{state.ex.list=null;exLoad();},300);}});
+
+/* request form in the sheet */
+function peerForm(h){const P=PUB[h];if(!P)return;
+ if(!live()){location.hash='#/signin';setTimeout(()=>toast('Log in to request a mock interview'),80);return;}
+ $('#sheet').innerHTML=`<div class="hd"><div><span class="mono">Mini mock interview · about 15 minutes</span><h2 class="two" style="margin-top:8px"><span class="lead">Ask ${esc((P.name||'').split(' ')[0])}</span><br>for a practice round.</h2></div><button class="ib" data-closem aria-label="Close">${ms('close')}</button></div>
+ <form id="peerform" data-h="${esc(h)}" class="col" style="gap:12px">
+ <div class="fld2"><label>Which company are you preparing for?</label><label class="select f"><select name="company">${(P.experience||[]).map(x=>`<option>${esc(x.company)}</option>`).join('')}</select>${ms('expand_more','r')}</label></div>
+ <div class="fld2"><label>Times that suit you</label><div class="inp"><input name="times" maxlength="200" required placeholder="e.g. Sat 4–6pm or Sun evening"></div></div>
+ <div class="fld2"><label>What do you want to practise? (optional)</label><textarea name="note" maxlength="500" rows="3" placeholder="e.g. panel interview questions for the maintenance team"></textarea></div>
+ <div class="fld2"><label>How should they reach you?</label><div class="inp"><input name="contact" maxlength="120" required value="${esc(ACC.email()||'')}" placeholder="WhatsApp number or email"></div><span class="small">Shared with ${esc((P.name||'').split(' ')[0])} only if they accept.</span></div>
+ <div class="ferr" id="peererr"></div><button class="btn primary l block" type="submit">Send request</button></form>`;
+ $('#scrim').classList.add('open');}
+document.addEventListener('submit',async e=>{const f=e.target.closest('#peerform');if(!f)return;e.preventDefault();const fd=new FormData(f),g=k=>(fd.get(k)||'').toString().trim(),err=$('#peererr');
+ if(g('times').length<3){err.textContent='Add a time that suits you.';return;}if(g('contact').length<5){err.textContent='Add a WhatsApp number or email.';return;}
+ const b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='Sending…';
+ const {error}=await sb.rpc('request_peer_mock',{p_handle:f.dataset.h,p_company:g('company'),p_times:g('times'),p_note:g('note'),p_contact:g('contact')});
+ b.disabled=false;b.textContent='Send request';if(error){err.textContent=error.message||'Couldn’t send. Try again.';return;}
+ closeModal();toast('Request sent. You’ll see their reply under Mock interview requests.');state.pr=null;});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-peerreq]');if(t)peerForm(t.dataset.peerreq);});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-xpadd]');if(!t)return;const h=document.querySelector('.xprow.hidden');if(h){h.classList.remove('hidden');h.querySelector('input').focus();}if(!document.querySelector('.xprow.hidden'))t.remove();});
+
+/* requests inbox */
+state.pr=null;
+function requestsPage(){setTimeout(prLoad,0);
+ const head=`<div class="phead"><div><span class="mono">Mock interview requests</span><h1 class="two"><span class="lead">Practise together,</span><br>get in together.</h1></div></div>`;
+ if(!LIVE||!AU)return shell('Mentors',head+`<div class="empty"><b>Log in to see your requests</b><a class="btn primary" href="#/signin" style="margin-top:10px">Log in</a></div>`);
+ return shell('Mentors',head+`<div id="prmain">${prBody()}</div>`);}
+const PST={requested:['Waiting for a reply','amber'],accepted:['Accepted','green'],declined:['Declined','grey'],cancelled:['Cancelled','grey'],done:['Done','green']};
+function prBody(){const P=state.pr;if(!P)return `<div class="empty"><b>Loading…</b></div>`;
+ const pill=s=>`<span class="pill ${PST[s][1]}">${PST[s][0]}</span>`;
+ const inc=P.incoming.map(r=>`<div class="prq"><div class="h"><div><b>${r.handle?`<a href="#/u/${esc(r.handle)}">${esc(r.name)}</a>`:esc(r.name)}</b><span>${esc(shortCourse(r.course||''))} · ${esc(r.level||'')} · ${esc(uShort(r.university))}</span></div>${pill(r.status)}</div>
+  <p><b>For:</b> ${esc(r.company)} · <b>When:</b> ${esc(r.times)}</p>${r.note?`<p class="note">“${esc(r.note)}”</p>`:''}
+  ${r.status==='requested'?`<form class="prreply" data-prid="${r.id}"><div class="inp"><input name="reply" maxlength="300" placeholder="Time and how to meet, e.g. Sat 4pm, meet.google.com/…"></div><div class="row"><button class="btn primary" type="submit" name="act" value="yes">Accept</button><button class="btn secondary" type="submit" name="act" value="no">Decline</button></div></form>`
+  :r.status==='accepted'?`<p class="ok">${ms('check_circle')}<span>You said: ${esc(r.reply||'')}<br>Reach them on <b>${esc(r.contact||'')}</b></span></p>`:''}</div>`).join('');
+ const out=P.outgoing.map(r=>`<div class="prq"><div class="h"><div><b><a href="#/u/${esc(r.handle)}">${esc(r.name)}</a></b><span>${esc(uShort(r.university))} · ${esc(r.company)}</span></div>${pill(r.status)}</div>
+  <p><b>You asked for:</b> ${esc(r.times)}</p>${r.reply?`<p class="ok">${ms('check_circle')}<span>They said: ${esc(r.reply)}</span></p>`:''}
+  <div class="row">${r.status==='accepted'?`<button class="btn primary" data-prdone="${r.id}">We did it · mark as done</button>`:''}${['requested','accepted'].includes(r.status)?`<button class="btn secondary" data-prcancel="${r.id}">Cancel</button>`:''}</div></div>`).join('');
+ return `<div class="split r380"><div class="col" style="gap:14px"><h3 class="agh">Requests to you</h3>${inc||'<p style="font-size:14px;color:var(--text-2)">None yet. Add your internship experience to your profile and turn on requests.</p>'}
+  <h3 class="agh">Your requests</h3>${out||'<p style="font-size:14px;color:var(--text-2)">None yet. <a href="#/exinterns">Find an ex-intern</a>.</p>'}</div>
+  <div class="col" style="gap:16px"><div class="box"><h3>How it works</h3>${[['Request','Pick an ex-intern, the company and times that suit you.'],['They reply','If they accept, they send a time and a meeting link, and see your contact.'],['Practise','About 15 minutes. Ask for honest feedback.'],['Mark it done','You get 10 points and they get 25.']].map(([t,d])=>`<div class="how"><b>${t}</b><span>${d}</span></div>`).join('')}</div>
+  <a class="btn secondary block" href="#/exinterns">${ms('groups')}Find an ex-intern</a></div></div>`;}
+async function prLoad(){if(!live())return;const {data}=await sb.rpc('my_peer_requests');state.pr=data||{incoming:[],outgoing:[]};const el=$('#prmain');if(el&&location.hash==='#/requests')el.innerHTML=prBody();}
+document.addEventListener('submit',async e=>{const f=e.target.closest('.prreply');if(!f)return;e.preventDefault();const yes=(e.submitter&&e.submitter.value)!=='no',reply=f.reply.value.trim();
+ if(yes&&reply.length<3){toast('Add a time and how to meet');return;}
+ const {error}=await sb.rpc('respond_peer_request',{p_id:+f.dataset.prid,p_accept:yes,p_reply:reply});if(error){toast(error.message);return;}toast(yes?'Accepted. Their contact is now shown.':'Declined');prLoad();});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-prdone],[data-prcancel]');if(!t)return;const done='prdone' in t.dataset;
+ if(!done&&!confirm('Cancel this request?'))return;
+ const {error}=await sb.rpc('update_peer_request',{p_id:+(t.dataset.prdone||t.dataset.prcancel),p_action:done?'done':'cancel'});if(error){toast(error.message);return;}toast(done?'+10 points. Thanks for practising.':'Cancelled');prLoad();});
+
+function render(){persist();if(AU)logVisit();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/share':'Share your internship','/admin':'Review openings',[r.startsWith('/cert/')?r:'-']:'Certificate','/rankings':'Rankings','/match':'Department match','/exinterns':'Practise with ex-interns','/requests':'Mock interview requests','/profile':'Your profile',[r.startsWith('/u/')?r:'--']:'Student profile','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
  if(r==='/internships'){$('#root').innerHTML=internships();}
  else if(r==='/directory'){$('#root').innerHTML=directory();dirRender();}
  else if(r==='/universities'){$('#root').innerHTML=universities();calcUpdate();}
@@ -2439,6 +2573,9 @@ function render(){persist();if(AU)logVisit();const r=location.hash.replace('#','
  else if(r==='/share'){$('#root').innerHTML=share();}
  else if(r==='/admin'){$('#root').innerHTML=admin();}
  else if(r==='/rankings'){$('#root').innerHTML=rankings();}
+ else if(r==='/match'){$('#root').innerHTML=matchPage();}
+ else if(r==='/exinterns'){$('#root').innerHTML=exPage();}
+ else if(r==='/requests'){$('#root').innerHTML=requestsPage();}
  else if(r==='/profile'){$('#root').innerHTML=profilePage();}
  else if(r.startsWith('/u/')){$('#root').innerHTML=publicProfile(r.slice(3));pubLoad(r.slice(3));}
  else if(r.startsWith('/cert/')){$('#root').innerHTML=certPage(r.slice(6));certLoad(r.slice(6));}

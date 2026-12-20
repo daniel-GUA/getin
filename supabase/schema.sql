@@ -563,3 +563,245 @@ returns json language sql stable security definer set search_path = public as $$
   from public.student_profiles sp where sp.handle = lower(btrim(p_handle)) and sp.is_public;
 $$;
 grant execute on function public.get_public_profile(text) to anon, authenticated;
+-- 15. Department matches and mini mock interviews with ex-interns.
+alter table public.activity drop constraint if exists activity_kind_check;
+alter table public.activity add constraint activity_kind_check
+  check (kind in ('visit','mock_interview','cv_check','application','match','peer_mock','peer_mentor'));
+
+-- Department match: two students in the same course from different schools answer the same questions
+create table if not exists public.matches (
+  id uuid primary key default gen_random_uuid(),
+  course text not null,
+  seed int not null,
+  n int not null default 12,
+  secs int not null default 720,
+  status text not null default 'waiting' check (status in ('waiting','playing','done')),
+  p1 uuid not null references auth.users(id) on delete cascade,
+  p1_nick text, p1_uni text, p1_started timestamptz not null default now(), p1_score int, p1_secs int, p1_done timestamptz,
+  p2 uuid references auth.users(id) on delete cascade,
+  p2_nick text, p2_uni text, p2_started timestamptz, p2_score int, p2_secs int, p2_done timestamptz,
+  winner uuid,
+  created_at timestamptz not null default now()
+);
+create index if not exists matches_wait_idx on public.matches (course, created_at) where p2 is null;
+create index if not exists matches_p1_idx on public.matches (p1);
+create index if not exists matches_p2_idx on public.matches (p2);
+alter table public.matches enable row level security;
+-- no policies: students use the functions below
+
+create or replace function public.find_or_create_match()
+returns json language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); sp record; m public.matches;
+begin
+  if uid is null then raise exception 'Log in first'; end if;
+  select * into sp from public.student_profiles where id = uid;
+  if sp.nickname is null or sp.course is null or sp.university is null then
+    raise exception 'Set your nickname, school and course on your profile first'; end if;
+  -- a match I joined or started but haven't played yet
+  select * into m from public.matches where ((p1 = uid and p1_done is null) or (p2 = uid and p2_done is null)) order by created_at limit 1;
+  if found then
+    if m.p2 = uid and m.p2_started is null then update public.matches set p2_started = now() where id = m.id; end if;
+    return public.match_json(m.id);
+  end if;
+  if (select count(*) from public.matches where p1 = uid and p2 is null) >= 3 then
+    raise exception 'You have 3 matches waiting for an opponent. Wait for one to be taken first'; end if;
+  select * into m from public.matches
+   where p2 is null and course = sp.course and p1 <> uid and p1_uni is distinct from sp.university and created_at > now() - interval '7 days'
+   order by created_at for update skip locked limit 1;
+  if found then
+    update public.matches set p2 = uid, p2_nick = sp.nickname, p2_uni = sp.university, p2_started = now(), status = 'playing' where id = m.id;
+    return public.match_json(m.id);
+  end if;
+  insert into public.matches (course, seed, p1, p1_nick, p1_uni)
+  values (sp.course, floor(random() * 2000000000)::int, uid, sp.nickname, sp.university) returning * into m;
+  return public.match_json(m.id);
+end $$;
+
+create or replace function public.match_json(p_id uuid)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object('id', m.id, 'course', m.course, 'seed', m.seed, 'n', m.n, 'secs', m.secs, 'status', m.status, 'created_at', m.created_at,
+    'me_done', case when m.p1 = auth.uid() then m.p1_done is not null else m.p2_done is not null end,
+    'me_score', case when m.p1 = auth.uid() then m.p1_score else m.p2_score end,
+    'me_secs', case when m.p1 = auth.uid() then m.p1_secs else m.p2_secs end,
+    'opp_nick', case when m.p1 = auth.uid() then m.p2_nick else m.p1_nick end,
+    'opp_uni', case when m.p1 = auth.uid() then m.p2_uni else m.p1_uni end,
+    'opp_done', case when m.p1 = auth.uid() then m.p2_done is not null else m.p1_done is not null end,
+    -- the opponent's score is shown only after you have played
+    'opp_score', case when (case when m.p1 = auth.uid() then m.p1_done else m.p2_done end) is null then null
+                      when m.p1 = auth.uid() then m.p2_score else m.p1_score end,
+    'opp_secs', case when (case when m.p1 = auth.uid() then m.p1_done else m.p2_done end) is null then null
+                      when m.p1 = auth.uid() then m.p2_secs else m.p1_secs end,
+    'result', case when m.status <> 'done' then null when m.winner is null then 'draw' when m.winner = auth.uid() then 'win' else 'loss' end)
+  from public.matches m where m.id = p_id and auth.uid() in (m.p1, m.p2);
+$$;
+revoke execute on function public.match_json(uuid) from public, anon;
+
+create or replace function public.submit_match(p_id uuid, p_score int)
+returns json language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); m public.matches; s int; d date := (now() at time zone 'Africa/Lagos')::date;
+begin
+  select * into m from public.matches where id = p_id and uid in (p1, p2) for update;
+  if not found then raise exception 'Match not found'; end if;
+  if p_score < 0 or p_score > m.n then raise exception 'Score out of range'; end if;
+  if m.p1 = uid then
+    if m.p1_done is not null then raise exception 'You have already played this match'; end if;
+    s := least(extract(epoch from now() - m.p1_started)::int, 3600);
+    update public.matches set p1_score = p_score, p1_secs = s, p1_done = now() where id = p_id returning * into m;
+  else
+    if m.p2_done is not null then raise exception 'You have already played this match'; end if;
+    s := least(extract(epoch from now() - coalesce(m.p2_started, now()))::int, 3600);
+    update public.matches set p2_score = p_score, p2_secs = s, p2_done = now() where id = p_id returning * into m;
+  end if;
+  insert into public.activity (user_id, kind, ref, points, day) values (uid, 'match', p_id::text || '-play', 5, d) on conflict do nothing;
+  if m.p1_done is not null and m.p2_done is not null then
+    update public.matches set status = 'done', winner = case
+      when p1_score > p2_score then p1 when p2_score > p1_score then p2
+      when p1_secs < p2_secs then p1 when p2_secs < p1_secs then p2 else null end
+    where id = p_id returning * into m;
+    if m.winner is not null then
+      insert into public.activity (user_id, kind, ref, points, day) values (m.winner, 'match', p_id::text || '-win', 15, d) on conflict do nothing;
+    else
+      insert into public.activity (user_id, kind, ref, points, day) values (m.p1, 'match', p_id::text || '-draw', 5, d), (m.p2, 'match', p_id::text || '-draw', 5, d) on conflict do nothing;
+    end if;
+  end if;
+  return public.match_json(p_id);
+end $$;
+
+create or replace function public.my_matches()
+returns json language sql stable security definer set search_path = public as $$
+  select coalesce(json_agg(public.match_json(x.id) order by x.created_at desc), '[]'::json)
+  from (select id, created_at from public.matches where auth.uid() in (p1, p2) order by created_at desc limit 20) x;
+$$;
+revoke execute on function public.find_or_create_match() from public, anon;
+revoke execute on function public.submit_match(uuid, int) from public, anon;
+revoke execute on function public.my_matches() from public, anon;
+grant execute on function public.find_or_create_match() to authenticated;
+grant execute on function public.submit_match(uuid, int) to authenticated;
+grant execute on function public.my_matches() to authenticated;
+grant execute on function public.match_json(uuid) to authenticated;
+
+-- Internship experience on profiles, and whether the student offers mini mock interviews
+alter table public.student_profiles add column if not exists experience jsonb not null default '[]'::jsonb;
+alter table public.student_profiles add column if not exists mentor_open boolean not null default false;
+alter table public.student_profiles drop constraint if exists student_profiles_experience_check;
+alter table public.student_profiles add constraint student_profiles_experience_check
+  check (jsonb_typeof(experience) = 'array' and jsonb_array_length(experience) <= 5 and pg_column_size(experience) < 4000);
+
+create table if not exists public.peer_requests (
+  id bigint generated always as identity primary key,
+  from_id uuid not null references auth.users(id) on delete cascade,
+  to_id uuid not null references auth.users(id) on delete cascade,
+  company text not null check (char_length(company) between 1 and 80),
+  times text not null check (char_length(times) between 3 and 200),
+  note text check (char_length(note) <= 500),
+  contact text not null check (char_length(contact) between 5 and 120),
+  reply text check (char_length(reply) <= 300),
+  status text not null default 'requested' check (status in ('requested','accepted','declined','cancelled','done')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists peer_requests_from_idx on public.peer_requests (from_id);
+create index if not exists peer_requests_to_idx on public.peer_requests (to_id);
+alter table public.peer_requests enable row level security;
+-- no policies: the contact is shown to the ex-intern only after they accept, so all access is through functions
+
+create or replace function public.get_ex_interns(p_company text default null)
+returns table (handle text, name text, nickname text, university text, course text, level text, experience jsonb, sessions int)
+language sql stable security definer set search_path = public as $$
+  select sp.handle, coalesce(nullif(sp.full_name, ''), sp.nickname), sp.nickname, sp.university, sp.course, sp.level, sp.experience,
+    (select count(*) from public.peer_requests r where r.to_id = sp.id and r.status = 'done')::int
+  from public.student_profiles sp
+  where sp.is_public and sp.mentor_open and sp.handle is not null and jsonb_array_length(sp.experience) > 0
+    and sp.id is distinct from auth.uid()
+    and (p_company is null or p_company = '' or exists (select 1 from jsonb_array_elements(sp.experience) e where e->>'company' ilike '%' || p_company || '%'))
+  order by 8 desc, sp.updated_at desc limit 60;
+$$;
+grant execute on function public.get_ex_interns(text) to anon, authenticated;
+
+create or replace function public.request_peer_mock(p_handle text, p_company text, p_times text, p_note text, p_contact text)
+returns bigint language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); t record; me record; rid bigint;
+begin
+  if uid is null then raise exception 'Log in first'; end if;
+  select * into me from public.student_profiles where id = uid;
+  if me.nickname is null then raise exception 'Set up your profile first, so they know who is asking'; end if;
+  select * into t from public.student_profiles where handle = lower(btrim(p_handle)) and is_public and mentor_open;
+  if not found then raise exception 'This student isn’t taking requests'; end if;
+  if t.id = uid then raise exception 'You can’t request yourself'; end if;
+  if exists (select 1 from public.peer_requests where from_id = uid and to_id = t.id and status in ('requested','accepted')) then
+    raise exception 'You already have a request with this student'; end if;
+  if (select count(*) from public.peer_requests where from_id = uid and status = 'requested') >= 3 then
+    raise exception 'You have 3 requests waiting for an answer. Wait for a reply first'; end if;
+  if (select count(*) from public.peer_requests where from_id = uid and created_at > now() - interval '1 day') >= 5 then
+    raise exception 'You can send up to 5 requests a day'; end if;
+  insert into public.peer_requests (from_id, to_id, company, times, note, contact)
+  values (uid, t.id, btrim(p_company), btrim(p_times), nullif(btrim(p_note), ''), btrim(p_contact)) returning id into rid;
+  return rid;
+end $$;
+
+create or replace function public.respond_peer_request(p_id bigint, p_accept boolean, p_reply text)
+returns void language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid();
+begin
+  if p_accept and char_length(btrim(coalesce(p_reply, ''))) < 3 then raise exception 'Add a time and how to meet (for example a Google Meet link)'; end if;
+  update public.peer_requests set status = case when p_accept then 'accepted' else 'declined' end,
+    reply = nullif(btrim(coalesce(p_reply, '')), ''), updated_at = now()
+  where id = p_id and to_id = uid and status = 'requested';
+  if not found then raise exception 'Request not found'; end if;
+end $$;
+
+create or replace function public.update_peer_request(p_id bigint, p_action text)
+returns void language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); r public.peer_requests; d date := (now() at time zone 'Africa/Lagos')::date;
+begin
+  select * into r from public.peer_requests where id = p_id and from_id = uid for update;
+  if not found then raise exception 'Request not found'; end if;
+  if p_action = 'cancel' and r.status in ('requested','accepted') then
+    update public.peer_requests set status = 'cancelled', updated_at = now() where id = p_id;
+  elsif p_action = 'done' and r.status = 'accepted' then
+    update public.peer_requests set status = 'done', updated_at = now() where id = p_id;
+    insert into public.activity (user_id, kind, ref, points, day) values
+      (r.from_id, 'peer_mock', p_id::text, 10, d), (r.to_id, 'peer_mentor', p_id::text, 25, d) on conflict do nothing;
+  else raise exception 'That can’t be done now';
+  end if;
+end $$;
+
+create or replace function public.my_peer_requests()
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'incoming', coalesce((select json_agg(json_build_object('id', r.id, 'status', r.status, 'company', r.company, 'times', r.times, 'note', r.note,
+        'contact', case when r.status = 'accepted' then r.contact end, 'reply', r.reply, 'created_at', r.created_at,
+        'name', coalesce(nullif(p.full_name, ''), p.nickname), 'university', p.university, 'course', p.course, 'level', p.level,
+        'handle', case when p.is_public then p.handle end) order by r.created_at desc)
+      from public.peer_requests r join public.student_profiles p on p.id = r.from_id where r.to_id = auth.uid()), '[]'::json),
+    'outgoing', coalesce((select json_agg(json_build_object('id', r.id, 'status', r.status, 'company', r.company, 'times', r.times, 'note', r.note,
+        'reply', case when r.status in ('accepted','done') then r.reply end, 'created_at', r.created_at,
+        'name', coalesce(nullif(p.full_name, ''), p.nickname), 'university', p.university, 'handle', p.handle) order by r.created_at desc)
+      from public.peer_requests r join public.student_profiles p on p.id = r.to_id where r.from_id = auth.uid()), '[]'::json));
+$$;
+revoke execute on function public.request_peer_mock(text, text, text, text, text) from public, anon;
+revoke execute on function public.respond_peer_request(bigint, boolean, text) from public, anon;
+revoke execute on function public.update_peer_request(bigint, text) from public, anon;
+revoke execute on function public.my_peer_requests() from public, anon;
+grant execute on function public.request_peer_mock(text, text, text, text, text) to authenticated;
+grant execute on function public.respond_peer_request(bigint, boolean, text) to authenticated;
+grant execute on function public.update_peer_request(bigint, text) to authenticated;
+grant execute on function public.my_peer_requests() to authenticated;
+
+-- Public profile now includes internship experience and whether they take mock interview requests
+create or replace function public.get_public_profile(p_handle text)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'name', coalesce(nullif(sp.full_name, ''), sp.nickname), 'nickname', sp.nickname, 'university', sp.university, 'course', sp.course,
+    'level', sp.level, 'bio', sp.bio, 'skills', sp.skills, 'linkedin', sp.linkedin, 'website', sp.website, 'since', sp.created_at,
+    'experience', sp.experience, 'mentor_open', sp.mentor_open, 'is_me', sp.id = auth.uid(),
+    'sessions', (select count(*) from public.peer_requests r where r.to_id = sp.id and r.status = 'done'),
+    'certificates', coalesce((select json_agg(json_build_object('code', c.code, 'test_name', c.test_name, 'percent', c.percent, 'issued_at', c.issued_at) order by c.issued_at desc)
+       from public.certificates c where c.user_id = sp.id), '[]'::json),
+    'best', coalesce((select json_agg(json_build_object('test', b.test, 'percent', b.best) order by b.best desc) from (
+       select t.test, max(t.percent) as best from public.test_attempts t
+       where t.user_id = sp.id and t.mode = 'proctored' and t.status = 'passed_rules' group by 1) b), '[]'::json),
+    'points', coalesce((select x.total from public.points_since(public.period_start('session')) x where x.user_id = sp.id), 0))
+  from public.student_profiles sp where sp.handle = lower(btrim(p_handle)) and sp.is_public;
+$$;
+grant execute on function public.get_public_profile(text) to anon, authenticated;
