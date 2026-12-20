@@ -222,7 +222,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .ctaband h2{font-size:40px;margin:0!important}
 
 /* ---------- App shell ---------- */
-.app{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
+.app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}@media (max-width:1300px) and (min-width:981px){.split,.split.r380{grid-template-columns:minmax(0,1fr) 340px}.split[style]{grid-template-columns:minmax(0,1fr) 340px!important}}.phead{flex-wrap:wrap;row-gap:16px}
 .side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:28px 16px 20px}
 .side .lockup{padding:0 10px 28px}
 .nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;color:var(--text-2);font-weight:500;margin-bottom:2px;transition:background .2s}
@@ -248,7 +248,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .search input::placeholder{color:var(--text-3)}
 .kbd{font-family:var(--mono);font-size:11px;color:var(--text-3);box-shadow:inset 0 0 0 1px var(--strong);padding:2px 6px;border-radius:6px}
 .chips{display:flex;gap:8px;margin-bottom:24px}
-.split{display:grid;grid-template-columns:1fr 400px;gap:24px;align-items:start}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
 .list{padding:6px;border-radius:22px;background:var(--surface);display:flex;flex-direction:column;gap:2px}
 .lrow{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;cursor:pointer;transition:background .15s;text-align:left;width:100%}
 .lrow:hover{background:#F7F7F7}
@@ -361,7 +361,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .seg button{height:36px;padding:0 16px;border-radius:999px;font-weight:500;font-size:14px;color:var(--text-2);display:inline-flex;align-items:center;gap:6px}
 .seg button .ms{font-size:16px}
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06),inset 0 0 0 1px var(--hair)}
-.split.r380{grid-template-columns:1fr 380px}
+.split.r380{grid-template-columns:minmax(0,1fr) 380px}
 .col{display:flex;flex-direction:column;gap:16px}
 .qcard{background:var(--surface);border-radius:26px;padding:28px;display:flex;flex-direction:column;gap:20px;min-height:470px}
 .qtop{display:flex;align-items:center;gap:12px}
@@ -614,6 +614,23 @@ details.model ul{margin:10px 0 0;padding-left:20px}details.model li{font-size:14
 .shopt input{accent-color:var(--green);margin:0}.shopt:has(input:checked){background:var(--green-tint);border-color:var(--green)}
 html,body{overflow-x:clip}
 
+
+.filters{flex-wrap:wrap}.filters .select{max-width:100%;min-width:0}.tray.table{overflow-x:auto}.card.result{overflow:hidden}
+/* ---- admin review ---- */
+.admseg{flex-wrap:wrap;margin-bottom:12px}.admseg button:last-child{margin-left:auto}
+.admstats{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.admstats span{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:14px;padding:8px 12px;font-size:12px;color:var(--text-2);display:flex;flex-direction:column}.admstats b{font-size:18px;color:var(--ink)}
+.admrun{font-size:13px;color:var(--text-2);margin-bottom:12px}.admhint{font-size:13px;color:var(--text-2)}
+.admfil{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:14px;margin-bottom:10px}.admfil label{display:flex;gap:6px;align-items:center}.admfil span{margin-left:auto;color:var(--text-3);font-size:13px}
+.admlist{display:flex;flex-direction:column;gap:8px}
+.admrow{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:18px;padding:14px 16px}.admrow.open{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.admh{display:flex;gap:12px;align-items:flex-start}.admh .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:14px}.admh .t .m{font-size:12px;color:var(--text-3)}
+.admact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.b{font-style:normal;font-size:11px;font-family:var(--mono);padding:2px 7px;border-radius:6px;margin-right:4px}.b.g{background:var(--green-tint);color:var(--green)}.b.a{background:var(--apricot);color:var(--apricot-ink)}.b.r{background:var(--rose);color:var(--rose-ink)}
+.admform{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hair);font-size:13px}.admform label{display:flex;flex-direction:column;gap:4px;color:var(--text-2)}
+.admform input,.admform select,.admform textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--canvas);border:0;box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px;padding:9px 10px}.admform textarea{min-height:70px;resize:vertical}
+.admform .full{grid-column:1/-1}.admform fieldset{border:0;display:flex;flex-wrap:wrap;gap:8px 14px;padding:0}.admform legend{color:var(--text-2);margin-bottom:6px}.admform label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}.admbtns{display:flex;gap:8px}
+.admco{display:flex;gap:6px;margin-top:8px}.admco input{flex:1;font:inherit;font-size:13px;background:var(--canvas);border:0;box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px;padding:7px 10px}
+@media (max-width:700px){.admh{flex-direction:column}.admact{justify-content:flex-start}.admform{grid-template-columns:1fr}}
 /* ---- proctored tests ---- */
 .prios{display:flex;gap:12px;background:var(--apricot);color:var(--apricot-ink);border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.5}.prios .ms{flex:none;font-size:22px}.prios p{margin-top:4px}.prios ol{margin:8px 0 8px 18px}.asaved{font-size:13px;color:var(--text-2)}
 .prset{gap:18px}.prrules{background:var(--canvas);border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.55}.prrules ul{margin:8px 0 10px 18px;display:flex;flex-direction:column;gap:4px}.prrules p{color:var(--text-2)}
@@ -962,7 +979,7 @@ function visibleJobs(){const q=state.q.trim().toLowerCase();return JOBS.filter(j
  if(q&&!(j.co+' '+j.role+' '+j.place).toLowerCase().includes(q))return false;return true;});}
 function internships(){const open=JOBS.filter(j=>j.status==='open').length;
  const F=[['all','All',JOBS.length],['open','Open now',open],['qualify','I qualify',signedIn()?JOBS.filter(qualifies).length:JOBS.length],['saved','Saved',state.saved.size],['paid','Paid',JOBS.filter(j=>j.paid).length]];
- return shell('Internships',`<div class="phead"><div><span class="mono">Internships · checked 19 Dec 2026</span><h1 class="two"><span class="lead">${signedIn()?JOBS.filter(qualifies).length+' internships fit you,':JOBS.length+' internships,'}</span><br>${open} open now.</h1></div>
+ return shell('Internships',`<div class="phead"><div><span class="mono">Internships · ${LIVE_N?`${LIVE_N} found by GetIN · checked ${fmtD(LIVE_CHECKED||Date.now())}`:'checked 19 Dec 2026'}</span><h1 class="two"><span class="lead">${signedIn()?JOBS.filter(qualifies).length+' internships fit you,':JOBS.length+' internships,'}</span><br>${open} open now.</h1></div>
  <div style="display:flex;gap:8px;align-items:center"><label class="search" style="width:320px">${ms('search')}<input id="q" placeholder="Search companies or roles" value="${esc(state.q)}"><span class="kbd">⌘K</span></label><button class="ib" data-toast="You’re all caught up">${ms('notifications')}</button></div></div>
  <div class="chips">${F.map(([k,l,n])=>`<button class="chip ${state.filter===k?'on':''}" data-filter="${k}">${l}<sup>${n}</sup></button>`).join('')}</div>
  <div class="split"><div><div class="tray" style="border-radius:26px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Company and role</span><span class="mono" style="color:var(--text-2)">Status</span></div>
@@ -1003,7 +1020,7 @@ function directory(){const sel=(o,v,icon)=>`<label class="select">${ms(icon,'l')
  <div class="filters"><label class="search dsearch">${ms('search')}<input id="dq" placeholder="Search company or area" value="${esc(state.dq)}"><span class="kbd">⌘K</span></label>
  ${sel(['All states',...DIRSTATES],'area','location_on')}${sel(['All courses','Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Civil Engineering','Computer Engineering','Biomedical Engineering'],'course','bolt')}
  <span class="mono plain count" id="dcount"></span></div>
- <div class="split" style="grid-template-columns:1fr 380px"><div class="tray table" style="border-radius:26px;padding:4px"><div class="thead"><span class="mono" style="color:var(--text-2)">Company</span><span class="mono" style="color:var(--text-2)">Area</span><span class="mono" style="color:var(--text-2)">Contact</span><span></span></div>
+ <div class="split" style="grid-template-columns:minmax(0,1fr) 380px"><div class="tray table" style="border-radius:26px;padding:4px"><div class="thead"><span class="mono" style="color:var(--text-2)">Company</span><span class="mono" style="color:var(--text-2)">Area</span><span class="mono" style="color:var(--text-2)">Contact</span><span></span></div>
  <div class="list" id="dlist"></div>
  <div class="tray-foot">${ms('lock')}Names and addresses come from a 2023 SIWES placement list. Personal phone numbers are not shown.</div></div>
  <div id="email"></div></div>`);}
@@ -2050,7 +2067,7 @@ function closeModal(){$('#scrim').classList.remove('open');}
 function profilePop(){if(!signedIn())return `<div class="pr">${avatar()}<div><b>You’re not signed in</b><span>You’re looking at a sample profile.</span></div></div><a href="#/signin">${ms('person')}Sign in</a><a href="#/signup">${ms('edit')}Create an account</a>`;
  return `<div class="pr">${avatar()}<div><b>${esc(ME.name)}</b><span>${shortCourse(ME.course)} · ${ME.level} · ${GSHORT[ME.grade]||''}<br>${esc(ME.school)}</span><span style="font-size:12px;display:block;margin-top:2px">${esc(ACC.email()||'')}</span></div></div>
  <div class="pplan ${state.pro?'pro':''}">${ms(state.pro?'workspace_premium':'person')}<span>${state.pro?'<b>Pro</b> until 31 Jul 2027':'<b>Free plan</b>'}</span>${state.pro?'':'<button data-upgrade>Upgrade</button>'}</div>
- <button class="pb" data-toast="Alerts on for new openings in ${esc(ME.course)}">${ms('notifications')}Opening alerts</button><hr><button class="pb" data-export>${ms('download')}Download my data</button><a href="#/privacy">${ms('shield')}Privacy</a><button class="pb danger" data-delacct>${ms('delete')}Delete my account</button><hr><a href="#/" data-signout>${ms('logout')}Sign out</a>`;}
+ <button class="pb" data-toast="Alerts on for new openings in ${esc(ME.course)}">${ms('notifications')}Opening alerts</button>${state.adm&&state.adm.isAdmin?`<a class="pb" href="#/admin">${ms('verified')}Review openings</a>`:''}<hr><button class="pb" data-export>${ms('download')}Download my data</button><a href="#/privacy">${ms('shield')}Privacy</a><button class="pb danger" data-delacct>${ms('delete')}Delete my account</button><hr><a href="#/" data-signout>${ms('logout')}Sign out</a>`;}
 
 /* ---------------- Privacy notice and terms ---------------- */
 const DRAFT='<div class="draft"><b>Draft for review.</b> GetIN’s Head, Legal will review this before launch. The contact email and the partner university’s name will be added then.</div>';
@@ -2097,7 +2114,93 @@ function persist(){if(!signedIn())return;S.pro=state.pro;S.saved=[...state.saved
 const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 
 /* ---------------- Router + events ---------------- */
-function render(){persist();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/share':'Share your internship','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
+/* ---------------- Live openings from the career-page checker ---------------- */
+const ALL_COURSES=['Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Chemical Engineering','Civil Engineering','Computer Engineering','Biomedical Engineering','Agricultural Engineering'];
+const KIND_L={siwes:'SIWES',internship:'Internship',graduate:'Graduate programme',programme:'Programme'};
+let LIVE_N=0,LIVE_LOADED=false,LIVE_CHECKED=null;
+const dotFor=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return ['#0B5394','#7B2CBF','#0B6E4F','#B45309','#1F4E99','#9D174D','#0F766E','#4338CA'][h%8];};
+const cgClass=x=>x==null?0:x>=4.5?3:x>=3.5?2:x>=2.4?1:0;
+const fmtD=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function liveJob(o){const co=o.company||{},lv=(o.levels||[]).map(Number).filter(Boolean),today=new Date().toISOString().slice(0,10);
+ const closed=o.status==='closed'||(o.closes&&o.closes<today);
+ const elig=[o.courses?.length?o.courses.join(', '):'Engineering students',lv.length?lv.map(l=>l+'L').join(', '):'',o.min_cgpa?`CGPA ${o.min_cgpa}+`:''].filter(Boolean).join(' · ');
+ return {id:'o_'+o.id,live:true,url:o.url,rule:{levels:lv.length?lv:[100,200,300,400,500],cg:cgClass(o.min_cgpa),courses:o.courses?.length?o.courses:null},elig,
+  co:co.name||'Company',role:o.title,place:o.location||'Nigeria',dot:dotFor(co.domain||o.title),tags:[o.paid==='paid'?'Paid':null,KIND_L[o.kind]||'Internship'].filter(Boolean),paid:o.paid==='paid',
+  status:closed?'closed':'open',label:closed?(o.closes?'Closed '+fmtD(o.closes):'Closed'):o.closes?'Closes '+fmtD(o.closes):'Open · no closing date',checks:[],
+  note:[o.notes||`Found on ${co.name||'the company'}’s careers page and checked by GetIN.`,'Always confirm on the official site'],how:'On the company’s site',
+  steps:['Read the full advert on the company’s site','Get your CV and SIWES or department letter ready','Apply before the closing date'],cta:['Apply on '+(co.domain||'the company site'),'north_east'],checked:o.last_seen};}
+async function loadLiveJobs(){if(LIVE_LOADED||!LIVE)return;if(!sb){setTimeout(loadLiveJobs,600);return;}LIVE_LOADED=true;if(AU)admIsAdmin().then(ok=>{if(ok&&document.querySelector('.pop'))render();});
+ try{const {data,error}=await sb.from('openings').select('id,title,url,location,status,last_seen,courses,levels,min_cgpa,closes,paid,kind,notes,company:companies(name,domain)').in('status',['approved','closed']).order('first_seen',{ascending:false}).limit(300);
+  if(error||!data)return;const have=new Set(JOBS.map(j=>j.url));const add=data.filter(o=>!have.has(o.url)).map(liveJob);
+  JOBS.unshift(...add);LIVE_N=add.length;LIVE_CHECKED=data.reduce((m,o)=>o.last_seen>m?o.last_seen:m,'')||null;
+  if(location.hash.startsWith('#/internships'))render();}catch(e){}}
+
+/* ---------------- Admin: review queue for found openings ---------------- */
+state.adm=state.adm||{tab:'new',eng:true,ng:false,hideMention:false,open:null,rows:[],stats:null,loading:false,isAdmin:null};
+async function admIsAdmin(){if(!(LIVE&&AU&&sb))return false;if(state.adm.isAdmin!==null)return state.adm.isAdmin;const {data}=await sb.rpc('is_admin');state.adm.isAdmin=!!data;return state.adm.isAdmin;}
+async function admLoad(){const A=state.adm;A.loading=true;admPaint();
+ try{if(A.tab==='companies'){const {data}=await sb.from('companies').select('id,name,domain,sector,careers_url,ats,status,last_checked,error,openings_seen,active').order('status').order('name').limit(1200);A.rows=data||[];}
+  else{const st=A.tab==='new'?['new']:A.tab==='approved'?['approved']:['rejected','closed'];
+   const {data}=await sb.from('openings').select('id,title,url,location,source,engineering,in_nigeria,status,first_seen,last_seen,gone_at,courses,levels,min_cgpa,closes,paid,kind,notes,company:companies(name,domain,sector)').in('status',st).order('first_seen',{ascending:false}).limit(500);A.rows=data||[];}
+  const [{data:cs},{data:runs},{count:nNew}]=await Promise.all([sb.from('companies').select('status'),sb.from('checker_runs').select('started_at,finished_at,checked,found,new_openings,errors,note').order('started_at',{ascending:false}).limit(5),sb.from('openings').select('id',{count:'exact',head:true}).eq('status','new')]);
+  const by={};(cs||[]).forEach(c=>by[c.status]=(by[c.status]||0)+1);A.stats={by,total:(cs||[]).length,runs:runs||[],nNew:nNew||0};}
+ catch(e){toast('Couldn’t load the review data');}A.loading=false;admPaint();}
+function admPaint(){const el=document.getElementById('admmain');if(el)el.innerHTML=admBody();}
+function admin(){setTimeout(async()=>{const ok=await admIsAdmin();if(!ok){const el=document.getElementById('admmain');if(el)el.innerHTML=`<div class="empty"><b>Admins only</b>${LIVE&&AU?'Your account isn’t an admin. Add it in Supabase (see supabase/schema.sql, step 6).':'<a href="#/signin">Log in</a> with an admin account.'}</div>`;return;}if(state.adm.loading)return;if(state.adm.stats)admPaint();else admLoad();},0);
+ return shell('Admin',`<div class="phead"><div><span class="mono">Admin · openings found on company careers pages</span><h1 class="two"><span class="lead">Check it,</span><br>then students see it.</h1></div></div><div id="admmain"><div class="empty"><b>Loading…</b></div></div>`);}
+const ST_L={new:'Not checked yet',ok:'Working',no_careers_page:'No careers page found',needs_browser:'Page needs a full browser',unreachable:'Website unreachable',blocked:'Site blocks automatic checks',error:'Error',paused:'Paused'};
+function admBody(){const A=state.adm,S2=A.stats;
+ const tabs=[['new',`To review${S2?` · ${S2.nNew}`:''}`],['approved','Live on GetIN'],['done','Rejected or closed'],['companies','Companies']].map(([k,l])=>`<button class="${A.tab===k?'on':''}" data-admtab="${k}">${l}</button>`).join('');
+ const stat=S2?`<div class="admstats">${['ok','new','needs_browser','no_careers_page','unreachable','blocked','error'].filter(k=>S2.by[k]).map(k=>`<span><b>${S2.by[k]}</b>${ST_L[k]}</span>`).join('')}<span><b>${S2.total}</b>Companies watched</span></div>
+  <p class="admrun">${S2.runs[0]?`Last check ${new Date(S2.runs[0].started_at).toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}: ${S2.runs[0].checked} companies, ${S2.runs[0].new_openings} new openings. Runs every 5 minutes; each company about every 3 hours.`:'The checker hasn’t run yet.'}</p>`:'';
+ let body='';
+ if(A.loading)body=`<div class="empty"><b>Loading…</b></div>`;
+ else if(A.tab==='companies')body=admCompanies();
+ else{let R=A.rows;if(A.tab==='new'){if(A.eng)R=R.filter(o=>o.engineering);if(A.ng)R=R.filter(o=>o.in_nigeria);if(A.hideMention)R=R.filter(o=>!/#getin-mention$/.test(o.url));}
+  body=(A.tab==='new'?`<div class="admfil"><label><input type="checkbox" data-admf="eng" ${A.eng?'checked':''}> Engineering only</label><label><input type="checkbox" data-admf="ng" ${A.ng?'checked':''}> In Nigeria only</label><label><input type="checkbox" data-admf="hideMention" ${A.hideMention?'checked':''}> Hide “page mentions”</label><span>${R.length} shown</span></div>`:'')+
+   (R.length?R.map(admRow).join(''):`<div class="empty"><b>Nothing here</b>${A.tab==='new'?'New openings appear here as the checker finds them.':''}</div>`);}
+ return `<div class="seg admseg">${tabs}<button data-admreload>${ms('refresh')}Refresh</button></div>${stat}<div class="admlist">${body}</div>`;}
+function admRow(o){const A=state.adm,co=o.company||{},open=A.open===o.id,mention=/#getin-mention$/.test(o.url);
+ const badges=[o.source==='feed'?'<em class="b a">From '+esc(co.name||'an opportunity site')+'</em>':'',o.engineering?'<em class="b g">Engineering</em>':'',o.in_nigeria?'<em class="b g">Nigeria</em>':'',mention?'<em class="b a">Page mention</em>':'',o.gone_at&&o.status!=='closed'?'<em class="b r">Not seen since '+fmtD(o.gone_at)+'</em>':''].join('');
+ return `<div class="admrow ${open?'open':''}"><div class="admh"><div class="t"><b>${esc(co.name||'')}</b><span>${esc(o.title)}</span><span class="m">${esc(o.location||'Location not stated')} · ${o.source||''} · found ${fmtD(o.first_seen)}</span><span>${badges}</span></div>
+ <div class="admact"><a class="btn secondary sm" href="${esc(o.url.replace(/#getin-mention$/,''))}" target="_blank" rel="noopener">Open ${ms('north_east')}</a>${o.status==='new'?`<button class="btn primary sm" data-admopen="${o.id}">Approve…</button><button class="btn secondary sm" data-admset="${o.id}" data-to="rejected">Reject</button>`:o.status==='approved'?`<button class="btn secondary sm" data-admopen="${o.id}">Edit</button><button class="btn secondary sm" data-admset="${o.id}" data-to="closed">Mark closed</button>`:`<button class="btn secondary sm" data-admset="${o.id}" data-to="new">Back to review</button>`}</div></div>
+ ${open?admForm(o):''}</div>`;}
+function admForm(o){const chk=(arr,v)=>(arr||[]).includes(v)?'checked':'';const mention=/#getin-mention$/.test(o.url),feed=o.source==='feed';
+ return `<form class="admform" data-admform="${o.id}"><label class="full">Role title (as students will see it)<input name="title" value="${esc(mention?'':o.title)}" placeholder="${mention?'e.g. SIWES Industrial Training 2027':''}" required maxlength="300"></label>
+ ${mention||feed?`<label class="full">${feed?'Official advert or application link (replace the blog link with the company’s own page)':'Link to the advert or application page'}<input name="url" value="${esc(o.url.replace(/#getin-mention$/,''))}" required maxlength="1000"></label>`:''}
+ <label>Location<input name="location" value="${esc(o.location||'')}" maxlength="200" placeholder="e.g. Lagos"></label>
+ <label>Type<select name="kind">${Object.entries(KIND_L).map(([k,l])=>`<option value="${k}" ${o.kind===k||(!o.kind&&k==='internship')?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label>Paid?<select name="paid">${[['unknown','Not stated'],['paid','Paid'],['unpaid','Unpaid']].map(([k,l])=>`<option value="${k}" ${(o.paid||'unknown')===k?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label>Closing date<input type="date" name="closes" value="${o.closes||''}"></label>
+ <label>Minimum CGPA (5-point)<select name="min_cgpa">${[['','None stated'],['2.4','2.4 (2:2)'],['3.0','3.0'],['3.5','3.5 (2:1)'],['4.0','4.0'],['4.5','4.5 (First)']].map(([k,l])=>`<option value="${k}" ${String(o.min_cgpa??'')===k||(o.min_cgpa&&Number(o.min_cgpa)===Number(k))?'selected':''}>${l}</option>`).join('')}</select></label>
+ <fieldset class="full"><legend>Levels (leave empty for any)</legend>${['100','200','300','400','500'].map(l=>`<label class="ck"><input type="checkbox" name="levels" value="${l}" ${chk(o.levels,l)}>${l}L</label>`).join('')}</fieldset>
+ <fieldset class="full"><legend>Courses (leave empty for any engineering course)</legend>${ALL_COURSES.map(c=>`<label class="ck"><input type="checkbox" name="courses" value="${c}" ${chk(o.courses,c)}>${c.replace(' Engineering','')}</label>`).join('')}</fieldset>
+ <label class="full">Note for students (optional)<textarea name="notes" maxlength="1000" placeholder="e.g. Needs a SIWES letter addressed to HR. Aptitude test online.">${esc(o.notes||'')}</textarea></label>
+ <p class="full admhint">Check on the company site that the opening is real, current and doesn’t ask for any payment before approving.</p>
+ <div class="full admbtns"><button class="btn primary" type="submit">${o.status==='approved'?'Save changes':'Approve and publish'}</button><button class="btn secondary" type="button" data-admopen="">Cancel</button></div></form>`;}
+function admCompanies(){const A=state.adm;const order=['unreachable','no_careers_page','needs_browser','blocked','error','new','ok','paused'];
+ const R=A.rows.slice().sort((a,b)=>order.indexOf(a.status)-order.indexOf(b.status)||a.name.localeCompare(b.name));
+ return `<p class="admhint">Companies the checker couldn’t read are listed first. Paste the right careers page link to fix one; it is rechecked within a few hours.</p>`+R.map(c=>`<div class="admrow"><div class="admh"><div class="t"><b>${esc(c.name)}</b><span class="m">${esc(c.domain)} · ${esc(c.sector||'')} · ${ST_L[c.status]||c.status}${c.error?' · '+esc(c.error):''}${c.last_checked?' · checked '+fmtD(c.last_checked):''}</span>
+ <form class="admco" data-admco="${c.id}"><input name="careers_url" value="${esc(c.careers_url||'')}" placeholder="https://… careers page" maxlength="600"><button class="btn secondary sm" type="submit">Save</button><button class="btn secondary sm" type="button" data-admpause="${c.id}" data-on="${c.active?'0':'1'}">${c.active?'Pause':'Resume'}</button></form></div></div></div>`).join('');}
+const ATS_OF=u=>{for(const [n,rx] of [['workday',/myworkdayjobs\.com/],['greenhouse',/greenhouse\.io/],['lever',/lever\.co/],['smartrecruiters',/smartrecruiters\.com/],['oracle',/oraclecloud\.com\/hcmUI/],['successfactors',/successfactors|sapsf/],['taleo',/taleo\.net/]])if(rx.test(u))return n;return 'page';};
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-admtab],[data-admreload],[data-admopen],[data-admset],[data-admpause]');if(!t)return;const d=t.dataset,A=state.adm;
+ if(d.admtab){A.tab=d.admtab;A.open=null;A.rows=[];admLoad();return;}
+ if('admreload' in d){admLoad();return;}
+ if(d.admopen!==undefined){A.open=d.admopen||null;admPaint();return;}
+ if(d.admset){const {error}=await sb.from('openings').update({status:d.to,reviewed_by:AU.id,reviewed_at:new Date().toISOString()}).eq('id',d.admset);if(error){toast('Couldn’t save: '+error.message);return;}A.rows=A.rows.filter(o=>o.id!==d.admset);if(A.stats&&d.to==='rejected')A.stats.nNew--;admPaint();toast(d.to==='rejected'?'Rejected':d.to==='closed'?'Marked closed':'Moved back to review');return;}
+ if(d.admpause){const {error}=await sb.from('companies').update({active:d.on==='1',status:d.on==='1'?'new':'paused'}).eq('id',+d.admpause);if(error){toast('Couldn’t save');return;}admLoad();return;}});
+document.addEventListener('change',e=>{const f=e.target.closest('[data-admf]');if(!f)return;state.adm[f.dataset.admf]=f.checked;admPaint();});
+document.addEventListener('submit',async e=>{const f=e.target.closest('[data-admform],[data-admco]');if(!f)return;e.preventDefault();const A=state.adm,fd=new FormData(f);
+ if(f.dataset.admco){const u=(fd.get('careers_url')||'').trim();if(u&&!/^https?:\/\//.test(u)){toast('Use a full link starting with https://');return;}
+  const {error}=await sb.from('companies').update({careers_url:u||null,ats:u?ATS_OF(u):null,status:u?'ok':'new',error:null,last_checked:null}).eq('id',+f.dataset.admco);toast(error?'Couldn’t save':'Saved. It will be checked in the next few runs.');if(!error)admLoad();return;}
+ const id=f.dataset.admform,o=A.rows.find(x=>x.id===id),url=(fd.get('url')||'').trim();
+ const row={title:fd.get('title').trim(),location:fd.get('location').trim()||null,kind:fd.get('kind'),paid:fd.get('paid'),closes:fd.get('closes')||null,min_cgpa:fd.get('min_cgpa')?Number(fd.get('min_cgpa')):null,levels:fd.getAll('levels'),courses:fd.getAll('courses'),notes:fd.get('notes').trim()||null,status:'approved',reviewed_by:AU.id,reviewed_at:new Date().toISOString()};
+ if(url){if(!/^https?:\/\//.test(url)){toast('Use a full link starting with https://');return;}row.url=url;}
+ const {error}=await sb.from('openings').update(row).eq('id',id);if(error){toast('Couldn’t save: '+error.message);return;}
+ toast(o.status==='approved'?'Changes saved':'Published to students');if(o.status!=='approved'){A.rows=A.rows.filter(x=>x.id!==id);if(A.stats)A.stats.nNew--;}else Object.assign(o,row);A.open=null;LIVE_LOADED=false;JOBS.splice(0,LIVE_N);LIVE_N=0;loadLiveJobs();admPaint();});
+
+setTimeout(loadLiveJobs,0);
+function render(){persist();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/share':'Share your internship','/admin':'Review openings','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
  if(r==='/internships'){$('#root').innerHTML=internships();}
  else if(r==='/directory'){$('#root').innerHTML=directory();dirRender();}
  else if(r==='/universities'){$('#root').innerHTML=universities();calcUpdate();}
@@ -2108,6 +2211,7 @@ function render(){persist();const r=location.hash.replace('#','')||'/';document.
  else if(r==='/signup'){$('#root').innerHTML=signup();}
  else if(r==='/newpass'){$('#root').innerHTML=`<div class="site">${topnav()}<article class="legal" style="max-width:460px"><h1>Choose a new password</h1><form id="fnp" class="col" style="gap:12px;margin-top:20px"><label class="inp"><input id="np-p" type="password" placeholder="New password (8+ characters)" autocomplete="new-password"></label><label class="inp"><input id="np-p2" type="password" placeholder="Type it again" autocomplete="new-password"></label><div class="ferr" id="np-err"></div><button class="btn primary l block" type="submit">Save new password</button></form></article>${foot()}</div>`;}
  else if(r==='/share'){$('#root').innerHTML=share();}
+ else if(r==='/admin'){$('#root').innerHTML=admin();}
  else if(r==='/privacy'){$('#root').innerHTML=privacy();}
  else if(r==='/terms'){$('#root').innerHTML=terms();}
  else if(r==='calc'){return;}
