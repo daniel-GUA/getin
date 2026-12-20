@@ -337,3 +337,52 @@ alter table public.openings alter column found_url set not null;
 alter table public.openings drop constraint if exists openings_url_key;
 create unique index if not exists openings_found_url_key on public.openings (found_url);
 alter table public.openings add constraint openings_found_url_len check (char_length(found_url) <= 1000);
+-- 13. Certificates for proctored tests passed with no rule breaks and at least 70%.
+--     Only issue_certificate() can create one, and only for the student's own attempt.
+--     Anyone with the code can look one up with get_certificate(), which returns no account details.
+create table if not exists public.certificates (
+  code text primary key check (code ~ '^[A-Z2-9]{8}$'),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  attempt_id uuid not null unique references public.test_attempts(id) on delete cascade,
+  name text not null check (char_length(name) between 2 and 80),
+  test text not null check (char_length(test) between 1 and 40),
+  test_name text not null check (char_length(test_name) between 1 and 80),
+  score int not null,
+  total int not null,
+  percent int not null,
+  issued_at timestamptz not null default now()
+);
+alter table public.certificates enable row level security;
+create policy "students read their own certificates" on public.certificates
+  for select to authenticated using (user_id = (select auth.uid()) or (select public.is_admin()));
+
+create or replace function public.issue_certificate(p_attempt uuid, p_name text, p_test_name text)
+returns text language plpgsql security definer set search_path = public as $$
+declare a public.test_attempts; c text; nm text := btrim(coalesce(p_name, ''));
+begin
+  if auth.uid() is null then raise exception 'Log in first'; end if;
+  select * into a from public.test_attempts where id = p_attempt and user_id = auth.uid();
+  if not found then raise exception 'Result not found'; end if;
+  if a.mode <> 'proctored' or a.status <> 'passed_rules' or a.percent < 70 then
+    raise exception 'Certificates are for proctored tests passed with no rule breaks and 70%% or more';
+  end if;
+  if char_length(nm) < 2 then raise exception 'Add your full name to your profile first'; end if;
+  select code into c from public.certificates where attempt_id = p_attempt;
+  if found then return c; end if;
+  loop
+    c := substr(translate(upper(encode(extensions.gen_random_bytes(12), 'base64')), '+/=01OIL', ''), 1, 8);
+    exit when c ~ '^[A-Z2-9]{8}$' and not exists (select 1 from public.certificates where code = c);
+  end loop;
+  insert into public.certificates (code, user_id, attempt_id, name, test, test_name, score, total, percent)
+  values (c, auth.uid(), a.id, left(nm, 80), a.test, left(btrim(coalesce(p_test_name, a.test)), 80), a.score, a.total, a.percent);
+  return c;
+end $$;
+revoke execute on function public.issue_certificate(uuid, text, text) from public, anon;
+grant execute on function public.issue_certificate(uuid, text, text) to authenticated;
+
+create or replace function public.get_certificate(p_code text)
+returns table (code text, name text, test_name text, score int, total int, percent int, issued_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select code, name, test_name, score, total, percent, issued_at from public.certificates where code = upper(btrim(p_code));
+$$;
+grant execute on function public.get_certificate(text) to anon, authenticated;
