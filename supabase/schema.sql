@@ -805,3 +805,89 @@ returns json language sql stable security definer set search_path = public as $$
   from public.student_profiles sp where sp.handle = lower(btrim(p_handle)) and sp.is_public;
 $$;
 grant execute on function public.get_public_profile(text) to anon, authenticated;
+-- 16. GetIN verifies internship experience. Only admins can change `verified`.
+--     Each entry is keyed company|role|year (lower case). Editing an entry removes its tick.
+alter table public.student_profiles add column if not exists verified jsonb not null default '[]'::jsonb;
+
+create or replace function public.xp_key(e jsonb) returns text language sql immutable as $$
+  select lower(btrim(coalesce(e->>'company', ''))) || '|' || lower(btrim(coalesce(e->>'role', ''))) || '|' || btrim(coalesce(e->>'year', ''));
+$$;
+
+create or replace function public.student_profiles_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    if not public.is_admin() then new.verified := '[]'::jsonb; end if;
+  elsif not public.is_admin() then
+    new.verified := old.verified;
+  end if;
+  -- drop ticks for entries that no longer exist
+  new.verified := coalesce((select jsonb_agg(v) from jsonb_array_elements_text(new.verified) v
+    where v in (select public.xp_key(e) from jsonb_array_elements(new.experience) e)), '[]'::jsonb);
+  return new;
+end $$;
+drop trigger if exists student_profiles_guard on public.student_profiles;
+create trigger student_profiles_guard before insert or update on public.student_profiles
+  for each row execute function public.student_profiles_guard();
+
+-- experience with a verified flag on each entry
+create or replace function public.xp_with_ticks(x jsonb, v jsonb) returns jsonb language sql immutable as $$
+  select coalesce(jsonb_agg(e || jsonb_build_object('verified', v ? public.xp_key(e))), '[]'::jsonb) from jsonb_array_elements(x) e;
+$$;
+
+create or replace function public.admin_experience_queue()
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Admins only'; end if;
+  return coalesce((select json_agg(json_build_object('id', sp.id, 'name', coalesce(nullif(sp.full_name, ''), sp.nickname), 'nickname', sp.nickname,
+      'email', u.email, 'university', sp.university, 'course', sp.course, 'level', sp.level, 'linkedin', sp.linkedin, 'handle', sp.handle,
+      'is_public', sp.is_public, 'mentor_open', sp.mentor_open, 'updated_at', sp.updated_at,
+      'experience', public.xp_with_ticks(sp.experience, sp.verified)) order by sp.updated_at desc)
+    from public.student_profiles sp join auth.users u on u.id = sp.id
+    where jsonb_array_length(sp.experience) > 0), '[]'::json);
+end $$;
+
+create or replace function public.admin_set_verified(p_user uuid, p_key text, p_on boolean)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Admins only'; end if;
+  update public.student_profiles set verified = case
+      when p_on then (select coalesce(jsonb_agg(distinct v), '[]'::jsonb) from (select jsonb_array_elements_text(verified) v union select p_key) s)
+      else (select coalesce(jsonb_agg(v), '[]'::jsonb) from jsonb_array_elements_text(verified) v where v <> p_key) end
+  where id = p_user;
+  if not found then raise exception 'Student not found'; end if;
+end $$;
+revoke execute on function public.admin_experience_queue() from public, anon;
+revoke execute on function public.admin_set_verified(uuid, text, boolean) from public, anon;
+grant execute on function public.admin_experience_queue() to authenticated;
+grant execute on function public.admin_set_verified(uuid, text, boolean) to authenticated;
+
+-- ex-intern list: verified first
+create or replace function public.get_ex_interns(p_company text default null)
+returns table (handle text, name text, nickname text, university text, course text, level text, experience jsonb, sessions int)
+language sql stable security definer set search_path = public as $$
+  select sp.handle, coalesce(nullif(sp.full_name, ''), sp.nickname), sp.nickname, sp.university, sp.course, sp.level,
+    public.xp_with_ticks(sp.experience, sp.verified),
+    (select count(*) from public.peer_requests r where r.to_id = sp.id and r.status = 'done')::int
+  from public.student_profiles sp
+  where sp.is_public and sp.mentor_open and sp.handle is not null and jsonb_array_length(sp.experience) > 0
+    and sp.id is distinct from auth.uid()
+    and (p_company is null or p_company = '' or exists (select 1 from jsonb_array_elements(sp.experience) e where e->>'company' ilike '%' || p_company || '%'))
+  order by jsonb_array_length(sp.verified) > 0 desc, 8 desc, sp.updated_at desc limit 60;
+$$;
+
+create or replace function public.get_public_profile(p_handle text)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'name', coalesce(nullif(sp.full_name, ''), sp.nickname), 'nickname', sp.nickname, 'university', sp.university, 'course', sp.course,
+    'level', sp.level, 'bio', sp.bio, 'skills', sp.skills, 'linkedin', sp.linkedin, 'website', sp.website, 'since', sp.created_at,
+    'experience', public.xp_with_ticks(sp.experience, sp.verified), 'mentor_open', sp.mentor_open, 'is_me', sp.id = auth.uid(),
+    'sessions', (select count(*) from public.peer_requests r where r.to_id = sp.id and r.status = 'done'),
+    'certificates', coalesce((select json_agg(json_build_object('code', c.code, 'test_name', c.test_name, 'percent', c.percent, 'issued_at', c.issued_at) order by c.issued_at desc)
+       from public.certificates c where c.user_id = sp.id), '[]'::json),
+    'best', coalesce((select json_agg(json_build_object('test', b.test, 'percent', b.best) order by b.best desc) from (
+       select t.test, max(t.percent) as best from public.test_attempts t
+       where t.user_id = sp.id and t.mode = 'proctored' and t.status = 'passed_rules' group by 1) b), '[]'::json),
+    'points', coalesce((select x.total from public.points_since(public.period_start('session')) x where x.user_id = sp.id), 0))
+  from public.student_profiles sp where sp.handle = lower(btrim(p_handle)) and sp.is_public;
+$$;

@@ -680,6 +680,9 @@ html,body{overflow-x:clip}
 .pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}.pill.amber{background:#FFF1CC;color:#8A5A00}.pill.green{background:#E6F6EC;color:#1A7F45}.pill.grey{background:#EEE;color:#666}
 #peerform textarea{width:100%;font:inherit;font-size:15px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px var(--hair);padding:12px;resize:vertical}
 @media (max-width:640px){.xprow{grid-template-columns:1fr 1fr 64px}.vs{gap:8px}.vs b{font-size:15px}#exq{width:100%}.phead .search{width:100%!important}}
+.vbadge{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:12px;font-weight:600;color:#1A7F45;margin-top:2px}.vbadge .ms{width:14px;height:14px;fill:#1A7F45;margin:0!important}.vbadge.self{color:var(--text-3);font-weight:500}
+.admgate{max-width:440px;background:var(--surface);border-radius:26px;box-shadow:inset 0 0 0 1px var(--hair);padding:28px;display:flex;flex-direction:column;gap:12px}.admgate h2{font-size:26px;margin:0}.admgate p{font-size:14px;color:var(--text-2);margin:0}.admgate .mono{color:var(--text-3)}.admgate .row{display:flex;gap:8px;flex-wrap:wrap}
+.xpv{display:flex;flex-direction:column;gap:8px;padding:0 18px 16px}.xpvr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}.xpvr>span{flex:1;min-width:200px}.admhint{font-size:13px;color:var(--text-2);margin:0 0 12px;max-width:760px}
 /* ---- admin review ---- */
 .admseg{flex-wrap:wrap;margin-bottom:12px}.admseg button:last-child{margin-left:auto}
 .admstats{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.admstats span{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:14px;padding:8px 12px;font-size:12px;color:var(--text-2);display:flex;flex-direction:column}.admstats b{font-size:18px;color:var(--ink)}
@@ -850,6 +853,7 @@ const ACC={
  async remove(){if(LIVE){const {error}=await sb.rpc('delete_my_account');if(error)sbErr(error);await sb.auth.signOut();AU=null}
   else{const a=accts();delete a[S.session];putAccts(a)}S=blank();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},
  email(){return LIVE?AU?.email:S.session}};
+const xpBadge=x=>x.verified?`<em class="vbadge">${ms('verified')}Verified by GetIN</em>`:`<em class="vbadge self">Self-reported</em>`;
 const initials=n=>n.split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
 const avatar=()=>signedIn()?`<span class="av">${initials(ME.name)}</span>`:`<img src="assets/photos/tolu.jpg" alt="">`;
 const shortCourse=c=>c.replace('Engineering','Eng.').replace('Electrical/Electronics','Elect.');
@@ -918,7 +922,7 @@ function topnav(active){
  const L=[['Internships','#/internships'],['Directory','#/directory'],['Prep','#/prep'],['Mentors','#/mentors'],['Universities','#/universities']];
  return `<nav class="topnav">${lockup()}<div class="links">${L.map(([l,h])=>`<a href="${h}" class="${l===active?'on':''}">${l}</a>`).join('')}</div>
  <div class="navr">${signedIn()?`<a class="btn primary" href="#/internships">Open GetIN ${ms('arrow_forward')}</a>`:`<a class="btn ghost" href="#/signin">Log in</a><a class="btn primary" href="#/signup">Get started</a>`}</div></nav>`;}
-const foot=()=>`<footer class="foot"><div class="l">${lockup()}<span>© 2026 GetIN · Putting you on, every step of the way.</span></div><div class="fl"><a href="#/share">Interned before? Share your experience</a><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a><span class="mono">Listings checked 19 Dec 2026</span></div></footer>`;
+const foot=()=>`<footer class="foot"><div class="l">${lockup()}<span>© 2026 GetIN · Putting you on, every step of the way.</span></div><div class="fl"><a href="#/share">Interned before? Share your experience</a><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a><a href="#/admin">GetIN team</a><span class="mono">Listings checked 19 Dec 2026</span></div></footer>`;
 
 /* Survey figures, read live from the Google Sheet (answer columns only, no emails) */
 let SV={n:67,never:82,conn:71,rate:'2.75'};
@@ -2207,29 +2211,54 @@ async function loadLiveJobs(){if(LIVE_LOADED||!LIVE)return;if(!sb){setTimeout(lo
 
 /* ---------------- Admin: review queue for found openings ---------------- */
 state.adm=state.adm||{tab:'new',eng:true,ng:false,hideMention:false,open:null,rows:[],stats:null,loading:false,isAdmin:null};
-async function admIsAdmin(){if(!(LIVE&&AU&&sb))return false;if(state.adm.isAdmin!==null)return state.adm.isAdmin;const {data}=await sb.rpc('is_admin');state.adm.isAdmin=!!data;return state.adm.isAdmin;}
+async function admIsAdmin(){if(!(LIVE&&AU&&sb))return false;if(state.adm.isAdmin!==null&&state.adm.isAdminFor===AU.id)return state.adm.isAdmin;const id=AU.id,{data}=await sb.rpc('is_admin');state.adm.isAdmin=!!data;state.adm.isAdminFor=id;return state.adm.isAdmin;}
 async function admLoad(){const A=state.adm;A.loading=true;admPaint();
- try{if(A.tab==='companies'){const {data}=await sb.from('companies').select('id,name,domain,sector,careers_url,ats,status,last_checked,error,openings_seen,active').order('status').order('name').limit(1200);A.rows=data||[];}
+ try{if(A.tab==='verify'){const {data,error}=await sb.rpc('admin_experience_queue');A.xp=error?[]:data||[];}
+  else if(A.tab==='companies'){const {data}=await sb.from('companies').select('id,name,domain,sector,careers_url,ats,status,last_checked,error,openings_seen,active').order('status').order('name').limit(1200);A.rows=data||[];}
   else{const st=A.tab==='new'?['new']:A.tab==='approved'?['approved']:['rejected','closed'];
    const {data}=await sb.from('openings').select('id,title,url,location,source,engineering,in_nigeria,status,first_seen,last_seen,gone_at,courses,levels,min_cgpa,closes,paid,kind,notes,company:companies(name,domain,sector)').in('status',st).order('first_seen',{ascending:false}).limit(500);A.rows=data||[];}
   const [{data:cs},{data:runs},{count:nNew}]=await Promise.all([sb.from('companies').select('status'),sb.from('checker_runs').select('started_at,finished_at,checked,found,new_openings,errors,note').order('started_at',{ascending:false}).limit(5),sb.from('openings').select('id',{count:'exact',head:true}).eq('status','new')]);
-  const by={};(cs||[]).forEach(c=>by[c.status]=(by[c.status]||0)+1);A.stats={by,total:(cs||[]).length,runs:runs||[],nNew:nNew||0};}
+  const by={};(cs||[]).forEach(c=>by[c.status]=(by[c.status]||0)+1);A.stats={by,total:(cs||[]).length,runs:runs||[],nNew:nNew||0,nXp:A.xp?A.xp.reduce((n,p)=>n+p.experience.filter(x=>!x.verified).length,0):(A.stats&&A.stats.nXp)||0};}
  catch(e){toast('Couldn’t load the review data');}A.loading=false;admPaint();}
 function admPaint(){const el=document.getElementById('admmain');if(el)el.innerHTML=admPost()+admBody();}
-function admin(){setTimeout(async()=>{const ok=await admIsAdmin();if(!ok){const el=document.getElementById('admmain');if(el)el.innerHTML=`<div class="empty"><b>Admins only</b>${LIVE&&AU?'Your account isn’t an admin. Add it in Supabase (see supabase/schema.sql, step 6).':'<a href="#/signin">Log in</a> with an admin account.'}</div>`;return;}if(state.adm.loading)return;if(state.adm.stats)admPaint();else admLoad();},0);
- return shell('Admin',`<div class="phead"><div><span class="mono">Admin · openings found on company careers pages</span><h1 class="two"><span class="lead">Check it,</span><br>then students see it.</h1></div></div><div id="admmain"><div class="empty"><b>Loading…</b></div></div>`);}
+function admin(){setTimeout(async()=>{const ok=await admIsAdmin();if(!ok){const el=document.getElementById('admmain');if(el)el.innerHTML=admGate();return;}if(state.adm.loading)return;if(state.adm.stats)admPaint();else admLoad();},0);
+ return shell('Admin',`<div class="phead"><div><span class="mono">Admin · GetIN team</span><h1 class="two"><span class="lead">Check it,</span><br>then students see it.</h1></div></div><div id="admmain"><div class="empty"><b>Loading…</b></div></div>`);}
+function admGate(){if(!LIVE)return `<div class="empty"><b>The admin area needs the GetIN database</b>It works on the live site.</div>`;
+ if(AU)return `<div class="admgate"><span class="mono">Signed in as ${esc(ACC.email()||'')}</span><h2>This account isn’t a GetIN admin</h2><p>Ask a GetIN admin to add <b>${esc(ACC.email()||'')}</b>, then refresh this page.</p><div class="row"><button class="btn primary" data-admrecheck>Check again</button><a class="btn secondary" href="#/" data-signout>Sign out</a></div></div>`;
+ return `<form class="admgate" id="fadm" novalidate><span class="mono">GetIN team</span><h2>Admin sign in</h2><p>Use the GetIN account that has admin access.</p>
+ <div class="fld2"><label for="adm-e">Email</label><div class="inp"><input id="adm-e" type="email" autocomplete="username" required></div></div>
+ <div class="fld2"><label for="adm-p">Password</label><div class="inp"><input id="adm-p" type="password" autocomplete="current-password" required></div></div>
+ <div class="ferr" id="adm-err"></div><button class="btn primary l block" type="submit">Sign in</button>
+ <p class="small">No account yet? <a href="#/signup">Create one</a>, then ask a GetIN admin to give it admin access.</p></form>`;}
+document.addEventListener('submit',async e=>{const f=e.target.closest('#fadm');if(!f)return;e.preventDefault();const em=$('#adm-e').value.trim(),pw=$('#adm-p').value,err=$('#adm-err');
+ if(!em.includes('@')){err.textContent='Enter your email.';return;}if(pw.length<8){err.textContent='Passwords are at least 8 characters.';return;}
+ const b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='Signing in…';
+ try{await ACC.signIn(em,pw);hydrate();state.adm.isAdmin=null;state.adm.stats=null;render();}catch(er){b.disabled=false;b.textContent='Sign in';err.textContent=errMsg(er);}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-admrecheck]')){state.adm.isAdmin=null;render();}});
 const ST_L={new:'Not checked yet',ok:'Working',no_careers_page:'No careers page found',needs_browser:'Page needs a full browser',unreachable:'Website unreachable',blocked:'Site blocks automatic checks',error:'Error',paused:'Paused'};
 function admBody(){const A=state.adm,S2=A.stats;
- const tabs=[['new',`To review${S2?` · ${S2.nNew}`:''}`],['approved','Live on GetIN'],['done','Rejected or closed'],['companies','Companies']].map(([k,l])=>`<button class="${A.tab===k?'on':''}" data-admtab="${k}">${l}</button>`).join('');
+ const tabs=[['new',`To review${S2?` · ${S2.nNew}`:''}`],['approved','Live on GetIN'],['done','Rejected or closed'],['companies','Companies'],['verify',`Verify ex-interns${S2&&S2.nXp?` · ${S2.nXp}`:''}`]].map(([k,l])=>`<button class="${A.tab===k?'on':''}" data-admtab="${k}">${l}</button>`).join('');
  const stat=S2?`<div class="admstats">${['ok','new','needs_browser','no_careers_page','unreachable','blocked','error'].filter(k=>S2.by[k]).map(k=>`<span><b>${S2.by[k]}</b>${ST_L[k]}</span>`).join('')}<span><b>${S2.total}</b>Companies watched</span></div>
   <p class="admrun">${S2.runs[0]?`Last check ${new Date(S2.runs[0].started_at).toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}: ${S2.runs[0].checked} companies, ${S2.runs[0].new_openings} new openings. Runs every 5 minutes; each company about every 3 hours.`:'The checker hasn’t run yet.'}</p>`:'';
  let body='';
  if(A.loading)body=`<div class="empty"><b>Loading…</b></div>`;
  else if(A.tab==='companies')body=admCompanies();
+ else if(A.tab==='verify')body=admVerify();
  else{let R=A.rows;if(A.tab==='new'){if(A.eng)R=R.filter(o=>o.engineering);if(A.ng)R=R.filter(o=>o.in_nigeria);if(A.hideMention)R=R.filter(o=>!/#getin-mention$/.test(o.url));}
   body=(A.tab==='new'?`<div class="admfil"><label><input type="checkbox" data-admf="eng" ${A.eng?'checked':''}> Engineering only</label><label><input type="checkbox" data-admf="ng" ${A.ng?'checked':''}> In Nigeria only</label><label><input type="checkbox" data-admf="hideMention" ${A.hideMention?'checked':''}> Hide “page mentions”</label><span>${R.length} shown</span></div>`:'')+
    (R.length?R.map(admRow).join(''):`<div class="empty"><b>Nothing here</b>${A.tab==='new'?'New openings appear here as the checker finds them.':''}</div>`);}
  return `<div class="seg admseg">${tabs}<button data-admreload>${ms('refresh')}Refresh</button></div>${stat}<div class="admlist">${body}</div>`;}
+const xpKey=x=>[String(x.company||'').trim().toLowerCase(),String(x.role||'').trim().toLowerCase(),String(x.year||'').trim()].join('|');
+function admVerify(){const A=state.adm,L=(A.xp||[]).filter(p=>!A.xpOnlyNew||p.experience.some(x=>!x.verified));
+ const head=`<div class="admfil"><label><input type="checkbox" data-admf="xpOnlyNew" ${A.xpOnlyNew?'checked':''}> Only students with unverified entries</label><span>${L.length} students</span></div>
+ <p class="admhint">Check each claim before ticking it: for example an offer or completion letter, a SIWES logbook signed by the company, or a LinkedIn post from the company. Email the student to ask. A tick shows “Verified by GetIN” on their profile. If they edit that entry, the tick is removed.</p>`;
+ if(!L.length)return head+`<div class="empty"><b>Nothing to verify</b>Students who add internship experience to their profile appear here.</div>`;
+ return head+L.map(p=>`<div class="admrow"><div class="admh"><div class="t"><b>${esc(p.name||'')}</b><span>${esc(p.course||'')} · ${esc(p.level||'')} · ${esc(p.university||'')}</span>
+  <span class="m"><a href="mailto:${esc(p.email)}">${esc(p.email)}</a>${p.linkedin?` · <a href="${esc(p.linkedin)}" target="_blank" rel="noopener nofollow">LinkedIn</a>`:''}${p.is_public&&p.handle?` · <a href="#/u/${esc(p.handle)}">Profile</a>`:' · profile not public'}${p.mentor_open?' · takes mock interview requests':''}</span></div></div>
+  <div class="xpv">${p.experience.map(x=>`<div class="xpvr"><span><b>${esc(x.role||'Intern')}</b> · ${esc(x.company)}${x.year?` · ${esc(x.year)}`:''}</span>${x.verified?`<em class="b g">Verified</em><button class="btn secondary sm" data-admver="${p.id}" data-key="${esc(xpKey(x))}" data-on="0">Remove tick</button>`:`<button class="btn primary sm" data-admver="${p.id}" data-key="${esc(xpKey(x))}" data-on="1">${ms('verified')}Verify</button>`}</div>`).join('')}</div></div>`).join('');}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-admver]');if(!t)return;t.disabled=true;
+ const {error}=await sb.rpc('admin_set_verified',{p_user:t.dataset.admver,p_key:t.dataset.key,p_on:t.dataset.on==='1'});
+ if(error){toast(error.message);t.disabled=false;return;}toast(t.dataset.on==='1'?'Verified':'Tick removed');for(const k in PUB)delete PUB[k];admLoad();});
 function admRow(o){const A=state.adm,co=o.company||{},open=A.open===o.id,mention=/#getin-mention$/.test(o.url);
  const badges=[o.source==='feed'?'<em class="b a">From '+esc(co.name||'an opportunity site')+'</em>':'',o.engineering?'<em class="b g">Engineering</em>':'',o.in_nigeria?'<em class="b g">Nigeria</em>':'',mention?'<em class="b a">Page mention</em>':'',o.gone_at&&o.status!=='closed'?'<em class="b r">Not seen since '+fmtD(o.gone_at)+'</em>':''].join('');
  return `<div class="admrow ${open?'open':''}"><div class="admh"><div class="t"><b>${esc(co.name||'')}</b><span>${esc(o.title)}</span><span class="m">${esc(o.location||'Location not stated')} · ${o.source||''} · found ${fmtD(o.first_seen)}</span><span>${badges}</span></div>
@@ -2446,7 +2475,7 @@ function publicProfile(h){h=String(h).toLowerCase().replace(/[^a-z0-9-]/g,'').sl
   ${P.bio?`<p class="bio">${esc(P.bio)}</p>`:''}
   ${P.skills&&P.skills.length?`<div class="skills">${P.skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>`:''}
   ${P.linkedin||P.website?`<div class="plinks">${P.linkedin?`<a href="${esc(P.linkedin)}" target="_blank" rel="noopener nofollow">${ms('north_east')}LinkedIn</a>`:''}${P.website?`<a href="${esc(P.website)}" target="_blank" rel="noopener nofollow">${ms('north_east')}Portfolio</a>`:''}</div>`:''}
-  ${P.experience&&P.experience.length?`<div class="pxp"><span class="mono">Internship experience</span>${P.experience.map(x=>`<div class="xp">${ms('work')}<span><b>${esc(x.role||'Intern')}</b>${esc(x.company)}${x.year?` · ${esc(x.year)}`:''}</span></div>`).join('')}<span class="small">Self-reported${P.sessions?` · ${P.sessions} mock interview${P.sessions>1?'s':''} given on GetIN`:''}</span></div>`:''}
+  ${P.experience&&P.experience.length?`<div class="pxp"><span class="mono">Internship experience</span>${P.experience.map(x=>`<div class="xp">${ms('work')}<span><b>${esc(x.role||'Intern')}</b>${esc(x.company)}${x.year?` · ${esc(x.year)}`:''}${xpBadge(x)}</span></div>`).join('')}${P.sessions?`<span class="small">${P.sessions} mock interview${P.sessions>1?'s':''} given on GetIN</span>`:''}</div>`:''}
   <div class="pgrid"><div><span class="mono">Certificates</span>${P.certificates.length?P.certificates.map(c=>`<a class="pc" href="#/cert/${esc(c.code)}">${ms('workspace_premium')}<span><b>${esc(c.test_name)}</b>${c.percent}% · ${fmtLong(c.issued_at)}</span></a>`).join(''):'<p class="none">No certificates yet.</p>'}</div>
   <div><span class="mono">Best proctored scores</span>${P.best.length?P.best.map(b=>`<div class="pb2"><span>${esc((AKIND[b.test]||{n:b.test}).n)}</span><b>${b.percent}%</b></div>`).join(''):'<p class="none">No proctored tests yet.</p>'}</div></div></div>
   <div class="certacts">${P.mentor_open&&!P.is_me&&P.experience&&P.experience.length?`<button class="btn primary l" data-peerreq="${esc(h)}">${ms('mic')}Request a mini mock interview</button>`:''}<button class="btn secondary l" data-certcopy="${esc(link)}">${ms('content_copy')}Copy link</button><a class="btn secondary l" href="${waLink(link)}" target="_blank" rel="noopener">${ms('ios_share')}Share on WhatsApp</a></div>
@@ -2499,13 +2528,13 @@ state.ex={q:'',list:null,key:null};
 function exPage(){setTimeout(exLoad,0);
  return shell('Mentors',`<div class="phead"><div><span class="mono">Ex-interns · mini mock interviews</span><h1 class="two"><span class="lead">Practise with someone</span><br>who got in.</h1></div>
  <label class="search" style="width:320px">${ms('search')}<input id="exq" placeholder="Search a company, e.g. Shell" value="${esc(state.ex.q)}"></label></div>
- <p style="font-size:15px;color:var(--text-2);max-width:640px;margin:-8px 0 20px">These students interned at the companies you’re applying to and offer short mock interviews. Open a profile and send a request. Experience is self-reported; check their profile and LinkedIn.</p>
+ <p style="font-size:15px;color:var(--text-2);max-width:640px;margin:-8px 0 20px">These students interned at the companies you’re applying to and offer short mock interviews. Open a profile and send a request. Look for “Verified by GetIN”: we’ve checked that internship. Others are self-reported, so check their profile and LinkedIn.</p>
  <div id="exlist">${exList()}</div>
  ${LIVE&&AU?`<p style="font-size:13px;color:var(--text-2);margin-top:20px">Interned somewhere? Add it to <a href="#/profile">your profile</a> and turn on mock interview requests. You earn 25 points for each one you give.</p>`:''}`);}
 function exList(){const L=state.ex.list;if(!LIVE)return `<div class="empty"><b>This needs the GetIN database</b>It works on the live site.</div>`;if(L===null)return `<div class="empty"><b>Loading…</b></div>`;
  if(!L.length)return `<div class="empty"><b>${state.ex.q?`No ex-interns from “${esc(state.ex.q)}” yet`:'No ex-interns yet'}</b>As past interns add their experience, they’ll appear here.</div>`;
  return `<div class="exgrid">${L.map(x=>`<a class="excard" href="#/u/${esc(x.handle)}"><div class="top"><span class="exav">${esc(initials(x.name||"?"))}</span><div><b>${esc(x.name)}</b><span>${esc(shortCourse(x.course||''))} · ${esc(x.level||'')} · ${esc(uShort(x.university))}</span></div></div>
-  ${(x.experience||[]).slice(0,3).map(p=>`<div class="xp">${ms('work')}<span><b>${esc(p.role||'Intern')}</b>${esc(p.company||'')}${p.year?` · ${esc(p.year)}`:''}</span></div>`).join('')}
+  ${(x.experience||[]).slice(0,3).map(p=>`<div class="xp">${ms('work')}<span><b>${esc(p.role||'Intern')}</b>${esc(p.company||'')}${p.year?` · ${esc(p.year)}`:''}${xpBadge(p)}</span></div>`).join('')}
   <span class="ft">${x.sessions?`${x.sessions} mock interview${x.sessions>1?'s':''} given`:'Taking requests'} ${ms('chevron_right')}</span></a>`).join('')}</div>`;}
 let exT=null;
 async function exLoad(){if(!LIVE)return;if(!sb){setTimeout(exLoad,500);return;}const q=state.ex.q.trim();if(state.ex.key===q&&state.ex.list)return;state.ex.key=q;
