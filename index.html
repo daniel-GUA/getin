@@ -310,6 +310,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .drow .co div{min-width:0}
 .drow .co b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drow .co span{font-size:13px;color:var(--text-2)}
+.drow .ver.ok{color:var(--green)}.drow .ver.no{color:var(--text-3);font-weight:400}.ctl{display:flex;flex-direction:column;gap:6px}.cti{display:flex;flex-direction:column}.cti a{color:var(--green);font-weight:500;overflow-wrap:anywhere}.cti a .ms{font-size:14px;vertical-align:-2px}.cti span,.ctnote{font-size:12px;color:var(--text-2)}.ctadd textarea{width:100%;font:inherit;font-size:14px;border:0;box-shadow:inset 0 0 0 1px var(--hair);border-radius:12px;padding:10px;margin:8px 0;resize:vertical}.ctadd .ck{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--text-2)}.ctadd .row{margin-top:8px}.ctadd p{font-size:13px;color:var(--text-2)}
 .drow .area{font-size:14px;color:var(--text-2)}
 .ver{display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--green-dark)}
 .ver .ms{font-size:14px;color:var(--green)}
@@ -1123,31 +1124,31 @@ let ALLDIR=[],DIRSTATES=[],DIRLOAD=false;const DOTS=['#1C7ED6','#C2410C','#0B728
 async function loadDir(){if(DIRLOAD)return;DIRLOAD=true;try{const rs=await Promise.all(['directory-1.json','directory-2.json'].map(f=>fetch(f).then(r=>r.json())));
  ALLDIR=rs.flat().map((d,i)=>({co:d.n,sector:d.k,area:d.c+(d.s&&d.s!==d.c?', '+d.s:''),st:d.s,addr:d.a,dot:DOTS[i%DOTS.length]}));
  const c={};ALLDIR.forEach(d=>c[d.st]=(c[d.st]||0)+1);DIRSTATES=Object.keys(c).sort((a,b)=>c[b]-c[a]);
- DIR.length=0;DIR.push(...ALLDIR);if(location.hash==='#/directory')render();}catch(e){DIRLOAD=false;}}
+ DIR.length=0;DIR.push(...ALLDIR);ctMerge();if(location.hash==='#/directory')render();ctLoad();}catch(e){DIRLOAD=false;}}
 const FREE_DIR=3;
-function visibleDir(){const q=state.dq.trim().toLowerCase();return DIR.filter(d=>(state.area==='All states'||d.st===state.area)&&(state.course==='All courses'||d.sector===state.course)&&(!q||(d.co+' '+d.area+' '+d.sector+' '+(d.addr||'')).toLowerCase().includes(q)));}
+function visibleDir(){const q=state.dq.trim().toLowerCase();return DIR.filter(d=>(state.area==='All states'||d.st===state.area)&&(state.course==='All courses'||d.sector===state.course||d.extra)&&(!state.dmail||(d.ct&&d.ct.length))&&(!q||(d.co+' '+d.area+' '+d.sector+' '+(d.addr||'')).toLowerCase().includes(q)));}
 function directory(){const sel=(o,v,icon)=>`<label class="select">${ms(icon,'l')}<select data-sel="${v}">${o.map(x=>`<option ${x===state[v]?'selected':''}>${x}</option>`).join('')}</select>${ms('expand_more','r')}</label>`;
- return shell('Directory',`<div class="phead"><div><span class="mono">Placement directory · Nigeria and the UK</span><h1 class="two"><span class="lead">505 companies,</span><br>ready for your email.</h1></div>
+ return shell('Directory',`<div class="phead"><div><span class="mono">Placement directory · Nigeria and the UK</span><h1 class="two"><span class="lead">${DIR.length&&DIR[0].st?DIR.length:505} companies,</span><br>ready for your email.</h1></div>
  <span style="display:flex;gap:6px;align-items:center;padding:6px 12px 6px 10px;border-radius:999px;background:var(--ink);color:#fff">${ms('workspace_premium')}<span class="mono" style="color:#fff">Pro</span></span></div>
  <div class="filters"><label class="search dsearch">${ms('search')}<input id="dq" placeholder="Search company or area" value="${esc(state.dq)}"><span class="kbd">⌘K</span></label>
- ${sel(['All states',...DIRSTATES],'area','location_on')}${sel(['All courses','Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Civil Engineering','Computer Engineering','Biomedical Engineering'],'course','bolt')}
+ ${sel(['All states',...DIRSTATES],'area','location_on')}${sel(['All courses','Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Civil Engineering','Computer Engineering','Biomedical Engineering'],'course','bolt')}<button class="chip ${state.dmail?'on':''}" data-dmail>${ms('mail')}With email</button>
  <span class="mono plain count" id="dcount"></span></div>
  <div class="split" style="grid-template-columns:minmax(0,1fr) 380px"><div class="tray table" style="border-radius:26px;padding:4px"><div class="thead"><span class="mono" style="color:var(--text-2)">Company</span><span class="mono" style="color:var(--text-2)">Area</span><span class="mono" style="color:var(--text-2)">Contact</span><span></span></div>
  <div class="list" id="dlist"></div>
- <div class="tray-foot">${ms('lock')}Names and addresses come from a 2023 SIWES placement list. Personal phone numbers are not shown.</div></div>
+ <div class="tray-foot">${ms('lock')}Addresses come from a 2023 SIWES placement list. Emails come from contacts the GetIN team has checked${LIVE&&!AU?': <a href="#/signin">log in</a> to see them':''}. Personal phone numbers are not shown.</div></div>
  <div id="email"></div></div>`);}
-function dirRender(){if(!DIR.length||!DIR[0].st){$('#dcount').textContent='Loading…';$('#dlist').innerHTML='<div class="empty"><b>Loading 505 companies…</b></div>';loadDir();return;}
+function dirRender(){if(LIVE&&(live()?CT.for!==AU.id:CT.for))ctLoad();if(!DIR.length||!DIR[0].st){$('#dcount').textContent='Loading…';$('#dlist').innerHTML='<div class="empty"><b>Loading 505 companies…</b></div>';loadDir();return;}
  const A=visibleDir(),L=state.pro?A:A.slice(0,FREE_DIR);$('#dcount').textContent=`${A.length} of ${DIR.length} companies`;
- $('#dlist').innerHTML=L.length?L.map(d=>{const i=DIR.indexOf(d);return `<div class="drow ${i===state.dsel?'on':''}"><div class="co">${coin(d,'s40')}<div><b>${esc(d.co)}</b><span>${esc(d.sector)}</span></div></div><span class="area">${esc(d.area)}</span><span class="ver">${ms('verified')}Verified</span><button class="btn ${i===state.dsel?'primary':'secondary'}" data-tpl="${i}">Template ${ms('mail')}</button></div>`;}).join('')
+ $('#dlist').innerHTML=L.length?L.map(d=>{const i=DIR.indexOf(d);return `<div class="drow ${i===state.dsel?'on':''}"><div class="co">${coin(d,'s40')}<div><b>${esc(d.co)}</b><span>${esc(d.sector)}</span></div></div><span class="area">${esc(d.area)}</span>${ctCell(d)}<button class="btn ${i===state.dsel?'primary':'secondary'}" data-tpl="${i}">Template ${ms('mail')}</button></div>`;}).join('')
  :`<div class="empty"><b>No companies for ${esc(state.area)} · ${esc(state.course)}</b>Try another state or “All courses”.</div>`;
  if(!state.pro&&A.length>FREE_DIR)$('#dlist').innerHTML+=`<div class="empty dlock">${ms('lock')}<b>${A.length-FREE_DIR} more companies here with Pro</b>Pro unlocks all ${DIR.length} companies and the email template, for ₦5,000 a session.<button class="btn primary" data-upgrade style="margin-top:10px">Upgrade · ₦5,000</button></div>`;
  emailRender();}
-function emailBody(d){return [`Dear HR team,`,`I’m ${ME.name}, a ${ME.level} ${ME.course} student at the ${ME.school}. I’d like to request a six-month internship placement at ${d.co} from January 2027.`,`I’ve attached my CV and SIWES letter. Thank you for your time.`,`Kind regards,\n${ME.name}`];}
+function emailBody(d){const to=ctTo(d);return [`Dear ${to&&to.person?to.person:'HR team'},`,`I’m ${ME.name}, a ${ME.level} ${ME.course} student at the ${ME.school}. I’d like to request a six-month internship placement at ${d.co} from January 2027.`,`I’ve attached my CV and SIWES letter. Thank you for your time.`,`Kind regards,\n${ME.name}`];}
 function emailRender(){const box=$('#email');const d=DIR[state.dsel];if(state.dsel<0||!visibleDir().includes(d)){box.innerHTML='';return;}
  const hl=s=>{let h=esc(s);for(const v of [ME.name,ME.level,ME.course,ME.school,d.co,'January 2027'])h=h.split(esc(v)).join(`<mark>${esc(v)}</mark>`);return h;};
  const b=emailBody(d);
  box.innerHTML=`<div class="email swap"><div class="eh"><div><b>Email template</b><span>Filled in from your profile</span></div><button class="ib" data-close aria-label="Close">${ms('close')}</button></div>
- <div class="fld"><span class="mono">To</span>HR team · ${esc(d.co)}${d.addr?'<br><span style="color:var(--text-2);font-size:13px">'+esc(d.addr)+', '+esc(d.area)+'</span>':''}</div><div class="fld"><span class="mono">Subject</span>Internship placement request, ${esc(shortCourse(ME.course))}</div>
+ ${ctBlock(d)}<div class="fld"><span class="mono">Subject</span>Internship placement request, ${esc(shortCourse(ME.course))}</div>
  <div class="bd">${b.slice(0,3).map(p=>`<p>${hl(p)}</p>`).join('')}<div class="att"><span class="mono">${ms('check')}CV.pdf</span><span class="mono">${ms('check')}SIWES letter.pdf</span></div></div>
  <div class="ea"><button class="btn secondary" data-copy>Copy</button><button class="btn primary" data-mail>Open in Mail ${ms('mail')}</button></div></div>`;}
 
@@ -2347,6 +2348,7 @@ async function admLoad(){const A=state.adm;A.loading=true;admPaint();
  try{if(A.tab==='verify'){const {data,error}=await sb.rpc('admin_experience_queue');A.xp=error?[]:data||[];}
   else if(A.tab==='mentors'){const {data,error}=await sb.rpc('admin_mentors');A.mt=error?{mentors:[],founding:[]}:data;}
   else if(A.tab==='partners'){const {data,error}=await sb.rpc('admin_partner_requests');A.pt=error?[]:data||[];}
+  else if(A.tab==='contacts'){const {data,error}=await sb.from('company_contacts').select('*').order('company');A.ct=error?[]:data||[];}
   else if(A.tab==='companies'){const {data}=await sb.from('companies').select('id,name,domain,sector,careers_url,ats,status,last_checked,error,openings_seen,active').order('status').order('name').limit(1200);A.rows=data||[];}
   else{const st=A.tab==='new'?['new']:A.tab==='approved'?['approved']:['rejected','closed'];
    const {data}=await sb.from('openings').select('id,title,url,location,source,engineering,in_nigeria,status,first_seen,last_seen,gone_at,courses,levels,min_cgpa,opens,closes,paid,kind,notes,company:companies(name,domain,sector)').in('status',st).order('first_seen',{ascending:false}).limit(500);A.rows=data||[];}
@@ -2370,7 +2372,7 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('#fadm');i
 document.addEventListener('click',e=>{if(e.target.closest('[data-admrecheck]')){state.adm.isAdmin=null;render();}});
 const ST_L={new:'Not checked yet',ok:'Working',no_careers_page:'No careers page found',needs_browser:'Page needs a full browser',unreachable:'Website unreachable',blocked:'Site blocks automatic checks',error:'Error',paused:'Paused'};
 function admBody(){const A=state.adm,S2=A.stats;
- const tabs=[['new',`To review${S2?` · ${S2.nNew}`:''}`],['approved','Live on GetIN'],['done','Rejected or closed'],['companies','Companies'],['verify',`Verify ex-interns${S2&&S2.nXp?` · ${S2.nXp}`:''}`],['mentors','Mentors'],['partners','Partners']].map(([k,l])=>`<button class="${A.tab===k?'on':''}" data-admtab="${k}">${l}</button>`).join('');
+ const tabs=[['new',`To review${S2?` · ${S2.nNew}`:''}`],['approved','Live on GetIN'],['done','Rejected or closed'],['companies','Companies'],['verify',`Verify ex-interns${S2&&S2.nXp?` · ${S2.nXp}`:''}`],['mentors','Mentors'],['partners','Partners'],['contacts','Contacts']].map(([k,l])=>`<button class="${A.tab===k?'on':''}" data-admtab="${k}">${l}</button>`).join('');
  const stat=S2?`<div class="admstats">${['ok','new','needs_browser','no_careers_page','unreachable','blocked','error'].filter(k=>S2.by[k]).map(k=>`<span><b>${S2.by[k]}</b>${ST_L[k]}</span>`).join('')}<span><b>${S2.total}</b>Companies watched</span></div>
   <p class="admrun">${S2.runs[0]?`Last check ${new Date(S2.runs[0].started_at).toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}: ${S2.runs[0].checked} companies, ${S2.runs[0].new_openings} new openings. Runs every 5 minutes; each company about every 3 hours.`:'The checker hasn’t run yet.'}</p>`:'';
  let body='';
@@ -2379,6 +2381,7 @@ function admBody(){const A=state.adm,S2=A.stats;
  else if(A.tab==='verify')body=admVerify();
  else if(A.tab==='mentors')body=admMentors();
  else if(A.tab==='partners')body=admPartners();
+ else if(A.tab==='contacts')body=admContacts();
  else{let R=A.rows;if(A.tab==='new'){if(A.eng)R=R.filter(o=>o.engineering);if(A.ng)R=R.filter(o=>o.in_nigeria);if(A.hideMention)R=R.filter(o=>!/#getin-mention$/.test(o.url));}
   body=(A.tab==='new'?`<div class="admfil"><label><input type="checkbox" data-admf="eng" ${A.eng?'checked':''}> Engineering only</label><label><input type="checkbox" data-admf="ng" ${A.ng?'checked':''}> In Nigeria only</label><label><input type="checkbox" data-admf="hideMention" ${A.hideMention?'checked':''}> Hide “page mentions”</label><span>${R.length} shown</span></div>`:'')+
    (R.length?R.map(admRow).join(''):`<div class="empty"><b>Nothing here</b>${A.tab==='new'?'New openings appear here as the checker finds them.':''}</div>`);}
@@ -2758,6 +2761,7 @@ function partnerForm(){const sh=$('#sheet');sh.setAttribute('aria-label','Partne
 function partnerDone(p){$('#sheet').innerHTML=`<div class="hd"><div><span class="mono">Request sent</span><h2 class="two" style="margin-top:8px"><span class="lead">Thank you${p&&p.name?', '+esc(p.name):''}.</span><br>We’ll be in touch soon.</h2></div><button class="ib" data-closem aria-label="Close">${ms('close')}</button></div>
  <p style="font-size:15px;color:var(--text-2)">The GetIN team will email ${p&&p.email?`<b>${esc(p.email)}</b>`:'you'} within two working days to set up a short call about bringing GetIN to ${p&&p.university?esc(p.university):'your university'}.</p>
  ${LIVE?'':'<p class="demo">Demo mode: this request wasn’t sent anywhere.</p>'}<button class="btn primary l block" data-closem>Done</button>`;}
+document.addEventListener('click',e=>{if(e.target.closest('[data-dmail]')){state.dmail=!state.dmail;render();}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-partner]');if(t){e.preventDefault();partnerForm();}});
 document.addEventListener('submit',async e=>{const f=e.target.closest('#fpartner');if(!f)return;e.preventDefault();
  const fd=new FormData(f),g=k=>(fd.get(k)||'').toString().trim(),err=$('#pt-err');err.textContent='';
@@ -3037,6 +3041,63 @@ async function rcRun(){if(RC.running)return;RC.running=true;RC.res={};RC.msg={};
 document.addEventListener('click',e=>{if(e.target.closest('[data-rcgo]'))rcRun();});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#/check'&&RC.stream&&!RC.running)rcStop();});
 
+/* ================= Company contacts (HR and careers emails) for the directory ================= */
+const CT={rows:null,for:null,loading:false};
+const ctKey=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/\(.*?\)/g,' ').replace(/\b(limited|ltd|plc|inc|nigeria|nig|company|co|group)\b/g,' ').replace(/[^a-z0-9]/g,'');
+const CT_KIND={careers:'Careers inbox',hr:'HR inbox',general:'General inbox',person:'Named contact',portal:'Apply online'};
+const NG_STATES=['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara','Abuja'];
+function ctState(loc){const l=String(loc||'');if(!l)return 'Not stated';if(/port harcourt/i.test(l))return 'Rivers';if(/abuja|fct/i.test(l))return 'Abuja';if(/ibadan/i.test(l))return 'Oyo';if(/warri|asaba/i.test(l))return 'Delta';if(/benin city/i.test(l))return 'Edo';if(/ilorin/i.test(l))return 'Kwara';
+ const s=NG_STATES.find(x=>new RegExp('\\b'+x+'\\b','i').test(l));return s||'Outside Nigeria';}
+async function ctLoad(force){if(!live()){if(CT.for){CT.rows=null;CT.for=null;ctMerge();}return;}
+ if(CT.loading||(!force&&CT.for===AU.id&&CT.rows))return;CT.loading=true;
+ try{const {data,error}=await sb.from('company_contacts').select('id,company,email,url,kind,person,role,location,note,is_public').eq('is_public',true).order('company');if(!error){CT.rows=data||[];CT.for=AU.id;}}catch(e){}
+ CT.loading=false;ctMerge();if(location.hash==='#/directory'&&DIR.length&&DIR[0].st)dirRender();}
+function ctMerge(){if(!ALLDIR.length)return;const by={};(CT.rows||[]).forEach(c=>{const k=ctKey(c.company);(by[k]=by[k]||[]).push(c);});
+ const used=new Set(),out=ALLDIR.map(d=>{const k=ctKey(d.co),ct=by[k]||null;if(ct)used.add(k);return {...d,ct};});
+ Object.entries(by).forEach(([k,ct],i)=>{if(used.has(k))return;const loc=(ct.find(c=>c.location)||{}).location||'';out.push({co:ct[0].company,sector:'From GetIN’s contact list',area:loc||'Location not stated',st:ctState(loc),addr:null,dot:DOTS[(ALLDIR.length+i)%DOTS.length],ct,extra:true});});
+ out.sort((a,b)=>(b.ct?1:0)-(a.ct?1:0));
+ const sel=DIR[state.dsel];DIR.length=0;DIR.push(...out);state.dsel=sel?DIR.findIndex(d=>d.co===sel.co):-1;
+ const c={};DIR.forEach(d=>c[d.st]=(c[d.st]||0)+1);DIRSTATES=Object.keys(c).sort((a,b)=>c[b]-c[a]);}
+function ctCell(d){const L=d.ct||[];if(!L.length)return `<span class="ver no">Address only</span>`;const em=L.filter(c=>c.email).length;
+ return `<span class="ver ok">${ms(em?'mail':'north_east')}${em?(em>1?em+' emails':'Email'):'Apply link'}</span>`;}
+function ctTo(d){const L=(d.ct||[]).filter(c=>c.email),pick=L.find(c=>c.kind==='person')||L.find(c=>c.kind==='hr')||L.find(c=>c.kind==='careers')||L[0];return pick||null;}
+function ctBlock(d){const L=d.ct||[];
+ if(!L.length)return `<div class="fld"><span class="mono">To</span>HR team · ${esc(d.co)}${d.addr?'<br><span style="color:var(--text-2);font-size:13px">'+esc(d.addr)+', '+esc(d.area)+'</span>':''}${LIVE&&!AU?'<br><span class="ctnote"><a href="#/signin">Log in</a> to see company emails where GetIN has them.</span>':'<br><span class="ctnote">No email on file yet: send it by post or drop it at the address, or find the HR email on LinkedIn.</span>'}</div>`;
+ return `<div class="fld"><span class="mono">To</span><div class="ctl">${L.map(c=>`<div class="cti">${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url.replace(/^https?:\/\//,'').slice(0,48))}${ms('north_east')}</a>`}<span>${esc(CT_KIND[c.kind]||'')}${c.person?' · '+esc(c.person):''}${c.role?' · '+esc(c.role):''}${c.note?' · '+esc(c.note):''}</span></div>`).join('')}</div>
+ ${d.addr?`<span style="color:var(--text-2);font-size:13px">${esc(d.addr)}, ${esc(d.area)}</span>`:''}</div>`;}
+
+/* Admin: contacts tab */
+const CT_HELP='Paste rows from a sheet: company, email or apply link, contact name, role, location. One company per line; columns separated by tabs (straight from Google Sheets) or commas.';
+function ctGuessKind(email,url,person){if(url&&!email)return 'portal';if(person)return 'person';const l=(email||'').split('@')[0].toLowerCase();
+ if(/career|job|recruit|talent|vacanc|intern/.test(l))return 'careers';if(/^hr|human|people|personnel/.test(l))return 'hr';
+ if(/^(info|contact|enquir|hello|admin|office|mail)/.test(l))return 'general';
+ return /[a-z][._][a-z]/.test(l)||(l.length>=10&&!/\d/.test(l))?'person':'general';}
+function ctParse(txt){const out=[],bad=[];String(txt||'').split(/\r?\n/).forEach((line,i)=>{if(!line.trim())return;const p=(line.includes('\t')?line.split('\t'):line.split(',')).map(x=>x.trim().replace(/[.,;]+$/,''));
+ const company=p[0],v=p[1]||'';if(!company||company.length<2||/^company/i.test(company)){if(company&&!/^company/i.test(company))bad.push(i+1);return;}
+ const email=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?v:null,url=!email&&/^https?:\/\//.test(v)?v:null;if(!email&&!url){bad.push(i+1);return;}
+ const person=(p[2]||'').replace(/^ceo\s*-\s*/i,'')||null;out.push({company,email,url,person,role:p[3]||(/^ceo/i.test(p[2]||'')?'CEO':null),location:p[4]||null,kind:ctGuessKind(email,url,person)});});return {rows:out,bad};}
+function admContacts(){const A=state.adm,L=(A.ct||[]).filter(c=>!A.ctq||(c.company+' '+(c.email||'')+' '+(c.person||'')).toLowerCase().includes(A.ctq.toLowerCase()));
+ return `<div class="admpost ctadd"><div class="h">${ms('mail')}<b>Add HR and careers emails</b></div><p>${CT_HELP}</p>
+ <textarea id="ctpaste" rows="5" placeholder="Shell Nigeria	careers@shell.com&#10;Crestech Engineering	hr@crestechengineering.com	Monisola Olalere	HR manager	Lagos"></textarea>
+ <label class="ck"><input type="checkbox" id="ctpub" checked> Publish company inboxes to students straight away (named staff emails stay hidden until you publish them one by one)</label>
+ <div class="row"><button class="btn primary" data-ctadd>Add contacts</button></div></div>
+ <div class="admfil"><input id="ctq" placeholder="Search contacts" value="${esc(A.ctq||'')}" style="height:36px;border-radius:10px;border:0;box-shadow:inset 0 0 0 1px var(--hair);padding:0 12px;min-width:240px"><span>${(A.ct||[]).length} contacts · ${(A.ct||[]).filter(c=>c.is_public).length} shown to students</span></div>
+ <p class="admhint">Students see published contacts in the Directory. Only publish a named person’s email if they’ve agreed to be contacted by students; otherwise publish the company’s careers or HR inbox.</p>
+ ${L.length?L.map(c=>`<div class="admrow"><div class="admh"><div class="t"><b>${esc(c.company)}</b><span>${c.email?esc(c.email):`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url)}</a>`}</span><span class="m">${esc(CT_KIND[c.kind]||c.kind)}${c.person?' · '+esc(c.person):''}${c.role?' · '+esc(c.role):''}${c.location?' · '+esc(c.location):''}${c.source?' · from '+esc(c.source):''}</span>${c.note?`<span class="m">${esc(c.note)}</span>`:''}<span><em class="b ${c.is_public?'g':'a'}">${c.is_public?'Shown to students':'Hidden'}</em></span></div>
+  <div class="admact"><button class="btn ${c.is_public?'secondary':'primary'} sm" data-ctpub="${c.id}" data-on="${c.is_public?0:1}">${c.is_public?'Hide':'Publish'}</button><button class="btn secondary sm" data-ctdel="${c.id}">Delete</button></div></div></div>`).join('')
+ :'<div class="empty"><b>No contacts yet</b>Paste a list above.</div>'}`;}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-ctadd],[data-ctpub],[data-ctdel]');if(!t)return;const A=state.adm;
+ if('ctadd' in t.dataset){const {rows,bad}=ctParse($('#ctpaste').value);if(!rows.length){toast(bad.length?'Couldn’t read those lines: each needs a company and an email or link':'Paste at least one line');return;}
+  const pub=$('#ctpub').checked;t.disabled=true;t.textContent='Adding…';let ok=0,dup=0,err=0;
+  for(const r of rows){const {error}=await sb.from('company_contacts').insert({...r,is_public:pub&&r.kind!=='person',source:'Admin paste',note:r.kind==='person'?'Named staff email: publish only with their OK':null});
+   if(!error)ok++;else if(error.code==='23505')dup++;else err++;}
+  toast(`${ok} added${dup?`, ${dup} already there`:''}${err?`, ${err} couldn’t be saved`:''}${bad.length?`, ${bad.length} line${bad.length>1?'s':''} skipped (line ${bad.slice(0,5).join(', ')})`:''}`);CT.for=null;admLoad();return;}
+ if(t.dataset.ctpub){const on=t.dataset.on==='1',c=(A.ct||[]).find(x=>x.id===+t.dataset.ctpub);
+  if(on&&c&&c.kind==='person'&&!confirm(`Publish ${c.person||'this person'}’s own email to students? Only do this if they’ve agreed.`))return;
+  const {error}=await sb.from('company_contacts').update({is_public:on,updated_at:new Date().toISOString()}).eq('id',+t.dataset.ctpub);if(error){toast(error.message);return;}if(c)c.is_public=on;CT.for=null;admPaint();toast(on?'Shown to students':'Hidden');return;}
+ if(t.dataset.ctdel){if(!confirm('Delete this contact?'))return;const {error}=await sb.from('company_contacts').delete().eq('id',+t.dataset.ctdel);if(error){toast(error.message);return;}A.ct=(A.ct||[]).filter(x=>x.id!==+t.dataset.ctdel);CT.for=null;admPaint();toast('Deleted');}});
+document.addEventListener('input',e=>{if(e.target.id==='ctq'){state.adm.ctq=e.target.value;const p=e.target.selectionStart;admPaint();const i=$('#ctq');if(i){i.focus();i.setSelectionRange(p,p);}}});
+
 /* ---- Test-day guides: how each company's test is run, from invitations past candidates received (summarised by GetIN) ---- */
 const DRAGNET=['You’ll get an email with your login and a link to install Dragnet’s secure browser (Windows 10 or later, or Mac). Remove any older version first, and if your antivirus blocks it, pause the antivirus.','Take Dragnet’s practice test well before test day.','Use a laptop or desktop with a working webcam and microphone. Windows must be activated. Phones and tablets aren’t allowed.','Have a valid ID ready (student ID, passport, national ID or driver’s licence). Photos and video are taken to check it’s you.','You’ll show your room on camera (a 360° scan). No phone, books, notes, headphones or physical calculator in view: use the on-screen calculator.','Allow at least 60 to 90 minutes in a quiet, well-lit room, with about 500 MB of data.','The timer is at the top right. Question numbers turn green when answered and stay red when not.','Don’t leave the computer once you start.','Usually one attempt in six months. Impersonation leads to a permanent ban, and using prepared notes to a five-year ban from all Dragnet tests.'];
 const TESTDAY=[
@@ -3122,7 +3183,7 @@ document.addEventListener('click',e=>{
  if(t.hasAttribute('data-close')){state.dsel=-1;dirRender();return;}
  const d=DIR[state.dsel];
  if(t.hasAttribute('data-copy')){const txt='Subject: Internship placement request, '+shortCourse(ME.course)+'\n\n'+emailBody(d).join('\n\n');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Email copied'),()=>toast('Copy isn’t allowed in this browser'));return;}
- if(t.hasAttribute('data-mail')){location.href='mailto:?subject='+encodeURIComponent('Internship placement request, '+shortCourse(ME.course))+'&body='+encodeURIComponent(emailBody(d).join('\n\n'));return;}
+ if(t.hasAttribute('data-mail')){const to=ctTo(d);location.href='mailto:'+(to?to.email:'')+'?subject='+encodeURIComponent('Internship placement request, '+shortCourse(ME.course))+'&body='+encodeURIComponent(emailBody(d).join('\n\n'));return;}
 });
 document.addEventListener('change',async e=>{
  if(e.target.name==='quote'){const b=$('#shnamebox');if(b)b.style.display=e.target.value==='yes'?'':'none';return;}

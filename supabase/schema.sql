@@ -1517,3 +1517,33 @@ alter function public.slot_code(timestamptz) set search_path = public;
 alter table public.openings add column if not exists opens date;
 alter table public.openings drop constraint if exists openings_dates_check;
 alter table public.openings add constraint openings_dates_check check (opens is null or closes is null or opens <= closes);
+
+-- ==== Company contacts (HR and careers emails shown in the Directory) ====
+create table if not exists public.company_contacts (
+  id bigint generated always as identity primary key,
+  company text not null check (char_length(btrim(company)) between 2 and 120),
+  email text check (email is null or (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' and char_length(email) <= 160)),
+  url text check (url is null or (url ~ '^https?://' and char_length(url) <= 600)),
+  kind text not null default 'general' check (kind in ('careers','hr','general','person','portal')),
+  person text check (char_length(person) <= 80),
+  role text check (char_length(role) <= 80),
+  location text check (char_length(location) <= 120),
+  note text check (char_length(note) <= 300),
+  is_public boolean not null default false,
+  source text check (char_length(source) <= 80),
+  added_by uuid default auth.uid() references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (email is not null or url is not null)
+);
+create unique index if not exists company_contacts_uniq on public.company_contacts (lower(btrim(company)), lower(coalesce(email, url)));
+alter table public.company_contacts enable row level security;
+drop policy if exists "signed-in students read published contacts" on public.company_contacts;
+drop policy if exists "admins add contacts" on public.company_contacts;
+drop policy if exists "admins edit contacts" on public.company_contacts;
+drop policy if exists "admins delete contacts" on public.company_contacts;
+create policy "signed-in students read published contacts" on public.company_contacts
+  for select to authenticated using (is_public or (select public.is_admin()));
+create policy "admins add contacts" on public.company_contacts for insert to authenticated with check ((select public.is_admin()));
+create policy "admins edit contacts" on public.company_contacts for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "admins delete contacts" on public.company_contacts for delete to authenticated using ((select public.is_admin()));
