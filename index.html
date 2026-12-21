@@ -678,7 +678,7 @@ html,body{overflow-x:clip}
 .prq{background:var(--surface);border-radius:20px;box-shadow:inset 0 0 0 1px var(--hair);padding:16px 18px;display:flex;flex-direction:column;gap:8px}.prq .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.prq .h>div{display:flex;flex-direction:column}.prq .h span{font-size:13px;color:var(--text-2)}.prq .h a{color:inherit}
 .prq p{font-size:14px;margin:0}.prq .note{color:var(--text-2)}.prq .ok{display:flex;gap:8px;align-items:flex-start;color:var(--text)}.prq .ok .ms{width:18px;height:18px;fill:#1A7F45;flex:none;margin-top:2px}.prq .row{display:flex;gap:8px;flex-wrap:wrap}.prreply{display:flex;flex-direction:column;gap:8px}
 .pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}.pill.amber{background:#FFF1CC;color:#8A5A00}.pill.green{background:#E6F6EC;color:#1A7F45}.pill.grey{background:#EEE;color:#666}
-#peerform textarea{width:100%;font:inherit;font-size:15px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px var(--hair);padding:12px;resize:vertical}
+#peerform textarea,#fpartner textarea,#bookform textarea,#mdform textarea{width:100%;font:inherit;font-size:15px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px var(--hair);padding:12px;resize:vertical}
 @media (max-width:640px){.xprow{grid-template-columns:1fr 1fr 64px}.vs{gap:8px}.vs b{font-size:15px}#exq{width:100%}.phead .search{width:100%!important}}
 .vbadge{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:12px;font-weight:600;color:#1A7F45;margin-top:2px}.vbadge .ms{width:14px;height:14px;fill:#1A7F45;margin:0!important}.vbadge.self{color:var(--text-3);font-weight:500}
 .admgate{max-width:440px;background:var(--surface);border-radius:26px;box-shadow:inset 0 0 0 1px var(--hair);padding:28px;display:flex;flex-direction:column;gap:12px}.admgate h2{font-size:26px;margin:0}.admgate p{font-size:14px;color:var(--text-2);margin:0}.admgate .mono{color:var(--text-3)}.admgate .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -719,6 +719,32 @@ html,body{overflow-x:clip}
 .prwarn{display:flex;gap:10px;align-items:center;background:var(--rose);color:var(--rose-ink);border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.45}.prwarn .ms{flex:none;font-size:20px}.prwarn span{flex:1}.prwarn.soft{background:var(--apricot);color:var(--apricot-ink)}
 .prres{display:flex;gap:12px;border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.5}.prres .ms{flex:none;font-size:24px}.prres.bad{background:var(--rose);color:var(--rose-ink)}.prres.ok{background:var(--green-tint);color:var(--green)}.prres p{margin-top:4px;color:inherit;opacity:.9}.prres ul{margin:8px 0 0 18px;font-family:var(--mono);font-size:12px}
 @media (max-width:700px){#prcam{width:96px;bottom:84px;right:10px}.prprev{width:100%;height:180px}}
+/* ---- notifications, partner form, mentor sign-up, test-day check ---- */
+.mewrap{display:flex;align-items:center;gap:4px}.mewrap .me{flex:1;min-width:0}
+.nbell{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--text-2);transition:background .2s}.nbell:hover{background:rgba(0,0,0,.05)}.nbell .ms{font-size:22px}
+.nbell.ib{color:inherit}.nbell .n{position:absolute;top:4px;right:3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#D93025;color:#fff;font:600 10px/17px var(--mono);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--canvas)}
+.ntpanel{position:fixed;left:16px;bottom:84px;width:380px;max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--surface);border-radius:24px;box-shadow:var(--shadow-float),inset 0 0 0 1px var(--hair);z-index:70;overflow:hidden}
+.nth{display:flex;align-items:center;gap:10px;padding:16px 16px 10px 20px}.nth b{font-size:16px;margin-right:auto}.nth .lnk{font-size:13px;color:var(--green);font-weight:500}
+.ntl{overflow:auto;padding:0 8px 8px}.nte{font-size:14px;color:var(--text-2);padding:12px 12px 18px}
+.nti{display:flex;gap:12px;padding:12px;border-radius:16px;color:inherit;text-decoration:none}.nti:hover{background:var(--canvas)}.nti .ic{width:34px;height:34px;border-radius:50%;background:var(--canvas);display:grid;place-items:center;flex:none;color:var(--text-2)}.nti .ic .ms{font-size:18px}
+.nti .t{display:flex;flex-direction:column;gap:2px;min-width:0}.nti .t b{font-size:14px;font-weight:500}.nti .t span{font-size:13px;color:var(--text-2);overflow-wrap:anywhere}.nti .t em{font-style:normal;font-size:12px;color:var(--text-3)}
+.nti.un .t b{font-weight:700}.nti.un .ic{background:var(--green-tint);color:var(--green)}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+.mbio{font-size:13px;color:var(--text-2);line-height:1.5;margin:-4px 0 0}
+.bk.ses .t{gap:4px}.bk.ses .pill{align-self:flex-start;margin-top:2px}.bk .rep{font-size:12px;color:var(--text-2);overflow-wrap:anywhere}.bk .rep a{color:var(--green)}
+.mdintro .row,.mdform .row,.box .row{display:flex;gap:8px;flex-wrap:wrap}
+.mdform{gap:14px}.mdslots{border:0;padding:0;margin:0}.mdslots legend{font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:8px}
+.mdgrid{display:grid;grid-template-columns:44px repeat(5,1fr);gap:6px;align-items:center;max-width:460px}.mdgrid .th{font-family:var(--mono);font-size:11px;color:var(--text-2);text-align:center}.mdgrid .td{font-size:13px;font-weight:500}
+.mdc{display:block;cursor:pointer}.mdc input{position:absolute;opacity:0;pointer-events:none}.mdc i{display:block;height:34px;border-radius:10px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--hair);transition:background .15s}
+.mdc input:checked+i{background:var(--green);box-shadow:none}.mdc input:focus-visible+i{outline:2px solid var(--ink);outline-offset:2px}
+.msact{display:flex;flex-direction:column;gap:8px}
+.admpt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.admpt .select{min-width:150px}.admpt .inp{flex:1;min-width:200px}
+.rcbox{gap:16px}.rclist{display:flex;flex-direction:column;gap:2px}
+.rcrow{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-top:1px solid var(--hair)}.rcrow:first-child{border-top:0}.rcrow .ic{width:32px;height:32px;border-radius:50%;background:var(--canvas);display:grid;place-items:center;flex:none;color:var(--text-3)}.rcrow .ic .ms{font-size:18px}
+.rcrow>div{display:flex;flex-direction:column;gap:2px}.rcrow b{font-size:15px}.rcrow span{font-size:13px;color:var(--text-2);line-height:1.5}
+.rcrow.ok .ic{background:var(--green-tint);color:var(--green)}.rcrow.warn .ic{background:var(--apricot);color:var(--apricot-ink)}.rcrow.bad .ic{background:var(--rose);color:var(--rose-ink)}.rcrow.run .ic{color:var(--ink)}
+.rcsum{background:var(--apricot);color:var(--apricot-ink)}
+@media (max-width:700px){.side .mewrap{flex:none;gap:0}.side .nbell{width:36px;height:36px}.ntpanel{left:8px;right:8px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom))}.mdgrid{grid-template-columns:38px repeat(5,1fr);gap:4px}}
 /* ---- aptitude tests ---- */
 .ahome{gap:18px}.ah{font-size:26px;letter-spacing:-.03em;margin-top:6px}.asub{color:var(--text-2);font-size:14px;max-width:620px;margin-top:6px}
 .agrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -1013,7 +1039,7 @@ function universities(){const {s,p,u}=state.calc;return `<div class="site">${top
  <span class="eyebrow"><i></i><span class="mono">For universities · partner programme</span></span>
  <h1 class="two"><span class="lead">Fund career support.</span><br>Place more students.</h1>
  <p class="lede" style="font-size:19px;color:var(--text-2);max-width:600px">GetIN shares revenue with every partner faculty, and gives your career office a live view of sign-ups, applications and placements.</p>
- <div class="ctas"><button class="btn primary l" data-toast="We’ll reach out within two working days">Partner with GetIN ${ms('arrow_forward')}</button><button class="btn secondary l" onclick="document.getElementById('calc').scrollIntoView({behavior:'smooth'})">Try the calculator</button></div>
+ <div class="ctas"><button class="btn primary l" data-partner>Partner with GetIN ${ms('arrow_forward')}</button><button class="btn secondary l" onclick="document.getElementById('calc').scrollIntoView({behavior:'smooth'})">Try the calculator</button></div>
 </section>
 <section class="block" id="calc">
  <span class="mono">Revenue calculator</span>
@@ -1043,7 +1069,7 @@ function universities(){const {s,p,u}=state.calc;return `<div class="site">${top
   <div class="card"><div class="mini lilac" style="flex-direction:column;align-items:stretch;justify-content:center;gap:6px"><div class="officerow">${ms('check_circle')}SIWES letters<span class="mono">Sent automatically</span></div><div class="officerow">${ms('check_circle')}Placement list<span class="mono">Updated weekly</span></div></div><h3>Less pressure on your career office</h3><p>SIWES letters and placement lists, handled.</p></div>
  </div>
 </section>
-<section class="block"><div class="ctaband"><h2 class="two"><span class="lead">UNILORIN Engineering is first.</span><br>Your faculty could be next.</h2><button class="btn primary l" data-toast="We’ll reach out within two working days">Partner with GetIN ${ms('arrow_forward')}</button></div></section>
+<section class="block"><div class="ctaband"><h2 class="two"><span class="lead">UNILORIN Engineering is first.</span><br>Your faculty could be next.</h2><button class="btn primary l" data-partner>Partner with GetIN ${ms('arrow_forward')}</button></div></section>
 ${foot()}</div>`;}
 function slider(k,label,min,max,step,val,fmt,mn,mx){return `<div class="sl"><div class="h"><span>${label}</span><span class="v" id="v-${k}">${fmt(val)}</span></div>
  <input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}"><div class="mm"><span class="mono">${mn}</span><span class="mono">${mx}</span></div></div>`;}
@@ -1057,7 +1083,7 @@ function shell(active,inner){
  const N=[['home','Home','#/'],['work','Internships','#/internships'],['apartment','Directory','#/directory','pro'],['quiz','Prep','#/prep'],['groups','Mentors','#/mentors'],['star','Rankings','#/rankings'],['check_circle','Applied','#/applied',String(APPS.length)]];
  return `<div class="app"><aside class="side">${lockup()}<nav class="nav">${N.map(([i,l,h,t])=>`<a href="${h}" class="${l===active?'on':''}${l==='Rankings'?' nrk':''}">${ms(i)}${l}${t==='pro'?'<em class="protag">PRO</em>':t?`<em class="mono plain">${t}</em>`:''}</a>`).join('')}</nav>
  <div class="procard ${state.pro?'on':''}">${guil(224,150,14,.14)}<span class="e"><i></i><span class="mono">${state.pro?'Pro · until 31 Jul':'GetIN Pro'}</span></span><p>${state.pro?'Everything is unlocked this session.':'Past questions, mentors and 500+ companies.'}</p>${state.pro?'<a class="btn secondary block" href="#/prep">Open Prep</a>':'<button class="btn secondary block" data-upgrade>Upgrade · ₦5,000</button>'}</div>
- <div class="me" data-me>${avatar()}<div style="flex:1;min-width:0"><b>${signedIn()?esc(ME.name):'Sample profile'}</b><span>${signedIn()?shortCourse(ME.course)+' · '+ME.level:'Sign in to use yours'}</span></div>${ms('expand_more','grey')}</div></aside>
+ <div class="mewrap"><div class="me" data-me>${avatar()}<div style="flex:1;min-width:0"><b>${signedIn()?esc(ME.name):'Sample profile'}</b><span>${signedIn()?shortCourse(ME.course)+' · '+ME.level:'Sign in to use yours'}</span></div>${ms('expand_more','grey')}</div>${ntBell()}</div></aside>
  <main class="panel">${inner}</main></div>`;}
 
 function visibleJobs(){const q=state.q.trim().toLowerCase();return JOBS.filter(j=>{
@@ -1066,7 +1092,7 @@ function visibleJobs(){const q=state.q.trim().toLowerCase();return JOBS.filter(j
 function internships(){const open=JOBS.filter(j=>j.status==='open').length;
  const F=[['all','All',JOBS.length],['open','Open now',open],['qualify','I qualify',signedIn()?JOBS.filter(qualifies).length:JOBS.length],['saved','Saved',state.saved.size],['paid','Paid',JOBS.filter(j=>j.paid).length]];
  return shell('Internships',`<div class="phead"><div><span class="mono">Internships · ${LIVE_N?`${LIVE_N} found by GetIN · checked ${fmtD(LIVE_CHECKED||Date.now())}`:'checked 20 Dec 2026'}</span><h1 class="two"><span class="lead">${signedIn()?JOBS.filter(qualifies).length+' internships fit you,':JOBS.length+' internships,'}</span><br>${open} open now.</h1></div>
- <div style="display:flex;gap:8px;align-items:center"><label class="search" style="width:320px">${ms('search')}<input id="q" placeholder="Search companies or roles" value="${esc(state.q)}"><span class="kbd">⌘K</span></label>${WA_CHANNEL?`<a class="btn secondary wabtn" href="${WA_CHANNEL}" target="_blank" rel="noopener">${ms('notifications')}Alerts on WhatsApp</a>`:`<button class="ib" data-toast="You’re all caught up">${ms('notifications')}</button>`}</div></div>
+ <div style="display:flex;gap:8px;align-items:center"><label class="search" style="width:320px">${ms('search')}<input id="q" placeholder="Search companies or roles" value="${esc(state.q)}"><span class="kbd">⌘K</span></label>${WA_CHANNEL?`<a class="btn secondary wabtn" href="${WA_CHANNEL}" target="_blank" rel="noopener">${ms('notifications')}Alerts on WhatsApp</a>`:(LIVE&&AU?ntBell('ib'):`<button class="ib" data-toast="You’re all caught up">${ms('notifications')}</button>`)}</div></div>
  <div class="chips">${F.map(([k,l,n])=>`<button class="chip ${state.filter===k?'on':''}" data-filter="${k}">${l}<sup>${n}</sup></button>`).join('')}</div>
  <div class="split"><div><div class="tray" style="border-radius:26px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Company and role</span><span class="mono" style="color:var(--text-2)">Status</span></div>
   <div class="list" id="jlist">${jobRows()}</div>
@@ -1751,7 +1777,7 @@ function prSetup(){const A=state.apt,K=AKIND[A.kind];
  <p>If you break a rule, it is flagged straight away. You can still finish, but the attempt will be marked <b>not successful</b>, as in real proctored tests.</p></div>
  ${needHome()?`<div class="prios">${ms('error')}<div><b>${isIOS()?'On iPhone, open GetIN from your Home Screen':'This browser can’t run full screen'}</b><p>${isIOS()?'iPhone browsers can’t lock a website to full screen, so proctored tests run from GetIN on your Home Screen. It opens full screen with no tabs, and leaving it is still flagged.':'Proctored tests need full screen. Open GetIN in Chrome or Edge, or add it to your Home Screen and open it from there.'}</p>${isIOS()?`<ol><li>In Safari, tap the Share button.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open GetIN from your Home Screen and sign in.</li><li>Go to Prep → Aptitude test → Proctored · 1 hr.</li></ol>`:''}<p>Or use a laptop or Android phone. The 40-minute practice exam works here as it is.</p></div></div>`:''}
  <div class="prpriv">${ms('shield')}<span>Your video and sound stay on your device. GetIN does not record, save or upload them. The face check also runs on your device; only the flags and your score are saved.</span></div>
- <div class="prmedia"><div id="prprev" class="prprev"><span>${ms('person')}</span></div><div style="flex:1;display:flex;flex-direction:column;gap:10px"><button class="btn secondary" data-prmedia>Check camera and microphone</button><p id="prmsg" class="prmsg">Your browser will ask for permission.</p><p id="prface" class="prmsg"></p></div></div>
+ <div class="prmedia"><div id="prprev" class="prprev"><span>${ms('person')}</span></div><div style="flex:1;display:flex;flex-direction:column;gap:10px"><button class="btn secondary" data-prmedia>Check camera and microphone</button><p id="prmsg" class="prmsg">Your browser will ask for permission.</p><p class="prmsg">Not sure your setup is ready? <a href="#/check">Run the 1-minute test-day check</a> first.</p><p id="prface" class="prmsg"></p></div></div>
  <label class="prag"><input type="checkbox" data-pragree ${A.agree?'checked':''}> I’ve read the rules and I’m ready to start.</label>
  <button class="btn primary l" data-prgo disabled>Start proctored test ${ms('arrow_forward')}</button></div>${aFoot}`;}
 
@@ -1855,7 +1881,7 @@ function aClick(e){
 document.addEventListener('click',aClick,true);
 setInterval(()=>{const A=state.apt;if(!A||A.view!=='run'||A.mode!=='timed')return;const el=document.getElementById('aclock');const l=aLeft();if(el)el.innerHTML=ms('timer')+mmss(l),el.classList.toggle('low',l<=60);if(l<=0){aFinish();if(location.hash.startsWith('#/prep'))rerenderPrep();}},1000);
 
-function prepSide(){return (state.prepTab==='mock'?exLink():rkLink()+mtLink())+prepSide0();}
+function prepSide(){return (state.prepTab==='mock'?exLink():rcLink()+rkLink()+mtLink())+prepSide0();}
 const mtLink=()=>`<a class="rklink alt" href="#/match">${ms('groups')}<span><b>Department match</b>Take on a student from another school</span>${ms('chevron_right')}</a>`;
 const exLink=()=>`<a class="rklink alt" href="#/exinterns">${ms('work')}<span><b>Practise with an ex-intern</b>Request a mini mock interview</span>${ms('chevron_right')}</a>`;
 const rkLink=()=>`<a class="rklink" href="#/rankings">${ms('star')}<span><b>Rankings</b>Every test and mock interview earns you points</span>${ms('chevron_right')}</a>`;
@@ -2109,14 +2135,6 @@ function mock(){const M=state.mk;return M.stage==='q'?mockQ():M.stage==='sum'?mo
 function mTimerStart(){clearInterval(MTICK);const M=state.mk;if(!M.timer||M.stage!=='q')return;const id=M.qs[M.i],lim=id==='custom'?150:MKQ[id].lim;M.t0=M.t0||Date.now();
  MTICK=setInterval(()=>{const el=document.getElementById('mtimer');if(!el){clearInterval(MTICK);return;}const left=Math.max(0,lim-Math.floor((Date.now()-M.t0)/1000));el.textContent=left?mmss(left):'Time’s up. Wrap up your answer.';el.classList.toggle('late',left<=15);},500);}
 
-function mentorsList(){
- const F=[['all','All'],['cv','CV reviews'],['int','Tests and interviews'],['siwes','SIWES letters']];
- const L=MENTORS.filter(m=>state.mcat==='all'||m.cat===state.mcat);
- return `<div class="chips" style="margin:0 0 16px">${F.map(([k,l])=>`<button class="chip ${state.mcat===k?'on':''}" data-mcat="${k}">${l}</button>`).join('')}</div>
- <div class="split r380"><div class="tray" style="border-radius:32px;padding:4px"><div class="mgrid">${L.map(mcard).join('')}</div><div class="tray-foot">${ms('verified')}Mentors are past interns who have agreed to help GetIN students.</div></div>
- <div class="col"><div class="tray" style="border-radius:28px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Your sessions</span><span class="mono plain">${state.bookings.length} booked</span></div><div class="col" style="gap:4px" id="bks">${bookings()}</div>
- <div class="tray-foot">${ms('schedule')}Sessions are 45 minutes on video. Cancel up to 2 hours before.</div></div>
- ${state.pro?'':`<div class="box" style="background:var(--green-tint);box-shadow:none"><h3>Your partner-school session is free</h3><p style="font-size:13px;color:var(--text-2)">UNILORIN engineers get one free session. Pro gives you unlimited bookings for the session.</p><button class="btn primary" style="margin-top:10px;align-self:flex-start" data-upgrade>Get Pro · ₦5,000</button></div>`}</div></div>`;}
 function mentors(){const T=[['list','Mentors','group'],['cv','CV review','description'],['kit','Application kit','checklist']],t=state.mtab||'list';
  const H={list:['Learn from people','who got in.','Mentors · each mentor confirms their own times'],cv:['Make your CV','impossible to skip.','CV review · checked in your browser, never uploaded'],kit:['Send the right documents,','the right way.','Application kit · letters, checklists and templates']}[t];
  return shell('Mentors',`<div class="phead"><div><span class="mono">${H[2]}</span><h1 class="two"><span class="lead">${H[0]}</span><br>${H[1]}</h1></div><div class="seg">${T.map(([k,l,i])=>`<button class="${t===k?'on':''}" data-mtab="${k}">${ms(i)}${l}</button>`).join('')}</div></div>
@@ -2190,13 +2208,6 @@ function kitView(){const j=state.kj||'shell',L=kitLetters(),tab=state.klt||'cove
  ${tab==='cover'&&!state.pro?`<div class="empty dlock">${ms('lock')}<b>The cover letter builder is part of Pro</b>The SIWES request and follow-up email are free.<button class="btn primary" data-upgrade style="margin-top:10px">Upgrade · ₦5,000</button></div>`:`<textarea class="cvta letter" id="kitout" readonly>${esc(L[tab])}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn primary" data-kcopy>${ms('content_copy')}Copy</button>${tab!=='siwes'?`<a class="btn secondary" href="mailto:?subject=${encodeURIComponent(tab==='follow'?L.follow.split('\n')[0].replace('Subject: ',''):'Application: '+(JOBS.find(x=>x.id===j)||{}).role)}&body=${encodeURIComponent(L[tab].replace(/^Subject:.*\n\n/,''))}">${ms('mail')}Open in email</a>`:''}</div>`}</div></div>
  <div class="col"><div class="box"><h3>Document checklist</h3><p style="font-size:13px;color:var(--text-2)">Tick each one as you get it ready.</p><div class="cvlist">${KIT_DOCS.map(([d,h],k)=>`<label class="cvi kitc ${done[k]?'ok':''}"><input type="checkbox" data-kdoc="${k}" ${done[k]?'checked':''}><div><b>${d}</b><span>${h}</span></div></label>`).join('')}</div></div>
  <div class="box"><h3>Before you press submit</h3><div class="cvlist">${['Read the official page again: deadline, eligibility and documents','CV checked (use the CV review tab)','Every file is a PDF with your name in the file name','Practised the aptitude test and a mock interview','Never pay anyone to “secure” an internship'].map(x=>`<div class="cvi">${ms('check')}<div><span>${x}</span></div></div>`).join('')}</div></div></div></div>`;}
-function mcard(m){const taken=state.bookings.filter(b=>b.m===m.id).map(b=>b.s);const sel=state.slot[m.id];
- return `<div class="mcard"><div class="hd"><span class="ph">${mface(m)}</span><div><h3>${m.n}</h3><div class="sub">${m.r}</div><div class="meta"><span class="focus ${m.fc}">${m.f}</span></div></div></div>
- <div><span class="mono" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Suggest a time</span><span class="mono plain" style="color:var(--text-2)">New on GetIN</span></span><div class="slots">${SLOTS.map(([d,n,t],k)=>`<button class="slot ${sel===k?'on':''}" data-slot="${m.id}:${k}" ${taken.includes(k)?'disabled':''}><span class="d">${d} ${n}</span>${t}</button>`).join('')}</div></div>
- <div class="ft"><span class="mono plain">45 min · video</span><button class="btn ${sel!==undefined?'primary':'secondary'}" data-book="${m.id}" ${sel===undefined?'disabled':''}>${taken.length&&sel===undefined?'Requested':'Request session'}</button></div></div>`;}
-function bookings(){if(!state.bookings.length)return `<div class="empty" style="background:var(--surface);border-radius:20px;padding:28px 16px"><b>No sessions yet</b>Pick a time on any mentor to book one.</div>`;
- return state.bookings.map((b,k)=>{const m=MENTORS.find(x=>x.id===b.m),[d,n,t]=SLOTS[b.s];return `<div class="bk swap"><span class="cal"><span class="m">Dec</span><b>${n}</b><span class="w">${d}</span></span><div class="t"><b>${m.n}</b><span>${t} · ${m.f}</span></div><button class="x" data-cancel="${k}" aria-label="Cancel">${ms('close')}</button></div>`;}).join('');}
-
 function applied(){
  const n=APPS.length,cnt=ST.map((_,k)=>APPS.filter(a=>state.stage[a.id]>=k).length);
  const iv=APPS.filter(a=>state.stage[a.id]===2).length,of=cnt[3];
@@ -2334,6 +2345,8 @@ state.adm=state.adm||{tab:'new',eng:true,ng:false,hideMention:false,open:null,ro
 async function admIsAdmin(){if(!(LIVE&&AU&&sb))return false;if(state.adm.isAdmin!==null&&state.adm.isAdminFor===AU.id)return state.adm.isAdmin;const id=AU.id,{data}=await sb.rpc('is_admin');state.adm.isAdmin=!!data;state.adm.isAdminFor=id;return state.adm.isAdmin;}
 async function admLoad(){const A=state.adm;A.loading=true;admPaint();
  try{if(A.tab==='verify'){const {data,error}=await sb.rpc('admin_experience_queue');A.xp=error?[]:data||[];}
+  else if(A.tab==='mentors'){const {data,error}=await sb.rpc('admin_mentors');A.mt=error?{mentors:[],founding:[]}:data;}
+  else if(A.tab==='partners'){const {data,error}=await sb.rpc('admin_partner_requests');A.pt=error?[]:data||[];}
   else if(A.tab==='companies'){const {data}=await sb.from('companies').select('id,name,domain,sector,careers_url,ats,status,last_checked,error,openings_seen,active').order('status').order('name').limit(1200);A.rows=data||[];}
   else{const st=A.tab==='new'?['new']:A.tab==='approved'?['approved']:['rejected','closed'];
    const {data}=await sb.from('openings').select('id,title,url,location,source,engineering,in_nigeria,status,first_seen,last_seen,gone_at,courses,levels,min_cgpa,closes,paid,kind,notes,company:companies(name,domain,sector)').in('status',st).order('first_seen',{ascending:false}).limit(500);A.rows=data||[];}
@@ -2357,13 +2370,15 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('#fadm');i
 document.addEventListener('click',e=>{if(e.target.closest('[data-admrecheck]')){state.adm.isAdmin=null;render();}});
 const ST_L={new:'Not checked yet',ok:'Working',no_careers_page:'No careers page found',needs_browser:'Page needs a full browser',unreachable:'Website unreachable',blocked:'Site blocks automatic checks',error:'Error',paused:'Paused'};
 function admBody(){const A=state.adm,S2=A.stats;
- const tabs=[['new',`To review${S2?` · ${S2.nNew}`:''}`],['approved','Live on GetIN'],['done','Rejected or closed'],['companies','Companies'],['verify',`Verify ex-interns${S2&&S2.nXp?` · ${S2.nXp}`:''}`]].map(([k,l])=>`<button class="${A.tab===k?'on':''}" data-admtab="${k}">${l}</button>`).join('');
+ const tabs=[['new',`To review${S2?` · ${S2.nNew}`:''}`],['approved','Live on GetIN'],['done','Rejected or closed'],['companies','Companies'],['verify',`Verify ex-interns${S2&&S2.nXp?` · ${S2.nXp}`:''}`],['mentors','Mentors'],['partners','Partners']].map(([k,l])=>`<button class="${A.tab===k?'on':''}" data-admtab="${k}">${l}</button>`).join('');
  const stat=S2?`<div class="admstats">${['ok','new','needs_browser','no_careers_page','unreachable','blocked','error'].filter(k=>S2.by[k]).map(k=>`<span><b>${S2.by[k]}</b>${ST_L[k]}</span>`).join('')}<span><b>${S2.total}</b>Companies watched</span></div>
   <p class="admrun">${S2.runs[0]?`Last check ${new Date(S2.runs[0].started_at).toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}: ${S2.runs[0].checked} companies, ${S2.runs[0].new_openings} new openings. Runs every 5 minutes; each company about every 3 hours.`:'The checker hasn’t run yet.'}</p>`:'';
  let body='';
  if(A.loading)body=`<div class="empty"><b>Loading…</b></div>`;
  else if(A.tab==='companies')body=admCompanies();
  else if(A.tab==='verify')body=admVerify();
+ else if(A.tab==='mentors')body=admMentors();
+ else if(A.tab==='partners')body=admPartners();
  else{let R=A.rows;if(A.tab==='new'){if(A.eng)R=R.filter(o=>o.engineering);if(A.ng)R=R.filter(o=>o.in_nigeria);if(A.hideMention)R=R.filter(o=>!/#getin-mention$/.test(o.url));}
   body=(A.tab==='new'?`<div class="admfil"><label><input type="checkbox" data-admf="eng" ${A.eng?'checked':''}> Engineering only</label><label><input type="checkbox" data-admf="ng" ${A.ng?'checked':''}> In Nigeria only</label><label><input type="checkbox" data-admf="hideMention" ${A.hideMention?'checked':''}> Hide “page mentions”</label><span>${R.length} shown</span></div>`:'')+
    (R.length?R.map(admRow).join(''):`<div class="empty"><b>Nothing here</b>${A.tab==='new'?'New openings appear here as the checker finds them.':''}</div>`);}
@@ -2578,12 +2593,14 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('#profform
  if(row.mentor_open&&!row.experience.length){err.textContent='Add at least one internship to take mock interview requests.';return;}
  if(row.nickname.length<2){err.textContent='Choose a nickname of at least 2 characters.';return;}
  if(/[<>]/.test(row.nickname)){err.textContent='Nicknames can’t contain < or >.';return;}
+ if(isRude(row.nickname)){err.textContent=RUDE_MSG;return;}
+ if(row.handle&&isRude(row.handle.replace(/-/g,' '))){err.textContent='Please choose a different profile link.';return;}
  if(row.is_public&&(!row.handle||row.handle.length<3)){err.textContent='Choose a profile link of at least 3 letters or numbers.';return;}
  if(row.linkedin&&!/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(row.linkedin)){err.textContent='Use your full LinkedIn link, starting with https://www.linkedin.com/';return;}
  if(row.website&&!/^https:\/\//.test(row.website)){err.textContent='Use a full link starting with https://';return;}
  const b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='Saving…';
  const {error}=await sb.from('student_profiles').upsert(row);b.disabled=false;b.textContent='Save profile';
- if(error){err.textContent=error.code==='23505'?(/handle/.test(error.message||'')?'That profile link is taken. Try another.':'That nickname is taken. Try another.'):'Couldn’t save: '+(error.message||'try again');return;}
+ if(error){err.textContent=/NICKNAME_NOT_ALLOWED/.test(error.message||'')?RUDE_MSG:/HANDLE_NOT_ALLOWED/.test(error.message||'')?'Please choose a different profile link.':error.code==='23505'?(/handle/.test(error.message||'')?'That profile link is taken. Try another.':'That nickname is taken. Try another.'):'Couldn’t save: '+(error.message||'try again');return;}
  PROF={...(PROF||{}),...row};state.rk.key='';toast('Profile saved');profLoad();});
 
 /* ---- Public profile ---- */
@@ -2708,6 +2725,313 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-prdo
  if(!done&&!confirm('Cancel this request?'))return;
  const {error}=await sb.rpc('update_peer_request',{p_id:+(t.dataset.prdone||t.dataset.prcancel),p_action:done?'done':'cancel'});if(error){toast(error.message);return;}toast(done?'+10 points. Thanks for practising.':'Cancelled');prLoad();});
 
+/* ================= Nickname filter (the database runs the same check) ================= */
+const RUDE_SUB=['fuck','fuk','fck','fvck','phuck','bullshit','shithead','dipshit','bitch','cunt','nigger','nigga','faggot','whore','slut','pussy','asshole','bastard','motherf','rapist','porn','penis','vagina','wanker','retard','ashawo','werey','oloshi','olosho','dickhead','bollock','twat','boobs','horny','getinteam','getinadmin','getinsupport','moderator'];
+const RUDE_WORD=new Set(['shit','shits','shitty','shite','ass','arse','dick','cock','tit','tits','sex','ode','mugu','mumu','olodo','ewu','fool','idiot','stupid','dumb','hoe','fag','cum','admin','getin','support','staff','nude','prick']);
+function isRude(t){if(!t||!String(t).trim())return false;const map={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s','!':'i','|':'i'};
+ const s=String(t).toLowerCase().replace(/[013457@$!|]/g,c=>map[c]),sq=s.replace(/[^a-z]/g,''),sq2=sq.replace(/(.)\1+/g,'$1');
+ if(RUDE_SUB.some(w=>sq.includes(w)||sq2.includes(w)))return true;
+ return s.replace(/[^a-z]+/g,' ').trim().split(' ').some(w=>RUDE_WORD.has(w)||RUDE_WORD.has(w.replace(/(.)\1+/g,'$1')));}
+const RUDE_MSG='Please choose a different nickname. Nicknames can’t include rude words, or names like “Admin” or “GetIN”.';
+
+/* ================= Partner with GetIN ================= */
+function partnerForm(){const sh=$('#sheet');sh.setAttribute('aria-label','Partner with GetIN');
+ sh.innerHTML=`<div class="hd"><div><span class="mono">For universities · partner programme</span><h2 class="two" style="margin-top:8px"><span class="lead">Partner with GetIN.</span><br>We’ll reply within two working days.</h2></div><button class="ib" data-closem aria-label="Close">${ms('close')}</button></div>
+ <form id="fpartner" class="col" style="gap:12px" novalidate>
+ <div class="two-c"><div class="fld2"><label for="pt-n">Your name</label><div class="inp"><input id="pt-n" name="name" maxlength="80" autocomplete="name" required></div></div>
+ <div class="fld2"><label for="pt-r">Your role</label><label class="select f"><select id="pt-r" name="role">${['Dean or Associate Dean','Head of Department','SIWES or industrial training coordinator','Careers or student affairs office','Lecturer','Student association leader','Other'].map(x=>`<option>${x}</option>`).join('')}</select>${ms('expand_more','r')}</label></div></div>
+ <div class="two-c"><div class="fld2"><label for="pt-u">University</label><div class="inp"><input id="pt-u" name="university" maxlength="120" list="pt-unis" required></div><datalist id="pt-unis">${UNIS.filter(u=>!/^Other/.test(u)).map(u=>`<option value="${u}">`).join('')}</datalist></div>
+ <div class="fld2"><label for="pt-f">Faculty or department</label><div class="inp"><input id="pt-f" name="faculty" maxlength="120" placeholder="e.g. Faculty of Engineering"></div></div></div>
+ <div class="two-c"><div class="fld2"><label for="pt-e">Email</label><div class="inp"><input id="pt-e" name="email" type="email" maxlength="120" autocomplete="email" required></div></div>
+ <div class="fld2"><label for="pt-p">Phone or WhatsApp (optional)</label><div class="inp"><input id="pt-p" name="phone" maxlength="30" autocomplete="tel" inputmode="tel"></div></div></div>
+ <div class="fld2"><label for="pt-s">About how many students? (optional)</label><div class="inp"><input id="pt-s" name="students" inputmode="numeric" maxlength="7" placeholder="e.g. 2,000"></div></div>
+ <div class="fld2"><label for="pt-m">Anything we should know? (optional)</label><textarea id="pt-m" name="message" maxlength="1000" rows="3" placeholder="e.g. a good time to meet, or which departments to start with"></textarea></div>
+ <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+ <div class="ferr" id="pt-err" role="alert"></div><button class="btn primary l block" type="submit">Send request ${ms('arrow_forward')}</button>
+ <p class="small" style="color:var(--text-3)">We use these details only to contact you about a partnership. See the <a href="#/privacy" data-closem>privacy policy</a>.</p></form>`;
+ $('#scrim').classList.add('open');setTimeout(()=>{const i=$('#pt-n');if(i)i.focus();},60);}
+function partnerDone(p){$('#sheet').innerHTML=`<div class="hd"><div><span class="mono">Request sent</span><h2 class="two" style="margin-top:8px"><span class="lead">Thank you${p&&p.name?', '+esc(p.name):''}.</span><br>We’ll be in touch soon.</h2></div><button class="ib" data-closem aria-label="Close">${ms('close')}</button></div>
+ <p style="font-size:15px;color:var(--text-2)">The GetIN team will email ${p&&p.email?`<b>${esc(p.email)}</b>`:'you'} within two working days to set up a short call about bringing GetIN to ${p&&p.university?esc(p.university):'your university'}.</p>
+ ${LIVE?'':'<p class="demo">Demo mode: this request wasn’t sent anywhere.</p>'}<button class="btn primary l block" data-closem>Done</button>`;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-partner]');if(t){e.preventDefault();partnerForm();}});
+document.addEventListener('submit',async e=>{const f=e.target.closest('#fpartner');if(!f)return;e.preventDefault();
+ const fd=new FormData(f),g=k=>(fd.get(k)||'').toString().trim(),err=$('#pt-err');err.textContent='';
+ if(g('website')){partnerDone(null);return;}
+ if(g('name').length<2){err.textContent='Add your name.';return;}
+ if(g('university').length<2){err.textContent='Add your university.';return;}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g('email'))){err.textContent='That email address doesn’t look right.';return;}
+ const p={name:g('name'),role:g('role'),university:g('university'),faculty:g('faculty'),email:g('email'),phone:g('phone'),students:g('students').replace(/\D/g,'').slice(0,6),message:g('message')};
+ const b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='Sending…';
+ if(LIVE){if(!sb){b.disabled=false;b.innerHTML='Send request '+ms('arrow_forward');err.textContent=ERR.network;return;}
+  const {error}=await sb.rpc('submit_partner_request',{p});
+  if(error){b.disabled=false;b.innerHTML='Send request '+ms('arrow_forward');err.textContent=/fetch|network/i.test(error.message||'')?ERR.network:(error.message||'Couldn’t send. Try again.');return;}}
+ partnerDone(p);});
+
+/* ================= In-app notifications ================= */
+const NT={unread:0,items:null,for:null};
+const NTI={peer_request:'mic',peer_accepted:'check_circle',peer_declined:'error',peer_cancelled:'close',session_request:'calendar_month',session_confirmed:'check_circle',session_declined:'error',session_cancelled:'close',
+ mentor_applied:'groups',mentor_approved:'verified',mentor_rejected:'error',verified:'verified',match_joined:'groups',match_done:'star',partner_request:'apartment',founding_session:'calendar_month'};
+function ntBell(cls){if(!LIVE||!AU)return '';const n=NT.unread;return `<button class="nbell ${cls||''}" data-nbell aria-label="Notifications${n?`, ${n} unread`:''}">${ms('notifications')}<i class="n"${n?'':' hidden'}>${n>9?'9+':n}</i></button>`;}
+async function ntLoad(){if(!live())return;try{const {data,error}=await sb.rpc('my_notifications',{p_limit:30});if(!error&&data){NT.unread=+data.unread||0;NT.items=data.items||[];ntPaint();}}catch(e){}}
+function ntPaint(){const n=NT.unread;document.querySelectorAll('.nbell').forEach(b=>{b.setAttribute('aria-label','Notifications'+(n?`, ${n} unread`:''));const i=b.querySelector('.n');if(i){i.hidden=!n;i.textContent=n>9?'9+':n;}});
+ const p=document.getElementById('ntpanel');if(p)p.innerHTML=ntPanel();}
+const ago=d=>{const s=(Date.now()-new Date(d))/1000;return s<60?'Just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':s<604800?Math.floor(s/86400)+' d ago':new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'});};
+function ntPanel(){const L=NT.items;
+ return `<div class="nth"><b>Notifications</b>${NT.unread?'<button class="lnk" data-ntall>Mark all as read</button>':''}<button class="ib sm" data-ntclose aria-label="Close">${ms('close')}</button></div>
+ <div class="ntl">${L===null?'<p class="nte">Loading…</p>':L.length?L.map(n=>`<a class="nti${n.read?'':' un'}" href="${esc(n.link||'#/')}" data-ntid="${n.id}"><span class="ic">${ms(NTI[n.kind]||'notifications')}</span><span class="t"><b>${esc(n.title)}</b>${n.body?`<span>${esc(n.body)}</span>`:''}<em>${ago(n.at)}</em></span></a>`).join('')
+  :'<p class="nte">You’re all caught up. Replies to your requests, mentor bookings and match results show up here.</p>'}</div>`;}
+function ntClose(){const p=document.getElementById('ntpanel');if(p)p.remove();}
+function ntToggle(){if(document.getElementById('ntpanel')){ntClose();return;}const p=document.createElement('div');p.id='ntpanel';p.className='ntpanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','Notifications');p.innerHTML=ntPanel();document.body.appendChild(p);ntLoad();}
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-nbell]')){e.preventDefault();e.stopPropagation();ntToggle();return;}
+ if(e.target.closest('[data-ntclose]')){ntClose();return;}
+ if(e.target.closest('[data-ntall]')){NT.items=(NT.items||[]).map(n=>({...n,read:true}));NT.unread=0;ntPaint();if(live())await sb.rpc('mark_notifications_read',{p_ids:null});return;}
+ const it=e.target.closest('[data-ntid]');if(it){const id=+it.dataset.ntid,n=(NT.items||[]).find(x=>x.id===id);if(n&&!n.read){n.read=true;NT.unread=Math.max(0,NT.unread-1);ntPaint();if(live())sb.rpc('mark_notifications_read',{p_ids:[id]});}ntClose();return;}
+ if(document.getElementById('ntpanel')&&!e.target.closest('#ntpanel'))ntClose();},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')ntClose();});
+function ntAfterRender(){if(live()){if(NT.for!==AU.id){NT.for=AU.id;NT.items=null;NT.unread=0;ntLoad();}}else if(NT.for){NT.for=null;NT.items=null;NT.unread=0;ntClose();}}
+setInterval(()=>{if(live()&&document.visibilityState==='visible')ntLoad();},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&live())ntLoad();});
+
+/* ================= Mentors: weekly times, booking and sessions ================= */
+// Weekly times in Lagos time: "day-HH:MM", 0 = Sunday. Founding mentors' requests are arranged by the GetIN team.
+const FOUND_SLOTS=['6-10:00','0-17:00','1-16:00','3-18:00','4-19:00'];
+const MCATF={cv:['CV and profile reviews','sky'],int:['Tests and interviews','apricot'],siwes:['Applications and SIWES letters','mint']};
+const MT={real:null,taken:{},sess:null,me:undefined,loading:false};
+const lagos=(ms,o)=>new Date(ms).toLocaleString('en-GB',{timeZone:'Africa/Lagos',...o});
+const tLabel=ms=>{const h=+lagos(ms,{hour:'numeric',hour12:false})%24,m=+lagos(ms,{minute:'numeric'});return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?'am':'pm');};
+const dLabel=ms=>lagos(ms,{weekday:'short',day:'numeric'}).replace(',','');
+const fullSlot=ms=>`${lagos(ms,{weekday:'short',day:'numeric',month:'short'})}, ${tLabel(ms)}`;
+function nextSlots(codes,n){const out=[],now=Date.now(),L=new Date(now+3600e3);
+ for(let k=0;k<22&&out.length<40;k++){const Y=L.getUTCFullYear(),M=L.getUTCMonth(),D=L.getUTCDate()+k,dow=new Date(Date.UTC(Y,M,D)).getUTCDay();
+  (codes||[]).forEach(c=>{const [d,t]=c.split('-'),[hh,mm]=t.split(':').map(Number);if(+d!==dow)return;const at=Date.UTC(Y,M,D,hh,mm)-3600e3;if(at>now+2*3600e3&&at<now+21*86400e3)out.push(at);});}
+ return out.sort((a,b)=>a-b).slice(0,n);}
+const slotText=c=>{const [d,t]=c.split('-'),[h,m]=t.split(':').map(Number);return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][+d]+' '+((h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?'am':'pm'));};
+function realMentor(r){const cat=MCATF[r.cat]?r.cat:'int',ini=(r.name||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+ return {id:r.id,key:r.id,real:true,n:r.name,ini,img:null,dot:'#0B6E4F',r:`Ex-${r.company} intern${r.year?' ('+r.year+')':''}${r.course?' · '+shortCourse(r.course):''}${r.university?', '+uShort(r.university):''}`,
+  f:r.focus||MCATF[cat][0],fc:MCATF[cat][1],cat,codes:r.slots||[],linkedin:r.linkedin,bio:r.bio};}
+function allMentors(){return [...MENTORS.map(m=>({...m,key:m.id,codes:FOUND_SLOTS})),...(MT.real||[]).map(realMentor)];}
+async function mntLoad(force){if(!LIVE||!sb||MT.loading)return;if(MT.real&&!force&&(!live()||MT.sess))return;MT.loading=true;
+ try{const [a,b]=await Promise.all([sb.rpc('list_mentors'),live()?sb.rpc('my_sessions'):Promise.resolve({data:null})]);
+  if(a.data){MT.real=a.data.mentors||[];MT.taken=a.data.taken||{};}if(b.data)MT.sess=b.data;}catch(e){}
+ MT.loading=false;if(location.hash==='#/mentors'&&(state.mtab||'list')==='list')render();if(location.hash==='#/mentor')mdPaint();}
+function upcoming(){if(live()&&MT.sess)return (MT.sess.mine||[]).filter(s=>['requested','confirmed'].includes(s.status)&&new Date(s.slot_at)>Date.now());
+ return state.bookings.filter(b=>b.at?b.at>Date.now():true);}
+function mcard(m){const slots=nextSlots(m.codes,6),taken=new Set([...(MT.taken[m.key]||[]).map(x=>+new Date(x)),...state.bookings.filter(b=>b.m===m.key&&b.at).map(b=>b.at)]),sel=state.slot[m.key];
+ const mine=upcoming().some(s=>(s.mentor_id||s.mentor_key||s.m)===m.key);
+ return `<div class="mcard"><div class="hd"><span class="ph">${mface(m)}</span><div><h3>${esc(m.n)}</h3><div class="sub">${esc(m.r)}</div><div class="meta"><span class="focus ${m.fc}">${esc(m.f)}</span></div></div></div>
+ ${m.bio?`<p class="mbio">${esc(m.bio)}</p>`:''}
+ <div><span class="mono" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Pick a time</span><span class="mono plain" style="color:var(--text-2)">${m.real?(m.linkedin?`<a href="${esc(m.linkedin)}" target="_blank" rel="noopener nofollow">LinkedIn</a>`:'GetIN mentor'):'Arranged by GetIN'}</span></span>
+ <div class="slots">${slots.length?slots.map(at=>`<button class="slot ${sel===at?'on':''}" data-slot="${m.key}|${at}" ${taken.has(at)?'disabled':''}><span class="d">${dLabel(at)}</span>${tLabel(at)}</button>`).join(''):'<p class="small">No times in the next three weeks.</p>'}</div></div>
+ <div class="ft"><span class="mono plain">45 min · video</span><button class="btn ${sel!==undefined?'primary':'secondary'}" data-book="${m.key}" ${sel===undefined?'disabled':''}>${mine&&sel===undefined?'Requested':'Request session'}</button></div></div>`;}
+const SST={requested:['Waiting for the mentor','amber'],confirmed:['Confirmed','green'],declined:['Declined','grey'],cancelled:['Cancelled','grey'],done:['Done','green']};
+const linkify=t=>esc(t).replace(/(https:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener nofollow">$1</a>');
+function bookings(){
+ if(live()&&MT.sess){const L=(MT.sess.mine||[]).filter(s=>new Date(s.slot_at)>Date.now()-86400e3||s.status==='requested').slice(0,8);
+  if(!L.length)return `<div class="empty" style="background:var(--surface);border-radius:20px;padding:28px 16px"><b>No sessions yet</b>Pick a time on any mentor to book one.</div>`;
+  return L.map(s=>{const at=+new Date(s.slot_at),fm=MENTORS.find(x=>x.id===s.mentor_key),nm=s.mentor_name||(fm&&fm.n)||'Mentor',st=SST[s.status]||[s.status,'grey'];
+   return `<div class="bk swap ses"><span class="cal"><span class="m">${lagos(at,{month:'short'})}</span><b>${lagos(at,{day:'numeric'})}</b><span class="w">${lagos(at,{weekday:'short'})}</span></span><div class="t"><b>${esc(nm)}</b><span>${tLabel(at)}${s.topic?' · '+esc(s.topic):''}</span><span class="pill ${st[1]}">${st[0]}</span>${s.reply&&s.status!=='cancelled'?`<span class="rep">${linkify(s.reply)}</span>`:''}</div>${['requested','confirmed'].includes(s.status)&&at>Date.now()?`<button class="x" data-scancel="${s.id}" aria-label="Cancel">${ms('close')}</button>`:''}</div>`;}).join('');}
+ if(!state.bookings.length)return `<div class="empty" style="background:var(--surface);border-radius:20px;padding:28px 16px"><b>No sessions yet</b>Pick a time on any mentor to book one.</div>`;
+ return state.bookings.map((b,k)=>{const m=allMentors().find(x=>x.key===b.m)||MENTORS[0],at=b.at||nextSlots(FOUND_SLOTS,6)[2]||Date.now();
+  return `<div class="bk swap"><span class="cal"><span class="m">${lagos(at,{month:'short'})}</span><b>${lagos(at,{day:'numeric'})}</b><span class="w">${lagos(at,{weekday:'short'})}</span></span><div class="t"><b>${esc(m.n)}</b><span>${tLabel(at)} · ${esc(m.f)}</span></div><button class="x" data-cancel="${k}" aria-label="Cancel">${ms('close')}</button></div>`;}).join('');}
+function mentorCta(){const st=MT.sess&&MT.sess.mentor;
+ if(st)return `<a class="rklink" href="#/mentor">${ms('groups')}<span><b>Your mentor dashboard</b>${st==='approved'?'See and answer session requests':st==='pending'?'Your application is being checked':st==='paused'?'Bookings are paused':'Update your application'}</span>${ms('chevron_right')}</a>`;
+ return `<a class="rklink alt" href="#/mentor">${ms('school')}<span><b>Interned before? Become a mentor</b>Choose your weekly times. Students book 45-minute sessions.</span>${ms('chevron_right')}</a>`;}
+function mentorsList(){setTimeout(()=>mntLoad(),0);
+ const F=[['all','All'],['cv','CV reviews'],['int','Tests and interviews'],['siwes','SIWES letters']];
+ const L=allMentors().filter(m=>state.mcat==='all'||m.cat===state.mcat),n=live()&&MT.sess?upcoming().length:state.bookings.length;
+ return `<div class="chips" style="margin:0 0 16px">${F.map(([k,l])=>`<button class="chip ${state.mcat===k?'on':''}" data-mcat="${k}">${l}</button>`).join('')}</div>
+ <div class="split r380"><div class="tray" style="border-radius:32px;padding:4px"><div class="mgrid">${L.map(mcard).join('')}</div><div class="tray-foot">${ms('verified')}Mentors are past interns who have agreed to help GetIN students. Times are Lagos time.</div></div>
+ <div class="col"><div class="tray" style="border-radius:28px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Your sessions</span><span class="mono plain">${n} upcoming</span></div><div class="col" style="gap:4px" id="bks">${bookings()}</div>
+ <div class="tray-foot">${ms('schedule')}Sessions are 45 minutes on video. Cancel up to 2 hours before.</div></div>
+ ${mentorCta()}
+ ${state.pro?'':`<div class="box" style="background:var(--green-tint);box-shadow:none"><h3>Your partner-school session is free</h3><p style="font-size:13px;color:var(--text-2)">UNILORIN engineers get one free session. Pro gives you unlimited bookings for the session.</p><button class="btn primary" style="margin-top:10px;align-self:flex-start" data-upgrade>Get Pro · ₦5,000</button></div>`}</div></div>`;}
+function bookForm(m,at){$('#sheet').setAttribute('aria-label','Book a mentor session');
+ $('#sheet').innerHTML=`<div class="hd"><div><span class="mono">Mentor session · 45 minutes on video</span><h2 class="two" style="margin-top:8px"><span class="lead">${esc(m.n.split(' ')[0])},</span><br>${fullSlot(at)}</h2></div><button class="ib" data-closem aria-label="Close">${ms('close')}</button></div>
+ <form id="bookform" data-key="${esc(m.key)}" data-at="${at}" class="col" style="gap:12px">
+ <div class="fld2"><label for="bk-t">What do you want help with?</label><label class="select f"><select id="bk-t" name="topic">${['Mock interview','Aptitude test preparation','CV or LinkedIn review','SIWES letter and applications','Choosing where to apply','Something else'].map(x=>`<option ${m.cat==='cv'&&/CV/.test(x)||m.cat==='siwes'&&/SIWES/.test(x)?'selected':''}>${x}</option>`).join('')}</select>${ms('expand_more','r')}</label></div>
+ <div class="fld2"><label for="bk-n">Anything they should know first? (optional)</label><textarea id="bk-n" name="note" maxlength="500" rows="3" placeholder="e.g. I have the Chevron aptitude test next week"></textarea></div>
+ <div class="fld2"><label for="bk-c">How should they reach you?</label><div class="inp"><input id="bk-c" name="contact" maxlength="120" required value="${esc(LIVE&&AU&&ACC.email()||'')}" placeholder="WhatsApp number or email"></div><span class="small">${m.real?`Shared with ${esc(m.n.split(' ')[0])} only after they confirm.`:'Shared with the GetIN team, who arrange this session.'}</span></div>
+ <div class="ferr" id="bk-err" role="alert"></div><button class="btn primary l block" type="submit">Send request</button>
+ <p class="small" style="color:var(--text-3)">${m.real?'The mentor confirms with a meeting link. You’ll get a notification.':'GetIN confirms with a meeting link. You’ll get a notification.'}</p></form>`;
+ $('#scrim').classList.add('open');}
+document.addEventListener('submit',async e=>{const f=e.target.closest('#bookform');if(!f)return;e.preventDefault();const fd=new FormData(f),g=k=>(fd.get(k)||'').toString().trim(),err=$('#bk-err');
+ if(g('contact').length<5){err.textContent='Add a WhatsApp number or email.';return;}
+ const key=f.dataset.key,at=+f.dataset.at,m=allMentors().find(x=>x.key===key);if(!m)return;
+ if(!LIVE){state.bookings.push({m:key,at});state.slot[key]=undefined;closeModal();render();toast(`Request sent to ${m.n.split(' ')[0]} for ${fullSlot(at)}.`);return;}
+ const b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='Sending…';
+ const {error}=await sb.rpc('book_mentor',{p_mentor:m.real?key:null,p_key:m.real?null:key,p_at:new Date(at).toISOString(),p_topic:g('topic'),p_note:g('note'),p_contact:g('contact')});
+ if(error){b.disabled=false;b.textContent='Send request';err.textContent=error.message||'Couldn’t send. Try again.';if(/booked|available/.test(error.message||''))mntLoad(true);return;}
+ state.slot[key]=undefined;closeModal();toast(`Request sent to ${m.real?m.n.split(' ')[0]:'GetIN'} for ${fullSlot(at)}. You’ll get a notification when it’s confirmed.`);mntLoad(true);});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-scancel]');if(!t)return;if(!confirm('Cancel this session?'))return;t.disabled=true;
+ const {error}=await sb.rpc('cancel_session',{p_id:+t.dataset.scancel});if(error){t.disabled=false;toast(error.message);return;}toast('Session cancelled');mntLoad(true);});
+
+/* ================= Mentor sign-up and dashboard (#/mentor) ================= */
+const MD_DAYS=[[1,'Mon'],[2,'Tue'],[3,'Wed'],[4,'Thu'],[5,'Fri'],[6,'Sat'],[0,'Sun']],MD_TIMES=[['09:00','9am'],['12:00','12pm'],['16:00','4pm'],['18:00','6pm'],['20:00','8pm']];
+state.md={edit:false};
+function mentorPage(){setTimeout(mdLoad,0);
+ const head=`<div class="phead"><div><span class="mono">Mentors · for past interns</span><h1 class="two"><span class="lead">Help the next student</span><br>get in.</h1></div><a class="btn secondary" href="#/mentors">${ms('groups')}All mentors</a></div>`;
+ if(!LIVE)return shell('Mentors',head+`<div class="empty"><b>Mentor sign-up needs the GetIN database</b>It works on the live site.</div>`);
+ if(!AU)return shell('Mentors',head+`<div class="box mdintro"><h3>Interned at a company students want to get into?</h3><p>Mentor GetIN students in 45-minute video sessions at times you choose. Create a free account or log in first.</p><div class="row"><a class="btn primary" href="#/signup">Create an account</a><a class="btn secondary" href="#/signin">Log in</a></div></div>`);
+ return shell('Mentors',head+`<div id="mdmain"><div class="empty"><b>Loading…</b></div></div>`);}
+async function mdLoad(){if(!live()||location.hash!=='#/mentor')return;const [a,b]=await Promise.all([sb.rpc('my_mentor'),sb.rpc('my_sessions')]);MT.me=a.data||null;if(b.data)MT.sess=b.data;mdPaint();}
+function mdPaint(){const el=document.getElementById('mdmain');if(!el)return;const M=MT.me;
+ if(M===undefined){el.innerHTML='<div class="empty"><b>Loading…</b></div>';return;}
+ if(!M||state.md.edit){el.innerHTML=mdForm(M);return;}
+ const st={pending:['Application received','amber','We’re checking your internship and details. You’ll get a notification when you’re approved, usually within two working days.'],approved:['You’re a GetIN mentor','green','Students can book your weekly times. Confirm each request with a meeting link.'],paused:['Bookings paused','grey','Students can’t book you until you resume.'],rejected:['Not approved yet','grey','We couldn’t confirm your details. Check them, add your LinkedIn and apply again.']}[M.status]||['','grey',''];
+ const inc=(MT.sess&&MT.sess.incoming)||[];
+ el.innerHTML=`<div class="split r380"><div class="col" style="gap:14px"><h3 class="agh">Session requests</h3>${inc.length?inc.map(s=>sessCard(s,M.booking_link)).join(''):`<p style="font-size:14px;color:var(--text-2)">${M.status==='approved'?'No requests yet. Students see your next free times on the Mentors page.':'Requests appear here once you’re approved.'}</p>`}</div>
+ <div class="col" style="gap:16px"><div class="box"><span class="pill ${st[1]}" style="align-self:flex-start">${st[0]}</span><h3 style="margin-top:6px">${esc(M.name)}</h3><p style="font-size:13px;color:var(--text-2)">Ex-${esc(M.company)}${M.intern_year?' ('+esc(M.intern_year)+')':''}${M.course?' · '+esc(shortCourse(M.course)):''}</p><p style="font-size:14px;margin-top:6px">${st[2]}</p>
+  <p style="font-size:13px;color:var(--text-2);margin-top:6px"><b>Weekly times:</b> ${(M.slots||[]).map(slotText).join(', ')||'none'}</p>
+  <div class="row" style="margin-top:10px">${['approved','paused'].includes(M.status)?`<button class="btn secondary sm" data-mdpause="${M.status==='approved'?1:0}">${M.status==='approved'?'Pause bookings':'Resume bookings'}</button>`:''}<button class="btn secondary sm" data-mdedit>${ms('edit')}${M.status==='rejected'?'Update and apply again':'Edit details and times'}</button></div></div>
+ <div class="box"><h3>How it works</h3>${[['Students pick a time','From your weekly times, up to three weeks ahead.'],['You confirm','Send a meeting link, for example Google Meet. Their contact is shown once you confirm.'],['Meet for 45 minutes','Mock interview, CV review or test tips.'],['Mark it done','You get 25 points and the student gets 15.']].map(([t,d])=>`<div class="how"><b>${t}</b><span>${d}</span></div>`).join('')}</div></div></div>`;}
+function sessCard(s,link,admin){const at=+new Date(s.slot_at),st=SST[s.status]||[s.status,'grey'],S=s.student||{},past=at<Date.now();
+ const who=admin?`${esc(S.name||'A GetIN student')} → ${esc((MENTORS.find(x=>x.id===s.mentor_key)||{n:s.mentor_key}).n)}`:esc(S.name||'A GetIN student');
+ return `<div class="prq"><div class="h"><div><b>${who}</b><span>${[S.course&&shortCourse(S.course),S.level,S.university&&uShort(S.university)].filter(Boolean).map(esc).join(' · ')}</span></div><span class="pill ${st[1]}">${st[0]}</span></div>
+ <p><b>When:</b> ${fullSlot(at)} (Lagos time)${s.topic?` · <b>For:</b> ${esc(s.topic)}`:''}</p>${s.note?`<p class="note">“${esc(s.note)}”</p>`:''}
+ ${admin&&s.email?`<p class="small">Account: <a href="mailto:${esc(s.email)}">${esc(s.email)}</a>${s.contact?` · Contact: <b>${esc(s.contact)}</b>`:''}</p>`:''}
+ ${s.status==='requested'&&!past?`<form class="msact" data-sid="${s.id}"><div class="inp"><input name="reply" maxlength="300" value="${esc(link||'')}" placeholder="Meeting link, e.g. https://meet.google.com/…"></div><div class="row"><button class="btn primary" type="submit" name="act" value="confirm">Confirm</button><button class="btn secondary" type="submit" name="act" value="decline">Decline</button></div></form>`
+ :s.status==='confirmed'?`<p class="ok">${ms('check_circle')}<span>You sent: ${linkify(s.reply||'')}${!admin&&s.contact?`<br>Reach them on <b>${esc(s.contact)}</b>`:''}</span></p><div class="row">${past?`<button class="btn primary sm" data-msdone="${s.id}">We met · mark as done</button>`:`<button class="btn secondary sm" data-msdecline="${s.id}">Can’t make it · cancel</button>`}</div>`:''}</div>`;}
+function mdForm(M){const P=typeof PROF!=='undefined'&&PROF?PROF:{},x=(Array.isArray(P.experience)&&P.experience[0])||{},V=M||{},has=new Set(V.slots||[]);
+ const v=(k,d)=>esc(V[k]!=null?V[k]:d||'');
+ return `<form id="mdform" class="box mdform" novalidate><h3>${M?'Your mentor details':'Become a GetIN mentor'}</h3><p style="font-size:14px;color:var(--text-2)">Tell students where you interned and when you’re free. The GetIN team checks every mentor before students can book them.</p>
+ <div class="two-c"><div class="fld2"><label for="md-n">Full name</label><div class="inp"><input id="md-n" name="name" maxlength="80" required value="${v('name',P.full_name||(typeof ME!=='undefined'&&ME.name)||'')}"></div></div>
+ <div class="fld2"><label for="md-c">Where you interned</label><div class="inp"><input id="md-c" name="company" maxlength="80" required value="${v('company',x.company)}" placeholder="e.g. Shell Nigeria"></div></div></div>
+ <div class="two-c"><div class="fld2"><label for="md-y">Year</label><div class="inp"><input id="md-y" name="year" maxlength="4" inputmode="numeric" value="${v('intern_year',x.year)}" placeholder="e.g. 2025"></div></div>
+ <div class="fld2"><label for="md-u">University</label><div class="inp"><input id="md-u" name="university" maxlength="120" value="${v('university',P.university||(typeof ME!=='undefined'&&ME.school)||'')}" list="pt-unis2"></div><datalist id="pt-unis2">${UNIS.filter(u=>!/^Other/.test(u)).map(u=>`<option value="${u}">`).join('')}</datalist></div></div>
+ <div class="two-c"><div class="fld2"><label for="md-co">Course</label><div class="inp"><input id="md-co" name="course" maxlength="80" value="${v('course',P.course||(typeof ME!=='undefined'&&ME.course)||'')}" list="md-courses"></div><datalist id="md-courses">${COURSES.map(c=>`<option value="${c}">`).join('')}</datalist></div>
+ <div class="fld2"><label for="md-l">LinkedIn (helps us approve you faster)</label><div class="inp"><input id="md-l" name="linkedin" maxlength="200" value="${v('linkedin',P.linkedin)}" placeholder="https://linkedin.com/in/…"></div></div></div>
+ <div class="two-c"><div class="fld2"><label for="md-k">You mostly help with</label><label class="select f"><select id="md-k" name="cat">${Object.entries(MCATF).map(([k,[l]])=>`<option value="${k}" ${(V.cat||'int')===k?'selected':''}>${l}</option>`).join('')}</select>${ms('expand_more','r')}</label></div>
+ <div class="fld2"><label for="md-f">In a few words (optional)</label><div class="inp"><input id="md-f" name="focus" maxlength="80" value="${esc((V.focus&&V.focus[0])||'')}" placeholder="e.g. Shell tests and panel interviews"></div></div></div>
+ <div class="fld2"><label for="md-b">Short bio (optional)</label><textarea id="md-b" name="bio" maxlength="400" rows="3" placeholder="What you did in your internship and how you got in">${v('bio')}</textarea></div>
+ <div class="fld2"><label for="md-m">Your usual meeting link (optional)</label><div class="inp"><input id="md-m" name="booking_link" maxlength="300" value="${v('booking_link')}" placeholder="https://meet.google.com/…"></div><span class="small">We fill it in when you confirm a session. You can change it each time.</span></div>
+ <fieldset class="mdslots"><legend>Weekly times you’re free (Lagos time, up to 10)</legend><div class="mdgrid"><span></span>${MD_TIMES.map(([,l])=>`<span class="th">${l}</span>`).join('')}
+  ${MD_DAYS.map(([d,l])=>`<span class="td">${l}</span>${MD_TIMES.map(([t,tl])=>`<label class="mdc"><input type="checkbox" name="slot" value="${d}-${t}" ${has.has(d+'-'+t)?'checked':''} aria-label="${l} ${tl}"><i></i></label>`).join('')}`).join('')}</div></fieldset>
+ <div class="ferr" id="md-err" role="alert"></div>
+ <div class="row"><button class="btn primary" type="submit">${M?(M.status==='rejected'?'Apply again':'Save changes'):'Apply to mentor'}</button>${M?'<button class="btn secondary" type="button" data-mdcancel>Cancel</button>':''}</div></form>`;}
+document.addEventListener('submit',async e=>{const f=e.target.closest('#mdform');if(!f)return;e.preventDefault();const fd=new FormData(f),g=k=>(fd.get(k)||'').toString().trim(),err=$('#md-err');err.textContent='';
+ const slots=fd.getAll('slot');
+ if(g('name').length<2){err.textContent='Add your full name.';return;}if(g('company').length<2){err.textContent='Add where you interned.';return;}
+ if(!slots.length){err.textContent='Tick at least one weekly time.';return;}if(slots.length>10){err.textContent='Tick at most 10 weekly times.';return;}
+ if(g('linkedin')&&!/^https:\/\/([a-z]+\.)?linkedin\.com\//.test(g('linkedin'))){err.textContent='Use your LinkedIn profile link, starting with https://linkedin.com/in/';return;}
+ if(g('booking_link')&&!/^https:\/\//.test(g('booking_link'))){err.textContent='Your meeting link must start with https://';return;}
+ if([g('name'),g('focus'),g('bio')].some(isRude)){err.textContent='Please remove offensive words.';return;}
+ const b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='Saving…';
+ const p={name:g('name'),company:g('company'),year:g('year'),university:g('university'),course:g('course'),linkedin:g('linkedin'),cat:g('cat'),focus:g('focus'),bio:g('bio'),booking_link:g('booking_link'),slots,paused:MT.me&&MT.me.status==='paused'};
+ const {data,error}=await sb.rpc('apply_mentor',{p});b.disabled=false;
+ if(error){b.textContent='Try again';err.textContent=error.message||'Couldn’t save. Try again.';return;}
+ state.md.edit=false;toast(data==='pending'?'Application sent. We’ll notify you when you’re approved.':'Saved');MT.real=null;mdLoad();});
+document.addEventListener('submit',async e=>{const f=e.target.closest('.msact');if(!f)return;e.preventDefault();const act=(e.submitter&&e.submitter.value)||'confirm',reply=f.reply.value.trim();
+ if(act==='confirm'&&reply.length<3){toast('Add a meeting link or where to meet');return;}
+ const {error}=await sb.rpc('mentor_session_action',{p_id:+f.dataset.sid,p_action:act,p_reply:reply});if(error){toast(error.message);return;}
+ toast(act==='confirm'?'Confirmed. The student has been notified.':'Declined. The student has been notified.');msReload();});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-msdone],[data-msdecline],[data-mdedit],[data-mdcancel],[data-mdpause]');if(!t)return;const d=t.dataset;
+ if('mdedit' in d){state.md.edit=true;mdPaint();return;}if('mdcancel' in d){state.md.edit=false;mdPaint();return;}
+ if(d.mdpause!==undefined){const M=MT.me;const p={name:M.name,company:M.company,year:M.intern_year,university:M.university,course:M.course,linkedin:M.linkedin,cat:M.cat,focus:(M.focus||[])[0]||'',bio:M.bio,booking_link:M.booking_link,slots:M.slots,paused:d.mdpause==='1'};
+  const {error}=await sb.rpc('apply_mentor',{p});if(error){toast(error.message);return;}toast(d.mdpause==='1'?'Bookings paused':'Bookings resumed');MT.real=null;mdLoad();return;}
+ if(d.msdecline!==undefined&&!confirm('Cancel this confirmed session? The student will be notified.'))return;
+ const {error}=await sb.rpc('mentor_session_action',{p_id:+(d.msdone||d.msdecline),p_action:d.msdone?'done':'decline',p_reply:''});if(error){toast(error.message);return;}
+ toast(d.msdone?'+25 points. Thank you for mentoring.':'Cancelled. The student has been notified.');msReload();});
+function msReload(){if(location.hash==='#/admin'){admLoad();return;}mdLoad();}
+
+/* ================= Admin: mentors and partner requests ================= */
+function admMentors(){const A=state.adm,D=A.mt||{mentors:[],founding:[]};
+ const pill=s=>`<span class="pill ${s==='approved'?'green':s==='pending'?'amber':'grey'}">${{pending:'To review',approved:'Live',paused:'Paused',rejected:'Rejected'}[s]||s}</span>`;
+ const ms_=D.mentors.length?D.mentors.map(m=>`<div class="admrow"><div class="admh"><div class="t"><b>${esc(m.name)}</b><span>${['Ex-'+esc(m.company)+(m.intern_year?' ('+esc(m.intern_year)+')':''),esc(m.course||''),esc(m.university||'')].filter(Boolean).join(' · ')}</span>
+  <span class="m"><a href="mailto:${esc(m.email)}">${esc(m.email)}</a>${m.linkedin?` · <a href="${esc(m.linkedin)}" target="_blank" rel="noopener nofollow">LinkedIn</a>`:' · no LinkedIn'} · ${m.sessions} sessions</span>
+  <span class="m">${esc((MCATF[m.cat]||['?'])[0])}${m.focus&&m.focus[0]?' · '+esc(m.focus[0]):''} · ${(m.slots||[]).map(slotText).join(', ')}</span>${m.bio?`<span class="m">“${esc(m.bio)}”</span>`:''}<span>${pill(m.status)}</span></div>
+  <div class="admact">${m.status!=='approved'?`<button class="btn primary sm" data-admmentor="${m.id}" data-to="approved">Approve</button>`:`<button class="btn secondary sm" data-admmentor="${m.id}" data-to="paused">Pause</button>`}${m.status!=='rejected'?`<button class="btn secondary sm" data-admmentor="${m.id}" data-to="rejected">Reject</button>`:''}</div></div></div>`).join('')
+  :'<div class="empty"><b>No mentor applications yet</b>Past interns apply from Mentors → Become a mentor.</div>';
+ return `<p class="admhint">Check each mentor’s internship before approving: LinkedIn, an offer or completion letter, or someone at the company. Approved mentors appear on the Mentors page with their weekly times.</p>${ms_}
+ <h3 class="agh" style="margin:18px 0 6px">Requests for founding mentors</h3><p class="admhint">The founding mentors don’t have mentor accounts yet, so GetIN arranges their sessions. Contact the mentor, then confirm here with the meeting link.</p>
+ ${D.founding.length?D.founding.map(s=>sessCard(s,'',true)).join(''):'<div class="empty"><b>No requests</b></div>'}`;}
+const PTS_ST=[['new','New'],['contacted','Contacted'],['meeting','Meeting set'],['signed','Signed'],['closed','Closed']];
+function admPartners(){const L=state.adm.pt||[];if(!L.length)return '<div class="empty"><b>No partner requests yet</b>They come from “Partner with GetIN” on the For universities page.</div>';
+ return L.map(r=>`<div class="admrow"><div class="admh"><div class="t"><b>${esc(r.university)}${r.faculty?' · '+esc(r.faculty):''}</b><span>${esc(r.name)}${r.role?' · '+esc(r.role):''}</span>
+  <span class="m"><a href="mailto:${esc(r.email)}">${esc(r.email)}</a>${r.phone?' · '+esc(r.phone):''}${r.students?' · about '+Number(r.students).toLocaleString('en-GB')+' students':''} · ${fmtD(r.created_at)}</span>${r.message?`<span class="m">“${esc(r.message)}”</span>`:''}</div></div>
+  <form class="admpt" data-admpt="${r.id}"><label class="select f"><select name="status">${PTS_ST.map(([k,l])=>`<option value="${k}" ${r.status===k?'selected':''}>${l}</option>`).join('')}</select>${ms('expand_more','r')}</label><div class="inp"><input name="note" maxlength="500" value="${esc(r.admin_note||'')}" placeholder="Team note, e.g. call booked for Tue"></div><button class="btn secondary sm" type="submit">Save</button></form></div>`).join('');}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-admmentor]');if(!t)return;t.disabled=true;
+ const {error}=await sb.rpc('admin_set_mentor',{p_id:t.dataset.admmentor,p_status:t.dataset.to});if(error){t.disabled=false;toast(error.message);return;}
+ toast({approved:'Approved. They can now be booked.',paused:'Paused',rejected:'Rejected'}[t.dataset.to]);MT.real=null;admLoad();});
+document.addEventListener('submit',async e=>{const f=e.target.closest('[data-admpt]');if(!f)return;e.preventDefault();
+ const {error}=await sb.rpc('admin_set_partner',{p_id:+f.dataset.admpt,p_status:f.status.value,p_note:f.note.value});toast(error?error.message:'Saved');if(!error){const r=(state.adm.pt||[]).find(x=>x.id===+f.dataset.admpt);if(r){r.status=f.status.value;r.admin_note=f.note.value;}}});
+
+/* ================= Test-day readiness check (#/check) ================= */
+const RC={stream:null,ac:null,an:null,running:false,res:{},msg:{},lvl:0};
+const RC_ITEMS=[['device','Device and browser','work'],['net','Internet','bolt'],['cam','Camera','videocam'],['light','Lighting and face','lightbulb'],['mic','Microphone','mic']];
+function rcLink(){return `<a class="rklink" href="#/check">${ms('videocam')}<span><b>Test-day check</b>Camera, mic, internet and lighting in one minute</span>${ms('chevron_right')}</a>`;}
+function checkPage(){return shell('Prep',`<div class="phead"><div><span class="mono">Prep · test-day check</span><h1 class="two"><span class="lead">Is your setup</span><br>ready for test day?</h1></div><a class="btn secondary" href="#/prep">${ms('quiz')}Back to Prep</a></div><div id="rcmain">${rcBody()}</div>`);}
+function rcRow([k,l,i]){const r=RC.res[k],ic=r==='ok'?'check_circle':r==='warn'||r==='bad'?'error':r==='run'?'schedule':i;
+ return `<div class="rcrow ${r||''}"><span class="ic">${ms(ic)}</span><div><b>${l}</b><span>${RC.msg[k]||(r==='run'?'Checking…':'Not checked yet')}</span></div></div>`;}
+function rcBody(){const done=RC_ITEMS.every(([k])=>RC.res[k]&&RC.res[k]!=='run'),bad=RC_ITEMS.filter(([k])=>RC.res[k]==='bad').length,warn=RC_ITEMS.filter(([k])=>RC.res[k]==='warn').length;
+ return `<div class="split r380"><div class="col" style="gap:14px"><div class="box rcbox">
+  <div class="prmedia"><div id="rcprev" class="prprev">${RC.stream?'<video autoplay muted playsinline></video><span class="prmeter"><i id="rclvl"></i></span>':`<span>${ms('person')}</span>`}</div>
+  <div style="flex:1;display:flex;flex-direction:column;gap:8px"><p style="font-size:14px;color:var(--text-2)">${RC.running?(RC.say?'<b style="color:var(--ink)">Now say out loud: “Testing, one, two, three.”</b>':'Keep still and face the camera…'):'Sit where you’ll take the real test, on the device you’ll use. Your browser will ask to use the camera and microphone. Nothing is recorded or uploaded.'}</p>
+  <button class="btn primary" data-rcgo ${RC.running?'disabled':''}>${RC.running?'Checking…':done?'Run the check again':'Start the check'} ${RC.running?'':ms('arrow_forward')}</button></div></div>
+  <div class="rclist">${RC_ITEMS.map(rcRow).join('')}</div></div>
+  ${done?`<div class="prres ${bad?'bad':warn?'':'ok'} rcsum">${ms(bad?'error':warn?'lightbulb':'check_circle')}<div><b>${bad?`${bad} thing${bad>1?'s':''} to fix before test day`:warn?'Nearly ready: check the tips below':'Your setup is ready for an online test'}</b><p>${bad||warn?'Fix the items marked above, then run the check again.':'Run this again on test day, in the same room, an hour before you start.'}</p></div></div>`:''}</div>
+ <div class="col" style="gap:16px"><div class="box"><h3>On the day</h3>${[['Use a laptop','Most company tests (Dragnet, SHL, Phillips Consulting) don’t allow phones or tablets.'],['Charge it and plug it in','A test can run for an hour or more.'],['Light in front of you','Face a window or lamp. A light behind you makes your face dark.'],['Quiet room, alone','Talking or another person on camera can be flagged.'],['Strong data','Have a backup: a second SIM or a hotspot. Close downloads and video apps.'],['Install early','If the company uses a secure browser, install it and take its practice test days before.']].map(([t,d])=>`<div class="how"><b>${t}</b><span>${d}</span></div>`).join('')}</div>
+ <a class="rklink alt" href="#/prep" data-guide="">${ms('quiz')}<span><b>Test-day guides</b>How each company runs its test</span>${ms('chevron_right')}</a></div></div>`;}
+function rcPaint(){const el=document.getElementById('rcmain');if(!el)return;el.innerHTML=rcBody();const v=el.querySelector('#rcprev video');if(v&&RC.stream)v.srcObject=RC.stream;}
+function rcSet(k,r,m){RC.res[k]=r;RC.msg[k]=m;rcPaint();}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function rcStop(){if(RC.stream)RC.stream.getTracks().forEach(t=>t.stop());RC.stream=null;try{RC.ac&&RC.ac.close();}catch(e){}RC.ac=null;RC.an=null;}
+function rcRms(){if(!RC.an)return 0;const b=new Uint8Array(RC.an.fftSize);RC.an.getByteTimeDomainData(b);let s=0;for(const x of b)s+=(x-128)*(x-128);return Math.sqrt(s/b.length);}
+function rcLight(v){try{const c=document.createElement('canvas');c.width=48;c.height=36;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,48,36);const d=x.getImageData(0,0,48,36).data;
+ let all=0,mid=0,nm=0,edge=0,ne=0;for(let y=0;y<36;y++)for(let i=0;i<48;i++){const p=(y*48+i)*4,l=.299*d[p]+.587*d[p+1]+.114*d[p+2];all+=l;if(i>=14&&i<34&&y>=8&&y<28){mid+=l;nm++;}else{edge+=l;ne++;}}
+ return {avg:all/1728,mid:mid/nm,edge:edge/ne};}catch(e){return null;}}
+async function rcRun(){if(RC.running)return;RC.running=true;RC.res={};RC.msg={};RC.say=false;rcStop();rcPaint();
+ // 1. device and browser
+ const ua=navigator.userAgent,phone=/iPhone|iPod|Android.*Mobile/.test(ua)||(isIOS()&&innerWidth<900),small=Math.min(screen.width,screen.height)<700,fs=fsOK()||isStandalone();
+ let bat=null;try{if(navigator.getBattery){const b=await navigator.getBattery();bat=b;}}catch(e){}
+ const notes=[];let dv='ok';
+ if(phone||small){dv='warn';notes.push('This looks like a phone. Most company tests need a laptop or desktop.');}
+ if(!fs){dv='warn';notes.push('This browser can’t run full screen. Use Chrome or Edge.');}
+ if(bat&&!bat.charging&&bat.level<.5){dv='warn';notes.push(`Battery is at ${Math.round(bat.level*100)}% and not charging. Plug in your charger.`);}
+ rcSet('device',dv,notes.join(' ')||`${phone?'Phone':'Laptop or desktop'}, full screen works${bat?`, battery ${Math.round(bat.level*100)}%${bat.charging?' and charging':''}`:''}.`);
+ // 2. internet
+ rcSet('net','run','Measuring your speed…');
+ if(!navigator.onLine)rcSet('net','bad','You’re offline. Connect to the internet and try again.');
+ else{try{const t0=performance.now();await fetch('assets/logos/shell.svg?rc='+Date.now(),{cache:'no-store'});const ping=performance.now()-t0;
+   let bytes=0,secs=0;for(let i=0;i<2;i++){const s=performance.now(),r=await fetch(location.pathname+'?rc='+Date.now()+i,{cache:'no-store'}),buf=await r.arrayBuffer();bytes+=buf.byteLength;secs+=(performance.now()-s)/1000;}
+   const mbps=bytes*8/1e6/Math.max(secs,.05),et=navigator.connection&&navigator.connection.effectiveType;
+   const r=mbps>=2&&ping<800?'ok':mbps>=.7?'warn':'bad';
+   rcSet('net',r,`About ${mbps>=10?Math.round(mbps):mbps.toFixed(1)} Mbps, ${Math.round(ping)} ms response${et?` (${et.toUpperCase()})`:''}. ${r==='ok'?'Good for a video-proctored test.':r==='warn'?'It may work, but video tests can freeze. Move closer to the router or use a stronger network.':'Too slow for a video-proctored test. Switch to a stronger network.'}`);}
+  catch(e){rcSet('net','bad','Couldn’t reach the internet properly. Check your connection.');}}
+ // 3. camera and microphone
+ rcSet('cam','run','Asking for camera and microphone…');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){rcSet('cam','bad','This browser can’t use a camera. Use Chrome or Edge.');rcSet('light','bad','Needs a camera.');rcSet('mic','bad','This browser can’t use a microphone.');RC.running=false;rcPaint();return;}
+ try{RC.stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480},audio:true});}
+ catch(e){const blocked=e&&e.name==='NotAllowedError';rcSet('cam','bad',blocked?'Access was blocked. Click the camera icon in the address bar, allow the camera and microphone, then run the check again.':'No camera or microphone was found. Connect one and try again.');rcSet('light','bad','Needs a camera.');rcSet('mic','bad',blocked?'Access was blocked.':'No microphone found.');RC.running=false;rcPaint();return;}
+ rcPaint();const v=document.querySelector('#rcprev video');
+ try{RC.ac=new (window.AudioContext||window.webkitAudioContext)();RC.an=RC.ac.createAnalyser();RC.an.fftSize=512;RC.ac.createMediaStreamSource(RC.stream).connect(RC.an);
+  const lv=()=>{const el=document.getElementById('rclvl');if(!RC.an||!el)return;el.style.width=Math.min(100,rcRms()*4)+'%';requestAnimationFrame(lv);};lv();}catch(e){}
+ for(let i=0;i<20&&!(v&&v.videoWidth);i++)await sleep(150);
+ const vt=RC.stream.getVideoTracks()[0],st=vt&&vt.getSettings?vt.getSettings():{};
+ rcSet('cam',v&&v.videoWidth?'ok':'bad',v&&v.videoWidth?`Working${st.width?` at ${st.width}×${st.height}`:''}.`:'The camera didn’t start. Close other apps using it (Zoom, Teams, WhatsApp) and try again.');
+ // 4. lighting and face
+ rcSet('light','run','Checking your lighting…');const fp=fdLoad();let L=[];for(let i=0;i<6;i++){await sleep(300);const x=v&&rcLight(v);if(x)L.push(x);}
+ let lr='ok',lm='Good, even light.';
+ if(L.length){const avg=L.reduce((s,x)=>s+x.avg,0)/L.length,mid=L.reduce((s,x)=>s+x.mid,0)/L.length,edge=L.reduce((s,x)=>s+x.edge,0)/L.length;
+  if(avg<45){lr='bad';lm='Too dark: the camera can’t see you clearly. Turn on a light in front of you.';}
+  else if(avg<80){lr='warn';lm='A bit dark. Add a lamp or face a window.';}
+  else if(avg>225){lr='warn';lm='Too bright. Move away from direct sunlight.';}
+  else if(edge-mid>35){lr='warn';lm='There’s light behind you, so your face looks dark. Face the light instead.';}}
+ const fst=await Promise.race([fp,sleep(12000).then(()=>'slow')]);let fm='';
+ if(fst==='ready'){let f=[];for(let i=0;i<4;i++){await fdCheck(v);f.push(FD.faces);await sleep(250);}const one=f.filter(n=>n===1).length,many=f.filter(n=>n>1).length;
+  if(many>=2){lr='bad';fm=' More than one face in view. Sit alone for the test.';}else if(one<2){if(lr==='ok')lr='warn';fm=' We couldn’t see your face clearly. Sit facing the camera, about an arm’s length away.';}else fm=' Your face is clearly in view.';}
+ else fm=' (The face check couldn’t load on this connection.)';
+ rcSet('light',lr,lm+fm);
+ // 5. microphone
+ rcSet('mic','run','Listening to the room…');let base=0;for(let i=0;i<8;i++){await sleep(120);base=Math.max(base,rcRms());}
+ RC.say=true;rcSet('mic','run','Now say “Testing, one, two, three.”');let peak=0;for(let i=0;i<30;i++){await sleep(120);peak=Math.max(peak,rcRms());}RC.say=false;
+ if(peak<4)rcSet('mic','bad','We couldn’t hear you. Check the microphone isn’t muted, or choose a different one in your browser settings.');
+ else if(base>14)rcSet('mic','warn','Your microphone works, but the room is noisy. Noise can be flagged in a proctored test: find a quieter place.');
+ else rcSet('mic','ok','Working, and the room is quiet enough.');
+ rcStop();RC.running=false;rcPaint();}
+document.addEventListener('click',e=>{if(e.target.closest('[data-rcgo]'))rcRun();});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#/check'&&RC.stream&&!RC.running)rcStop();});
+
 /* ---- Test-day guides: how each company's test is run, from invitations past candidates received (summarised by GetIN) ---- */
 const DRAGNET=['You’ll get an email with your login and a link to install Dragnet’s secure browser (Windows 10 or later, or Mac). Remove any older version first, and if your antivirus blocks it, pause the antivirus.','Take Dragnet’s practice test well before test day.','Use a laptop or desktop with a working webcam and microphone. Windows must be activated. Phones and tablets aren’t allowed.','Have a valid ID ready (student ID, passport, national ID or driver’s licence). Photos and video are taken to check it’s you.','You’ll show your room on camera (a 360° scan). No phone, books, notes, headphones or physical calculator in view: use the on-screen calculator.','Allow at least 60 to 90 minutes in a quiet, well-lit room, with about 500 MB of data.','The timer is at the top right. Question numbers turn green when answered and stay red when not.','Don’t leave the computer once you start.','Usually one attempt in six months. Impersonation leads to a permanent ban, and using prepared notes to a five-year ban from all Dragnet tests.'];
 const TESTDAY=[
@@ -2736,7 +3060,7 @@ function guidesBlock(){const sel=TESTDAY.find(g=>g.id===state.guide);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-guide]');if(!t)return;state.guide=t.dataset.guide||null;if(location.hash!=='#/prep'){state.prepTab='test';state.apt={view:'home'};location.hash='#/prep';setTimeout(()=>{const el=document.getElementById('g-'+state.guide);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},250);return;}rerenderPrep();setTimeout(()=>{const el=document.getElementById(state.guide?'g-'+state.guide:'guides');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},50);});
 const tguide=j=>{const g=guideFor(j.co);return g?`<button class="tguide" data-guide="${g.id}">${ms('quiz')}<span><b>${esc(j.co)}’s test: ${esc(g.fmt)}</b>${esc(g.where)} · run by ${esc(g.run)}. See the test-day guide and practise.</span>${ms('chevron_right')}</button>`:'';};
 
-function render(){persist();if(AU)logVisit();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/share':'Share your internship','/admin':'Review openings',[r.startsWith('/cert/')?r:'-']:'Certificate','/rankings':'Rankings','/match':'Department match','/exinterns':'Practise with ex-interns','/requests':'Mock interview requests','/profile':'Your profile',[r.startsWith('/u/')?r:'--']:'Student profile','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
+function render(){persist();if(AU)logVisit();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/share':'Share your internship','/admin':'Review openings',[r.startsWith('/cert/')?r:'-']:'Certificate','/rankings':'Rankings','/match':'Department match','/exinterns':'Practise with ex-interns','/requests':'Mock interview requests','/profile':'Your profile','/mentor':'Mentor dashboard','/check':'Test-day check',[r.startsWith('/u/')?r:'--']:'Student profile','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
  if(r==='/internships'){$('#root').innerHTML=internships();}
  else if(r==='/directory'){$('#root').innerHTML=directory();dirRender();}
  else if(r==='/universities'){$('#root').innerHTML=universities();calcUpdate();}
@@ -2753,12 +3077,15 @@ function render(){persist();if(AU)logVisit();const r=location.hash.replace('#','
  else if(r==='/exinterns'){$('#root').innerHTML=exPage();}
  else if(r==='/requests'){$('#root').innerHTML=requestsPage();}
  else if(r==='/profile'){$('#root').innerHTML=profilePage();}
+ else if(r==='/mentor'){$('#root').innerHTML=mentorPage();}
+ else if(r==='/check'){$('#root').innerHTML=checkPage();}
  else if(r.startsWith('/u/')){$('#root').innerHTML=publicProfile(r.slice(3));pubLoad(r.slice(3));}
  else if(r.startsWith('/cert/')){$('#root').innerHTML=certPage(r.slice(6));certLoad(r.slice(6));}
  else if(r==='/privacy'){$('#root').innerHTML=privacy();}
  else if(r==='/terms'){$('#root').innerHTML=terms();}
  else if(r==='calc'){return;}
- else {$('#root').innerHTML=home();initHome();}}
+ else {$('#root').innerHTML=home();initHome();}
+ ntAfterRender();}
 function initHome(){
  const st=$('#stage'),ps=$('#pass');
  st.addEventListener('pointermove',e=>{const b=st.getBoundingClientRect();const x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;ps.style.transform=`rotate(${3+x*6}deg) rotateX(${-y*8}deg) rotateY(${x*10}deg)`;});
@@ -2850,11 +3177,12 @@ document.addEventListener('click',e=>{
  if(d.mretry!==undefined){const M=state.mk;M.i=+d.mretry;M.ans='';M.fb[M.i]=null;M.t0=0;M.stage='q';M.retry=true;rerenderPrep();return;}
  if('magain' in d){mStopMic();state.mk.stage='setup';state.mk.co=null;rerenderPrep();return;}
  if(d.mcat){state.mcat=d.mcat;render();return;}
- if(d.slot){const [m,k]=d.slot.split(':');state.slot[m]=state.slot[m]===+k?undefined:+k;render();return;}
- if(d.book){const m=d.book,k=state.slot[m];if(k===undefined)return;
-  if(!signedIn()){location.hash='#/signup';setTimeout(()=>toast('Create a free account to book a mentor'),80);return;}if(!state.pro&&state.bookings.length>=1){openCheckout();return;}
-  state.bookings.push({m,s:k});state.slot[m]=undefined;const M=MENTORS.find(x=>x.id===m),S=SLOTS[k];render();toast(`Request sent to ${M.n.split(' ')[0]} for ${S[0]} ${S[1]} Dec, ${S[2]}. They’ll confirm by email.`);return;}
- if(d.cancel!==undefined){const b=state.bookings.splice(+d.cancel,1)[0];render();toast(`Cancelled your session with ${MENTORS.find(x=>x.id===b.m).n.split(' ')[0]}`);return;}
+ if(d.slot){const [m,k]=d.slot.split('|');state.slot[m]=state.slot[m]===+k?undefined:+k;render();return;}
+ if(d.book){const key=d.book,at=state.slot[key];if(at===undefined)return;
+  if(!signedIn()){location.hash='#/signup';setTimeout(()=>toast('Create a free account to book a mentor'),80);return;}
+  if(!state.pro&&upcoming().length>=1){openCheckout();return;}
+  const m=allMentors().find(x=>x.key===key);if(m)bookForm(m,at);return;}
+ if(d.cancel!==undefined){const b=state.bookings.splice(+d.cancel,1)[0];render();const m=allMentors().find(x=>x.key===b.m);toast(`Cancelled your session${m?' with '+m.n.split(' ')[0]:''}`);return;}
  if(d.stage){const [id,k]=d.stage.split(':');state.stage[id]=+k;render();if(+k===3)toast(`Offer from ${APPS.find(a=>a.id===id).co}. Well done.`);return;}
  if(d.eye){const i=document.getElementById(d.eye);i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'Show':'Hide';return;}
  if(d.lvl){state.lvl=d.lvl;document.querySelectorAll('[data-lvl]').forEach(b=>b.classList.toggle('on',b.dataset.lvl===d.lvl));return;}
