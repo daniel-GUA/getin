@@ -703,7 +703,7 @@ html,body{overflow-x:clip}
 .b{font-style:normal;font-size:11px;font-family:var(--mono);padding:2px 7px;border-radius:6px;margin-right:4px}.b.g{background:var(--green-tint);color:var(--green)}.b.a{background:var(--apricot);color:var(--apricot-ink)}.b.r{background:var(--rose);color:var(--rose-ink)}
 .admform{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hair);font-size:13px}.admform label{display:flex;flex-direction:column;gap:4px;color:var(--text-2)}
 .admform input,.admform select,.admform textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--canvas);border:0;box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px;padding:9px 10px}.admform textarea{min-height:70px;resize:vertical}
-.admform .full{grid-column:1/-1}.admform fieldset{border:0;display:flex;flex-wrap:wrap;gap:8px 14px;padding:0}.admform legend{color:var(--text-2);margin-bottom:6px}.admform label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}.admbtns{display:flex;gap:8px}
+.admform .full{grid-column:1/-1}.admform .admdates{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px;align-items:end}.admform .admdates legend{grid-column:1/-1}.admform .admdates label.ck{padding-bottom:10px}@media (max-width:700px){.admform .admdates{grid-template-columns:1fr}}.admform fieldset{border:0;display:flex;flex-wrap:wrap;gap:8px 14px;padding:0}.admform legend{color:var(--text-2);margin-bottom:6px}.admform label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}.admbtns{display:flex;gap:8px}
 .admco{display:flex;gap:6px;margin-top:8px}.admco input{flex:1;font:inherit;font-size:13px;background:var(--canvas);border:0;box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px;padding:7px 10px}
 @media (max-width:700px){.admh{flex-direction:column}.admact{justify-content:flex-start}.admform{grid-template-columns:1fr}}
 /* ---- proctored tests ---- */
@@ -2327,15 +2327,15 @@ const dotFor=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return ['
 const cgClass=x=>x==null?0:x>=4.5?3:x>=3.5?2:x>=2.4?1:0;
 const fmtD=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 function liveJob(o){const co=o.company||{},lv=(o.levels||[]).map(Number).filter(Boolean),today=new Date().toISOString().slice(0,10);
- const closed=o.status==='closed'||(o.closes&&o.closes<today);
+ const closed=o.status==='closed'||(o.closes&&o.closes<today),soon=!closed&&o.opens&&o.opens>today;
  const elig=[o.courses?.length?o.courses.join(', '):'Engineering students',lv.length?lv.map(l=>l+'L').join(', '):'',o.min_cgpa?`CGPA ${o.min_cgpa}+`:''].filter(Boolean).join(' · ');
  return {id:'o_'+o.id,live:true,url:o.url,rule:{levels:lv.length?lv:[100,200,300,400,500],cg:cgClass(o.min_cgpa),courses:o.courses?.length?o.courses:null},elig,
   co:co.name||'Company',role:o.title,place:o.location||'Nigeria',dot:dotFor(co.domain||o.title),tags:[o.paid==='paid'?'Paid':null,KIND_L[o.kind]||'Internship'].filter(Boolean),paid:o.paid==='paid',
-  status:closed?'closed':'open',label:closed?(o.closes?'Closed '+fmtD(o.closes):'Closed'):o.closes?'Closes '+fmtD(o.closes):'Open · no closing date',checks:[],
-  note:[o.notes||`Found on ${co.name||'the company'}’s careers page and checked by GetIN.`,'Always confirm on the official site'],how:'On the company’s site',
-  steps:['Read the full advert on the company’s site','Get your CV and SIWES or department letter ready','Apply before the closing date'],cta:['Apply on '+(co.domain||'the company site'),'north_east'],checked:o.last_seen};}
+  status:closed||soon?'closed':'open',label:soon?'Opens '+fmtD(o.opens):closed?(o.closes?'Closed '+fmtD(o.closes):'Closed'):o.closes?'Closes '+fmtD(o.closes):'Open · no closing date',checks:[],
+  note:[soon?`Applications open on ${fmtLong(o.opens)}${o.closes?' and close on '+fmtLong(o.closes):''}.`:o.notes||`Found on ${co.name||'the company'}’s careers page and checked by GetIN.`,'Always confirm on the official site'],how:'On the company’s site',
+  steps:[...(o.opens||o.closes?[`Dates: ${o.opens?'opens '+fmtLong(o.opens):''}${o.opens&&o.closes?', ':''}${o.closes?'closes '+fmtLong(o.closes):''}`]:[]),'Read the full advert on the company’s site','Get your CV and SIWES or department letter ready',o.closes?'Apply before the closing date':'Apply early: there’s no closing date'],cta:['Apply on '+(co.domain||'the company site'),'north_east'],checked:o.last_seen};}
 async function loadLiveJobs(){if(LIVE_LOADED||!LIVE)return;if(!sb){setTimeout(loadLiveJobs,600);return;}LIVE_LOADED=true;if(AU)admIsAdmin().then(ok=>{if(ok&&document.querySelector('.pop'))render();});
- try{const {data,error}=await sb.from('openings').select('id,title,url,location,status,last_seen,courses,levels,min_cgpa,closes,paid,kind,notes,company:companies(name,domain)').in('status',['approved','closed']).order('first_seen',{ascending:false}).limit(300);
+ try{const {data,error}=await sb.from('openings').select('id,title,url,location,status,last_seen,courses,levels,min_cgpa,opens,closes,paid,kind,notes,company:companies(name,domain)').in('status',['approved','closed']).order('first_seen',{ascending:false}).limit(300);
   if(error||!data)return;const have=new Set(JOBS.map(j=>j.url));const add=data.filter(o=>!have.has(o.url)).map(liveJob);
   JOBS.unshift(...add);LIVE_N=add.length;LIVE_CHECKED=data.reduce((m,o)=>o.last_seen>m?o.last_seen:m,'')||null;
   if(location.hash.startsWith('#/internships'))render();}catch(e){}}
@@ -2349,7 +2349,7 @@ async function admLoad(){const A=state.adm;A.loading=true;admPaint();
   else if(A.tab==='partners'){const {data,error}=await sb.rpc('admin_partner_requests');A.pt=error?[]:data||[];}
   else if(A.tab==='companies'){const {data}=await sb.from('companies').select('id,name,domain,sector,careers_url,ats,status,last_checked,error,openings_seen,active').order('status').order('name').limit(1200);A.rows=data||[];}
   else{const st=A.tab==='new'?['new']:A.tab==='approved'?['approved']:['rejected','closed'];
-   const {data}=await sb.from('openings').select('id,title,url,location,source,engineering,in_nigeria,status,first_seen,last_seen,gone_at,courses,levels,min_cgpa,closes,paid,kind,notes,company:companies(name,domain,sector)').in('status',st).order('first_seen',{ascending:false}).limit(500);A.rows=data||[];}
+   const {data}=await sb.from('openings').select('id,title,url,location,source,engineering,in_nigeria,status,first_seen,last_seen,gone_at,courses,levels,min_cgpa,opens,closes,paid,kind,notes,company:companies(name,domain,sector)').in('status',st).order('first_seen',{ascending:false}).limit(500);A.rows=data||[];}
   const [{data:cs},{data:runs},{count:nNew}]=await Promise.all([sb.from('companies').select('status'),sb.from('checker_runs').select('started_at,finished_at,checked,found,new_openings,errors,note').order('started_at',{ascending:false}).limit(5),sb.from('openings').select('id',{count:'exact',head:true}).eq('status','new')]);
   const by={};(cs||[]).forEach(c=>by[c.status]=(by[c.status]||0)+1);A.stats={by,total:(cs||[]).length,runs:runs||[],nNew:nNew||0,nXp:A.xp?A.xp.reduce((n,p)=>n+p.experience.filter(x=>!x.verified).length,0):(A.stats&&A.stats.nXp)||0};}
  catch(e){toast('Couldn’t load the review data');}A.loading=false;admPaint();}
@@ -2396,7 +2396,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-admv
  if(error){toast(error.message);t.disabled=false;return;}toast(t.dataset.on==='1'?'Verified':'Tick removed');for(const k in PUB)delete PUB[k];admLoad();});
 function admRow(o){const A=state.adm,co=o.company||{},open=A.open===o.id,mention=/#getin-mention$/.test(o.url);
  const badges=[o.source==='feed'?'<em class="b a">From '+esc(co.name||'an opportunity site')+'</em>':'',o.engineering?'<em class="b g">Engineering</em>':'',o.in_nigeria?'<em class="b g">Nigeria</em>':'',mention?'<em class="b a">Page mention</em>':'',o.gone_at&&o.status!=='closed'?'<em class="b r">Not seen since '+fmtD(o.gone_at)+'</em>':''].join('');
- return `<div class="admrow ${open?'open':''}"><div class="admh"><div class="t"><b>${esc(co.name||'')}</b><span>${esc(o.title)}</span><span class="m">${esc(o.location||'Location not stated')} · ${o.source||''} · found ${fmtD(o.first_seen)}</span><span>${badges}</span></div>
+ return `<div class="admrow ${open?'open':''}"><div class="admh"><div class="t"><b>${esc(co.name||'')}</b><span>${esc(o.title)}</span><span class="m">${esc(o.location||'Location not stated')} · ${o.source||''} · found ${fmtD(o.first_seen)}${o.opens?' · opens '+fmtD(o.opens):''}${o.closes?' · closes '+fmtD(o.closes):o.status==='approved'?' · no closing date':''}</span><span>${badges}</span></div>
  <div class="admact"><a class="btn secondary sm" href="${esc(o.url.replace(/#getin-mention$/,''))}" target="_blank" rel="noopener">Open ${ms('north_east')}</a>${o.status==='new'?`<button class="btn primary sm" data-admopen="${o.id}">Approve…</button><button class="btn secondary sm" data-admset="${o.id}" data-to="rejected">Reject</button>`:o.status==='approved'?`<button class="btn secondary sm" data-admopen="${o.id}">Edit</button><button class="btn secondary sm" data-admset="${o.id}" data-to="closed">Mark closed</button>`:`<button class="btn secondary sm" data-admset="${o.id}" data-to="new">Back to review</button>`}</div></div>
  ${open?admForm(o):''}</div>`;}
 function admForm(o){const chk=(arr,v)=>(arr||[]).includes(v)?'checked':'';const mention=/#getin-mention$/.test(o.url),feed=o.source==='feed';
@@ -2405,7 +2405,7 @@ function admForm(o){const chk=(arr,v)=>(arr||[]).includes(v)?'checked':'';const 
  <label>Location<input name="location" value="${esc(o.location||'')}" maxlength="200" placeholder="e.g. Lagos"></label>
  <label>Type<select name="kind">${Object.entries(KIND_L).map(([k,l])=>`<option value="${k}" ${o.kind===k||(!o.kind&&k==='internship')?'selected':''}>${l}</option>`).join('')}</select></label>
  <label>Paid?<select name="paid">${[['unknown','Not stated'],['paid','Paid'],['unpaid','Unpaid']].map(([k,l])=>`<option value="${k}" ${(o.paid||'unknown')===k?'selected':''}>${l}</option>`).join('')}</select></label>
- <label>Closing date<input type="date" name="closes" value="${o.closes||''}"></label>
+ <fieldset class="full admdates"><legend>Dates (copy them from the advert)</legend><label>Opening date<input type="date" name="opens" value="${o.opens||''}"></label><label>Closing date<input type="date" name="closes" value="${o.closes||''}"></label><label class="ck"><input type="checkbox" name="noclose" ${o.status==='approved'&&!o.closes?'checked':''}>No closing date on the advert (rolling)</label></fieldset>
  <label>Minimum CGPA (5-point)<select name="min_cgpa">${[['','None stated'],['2.4','2.4 (2:2)'],['3.0','3.0'],['3.5','3.5 (2:1)'],['4.0','4.0'],['4.5','4.5 (First)']].map(([k,l])=>`<option value="${k}" ${String(o.min_cgpa??'')===k||(o.min_cgpa&&Number(o.min_cgpa)===Number(k))?'selected':''}>${l}</option>`).join('')}</select></label>
  <fieldset class="full"><legend>Levels (leave empty for any)</legend>${['100','200','300','400','500'].map(l=>`<label class="ck"><input type="checkbox" name="levels" value="${l}" ${chk(o.levels,l)}>${l}L</label>`).join('')}</fieldset>
  <fieldset class="full"><legend>Courses (leave empty for any engineering course)</legend>${ALL_COURSES.map(c=>`<label class="ck"><input type="checkbox" name="courses" value="${c}" ${chk(o.courses,c)}>${c.replace(' Engineering','')}</label>`).join('')}</fieldset>
@@ -2428,7 +2428,12 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-adm
  if(f.dataset.admco){const u=(fd.get('careers_url')||'').trim();if(u&&!/^https?:\/\//.test(u)){toast('Use a full link starting with https://');return;}
   const {error}=await sb.from('companies').update({careers_url:u||null,ats:u?ATS_OF(u):null,status:u?'ok':'new',error:null,last_checked:null}).eq('id',+f.dataset.admco);toast(error?'Couldn’t save':'Saved. It will be checked in the next few runs.');if(!error)admLoad();return;}
  const id=f.dataset.admform,o=A.rows.find(x=>x.id===id),url=(fd.get('url')||'').trim();
- const row={title:fd.get('title').trim(),location:fd.get('location').trim()||null,kind:fd.get('kind'),paid:fd.get('paid'),closes:fd.get('closes')||null,min_cgpa:fd.get('min_cgpa')?Number(fd.get('min_cgpa')):null,levels:fd.getAll('levels'),courses:fd.getAll('courses'),notes:fd.get('notes').trim()||null,status:'approved',reviewed_by:AU.id,reviewed_at:new Date().toISOString()};
+ const opens=fd.get('opens')||null,closes=fd.get('closes')||null,today=new Date().toISOString().slice(0,10);
+ if(!closes&&!fd.get('noclose')){toast('Add the closing date, or tick “No closing date on the advert”');return;}
+ if(closes&&fd.get('noclose')){toast('Untick “No closing date” or clear the closing date');return;}
+ if(opens&&closes&&opens>closes){toast('The opening date must be before the closing date');return;}
+ if(closes&&closes<today&&o.status!=='approved'&&!confirm('This closing date has already passed. Publish it as closed?'))return;
+ const row={title:fd.get('title').trim(),location:fd.get('location').trim()||null,kind:fd.get('kind'),paid:fd.get('paid'),opens,closes,min_cgpa:fd.get('min_cgpa')?Number(fd.get('min_cgpa')):null,levels:fd.getAll('levels'),courses:fd.getAll('courses'),notes:fd.get('notes').trim()||null,status:'approved',reviewed_by:AU.id,reviewed_at:new Date().toISOString()};
  if(url){if(!/^https?:\/\//.test(url)){toast('Use a full link starting with https://');return;}row.url=url;}
  const {error}=await sb.from('openings').update(row).eq('id',id);if(error){toast('Couldn’t save: '+error.message);return;}
  toast(o.status==='approved'?'Changes saved':'Published to students');if(o.status!=='approved'){A.post=waPostText({...o,...row});A.rows=A.rows.filter(x=>x.id!==id);if(A.stats)A.stats.nNew--;}else Object.assign(o,row);A.open=null;LIVE_LOADED=false;JOBS.splice(0,LIVE_N);LIVE_N=0;loadLiveJobs();admPaint();});
@@ -2446,7 +2451,7 @@ function waShare(j){if(!j||!j.url)return '';
 function waPostText(o){const lv=(o.levels||[]).map(l=>l+'L').join(', '),co=(o.company&&o.company.name)||'';
  const who=[(o.courses||[]).length?o.courses.join(', '):'Engineering students',lv,o.min_cgpa?`CGPA ${o.min_cgpa}+`:''].filter(Boolean).join(' · ');
  return [`New on GetIN: ${o.title}${co?`, ${co}`:''}`,[KIND_L[o.kind]||'Internship',o.paid==='paid'?'Paid':o.paid==='unpaid'?'Unpaid':''].filter(Boolean).join(' · '),
-  `Who can apply: ${who}`,o.closes?`Closes: ${fmtLong(o.closes)}`:'Closing date: not given, apply early',`Apply: ${o.url}`,'',`See if you qualify and get ready: ${SITE()}#/internships`].join('\n');}
+  `Who can apply: ${who}`,o.opens&&o.opens>new Date().toISOString().slice(0,10)?`Opens: ${fmtLong(o.opens)}`:null,o.closes?`Closes: ${fmtLong(o.closes)}`:'Closing date: not given, apply early',`Apply: ${o.url}`,'',`See if you qualify and get ready: ${SITE()}#/internships`].filter(x=>x!==null).join('\n');}
 function admPost(){const P=state.adm.post;if(!P)return '';
  return `<div class="admpost"><div class="h">${ms('campaign')}<b>Published. Post it to the GetIN WhatsApp channel</b><button class="ib sm" data-admpostx aria-label="Close">${ms('close')}</button></div>
  <textarea readonly rows="8">${esc(P)}</textarea>

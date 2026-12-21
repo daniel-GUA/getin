@@ -1512,3 +1512,8 @@ grant execute on function public.submit_partner_request(jsonb), public.list_ment
 revoke execute on function public.student_profiles_guard() from public, anon, authenticated;
 alter function public.founding_slots(text) set search_path = public;
 alter function public.slot_code(timestamptz) set search_path = public;
+
+-- ==== Opening date on found openings ====
+alter table public.openings add column if not exists opens date;
+alter table public.openings drop constraint if exists openings_dates_check;
+alter table public.openings add constraint openings_dates_check check (opens is null or closes is null or opens <= closes);
