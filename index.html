@@ -703,6 +703,8 @@ html,body{overflow-x:clip}
 .admh{display:flex;gap:12px;align-items:flex-start}.admh .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:14px}.admh .t .m{font-size:12px;color:var(--text-3)}
 .admact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .fup{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--apricot);color:var(--apricot-ink);font-size:13px;line-height:1.35}.fup b{font-weight:600}.fup>span{flex:1}.fup .ms{flex:none;font-size:20px}
+.amat{display:grid;grid-template-columns:repeat(3,auto);gap:6px;justify-content:center;margin:4px 0 10px}.amat .afr{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:12px;background:var(--canvas)}.amat .afr.q{font:600 26px var(--mono,monospace);color:var(--text-2);box-shadow:inset 0 0 0 2px var(--hair)}.amat.sm .afr{width:50px;height:50px}
+.asecnote{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--text-2);margin:10px 0 0}.asecnote .ms{font-size:16px}
 .b{font-style:normal;font-size:11px;font-family:var(--mono);padding:2px 7px;border-radius:6px;margin-right:4px}.b.g{background:var(--green-tint);color:var(--green)}.b.a{background:var(--apricot);color:var(--apricot-ink)}.b.r{background:var(--rose);color:var(--rose-ink)}
 .admform{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hair);font-size:13px}.admform label{display:flex;flex-direction:column;gap:4px;color:var(--text-2)}
 .admform input,.admform select,.admform textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--canvas);border:0;box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px;padding:9px 10px}.admform textarea{min-height:70px;resize:vertical}
@@ -1405,6 +1407,26 @@ function absQ(hard){
  const o=shf(opts),dir=n=>n>0?'clockwise':'anticlockwise';
  const words={rot:`the arrow turns ${Math.abs(st.rot)*45}° ${dir(st.rot)} each step`,dots:st.dots>0?'one dot is added each step':'one dot is taken away each step',corner:`the small blue square moves one corner ${dir(st.corner)}`,fill:'the shape switches between filled and outlined',shape:'the shape cycles circle → square → triangle'};
  return {series:[0,1,2,3].map(at),o,a:o.indexOf(ans),e:'Two or more things change at once. Here, '+rules.map(r=>words[r]).join('; ')+'. Apply every rule once more to get the next figure.'};}
+/* ---- Abstract reasoning: 3×3 grid, find the missing figure (written by GetIN) ---- */
+function absMatQ(hard){
+ const props=shf(['shape','fill','dots','rot','corner']).slice(0,hard?3:2);
+ const R={},base={shape:rI(0,2),fill:rI(0,1),dots:0,rot:rI(0,7),corner:-1};
+ const how={};
+ props.forEach(p=>{
+  if(p==='shape'){const t=rP(['row','col','latin']),o=shf([0,1,2]);R.shape=(r,c)=>t==='row'?o[r]:t==='col'?o[c]:o[(r+c)%3];how.shape=t==='latin'?'each row and column has one circle, one square and one triangle':`the shape is the same along each ${t==='row'?'row':'column'}`;}
+  if(p==='fill'){const t=rP(['row','col','check']),o=rP([[0,1,0],[1,0,1],[0,0,1],[1,1,0]]);R.fill=(r,c)=>t==='row'?o[r]:t==='col'?o[c]:(r+c+o[0])%2;how.fill=t==='check'?'filled and outlined shapes alternate like a chessboard':`filled or outlined is the same along each ${t==='row'?'row':'column'}`;}
+  if(p==='dots'){const t=rP(['col','row','sum']),up=rP([1,-1]);R.dots=(r,c)=>t==='sum'?r+c+1:up>0?(t==='col'?c:r)+1:3-(t==='col'?c:r);how.dots=t==='sum'?'the dots go up by one across each row and down each column':`the number of dots ${up>0?'grows':'falls'} by one ${t==='col'?'from left to right':'from top to bottom'}`;}
+  if(p==='rot'){const t=rP(['col','row']),st=rP([1,2,-1,-2]),b=rI(0,7);R.rot=(r,c)=>((b+st*(t==='col'?c:r))%8+8)%8;how.rot=`the arrow turns ${Math.abs(st)*45}° ${st>0?'clockwise':'anticlockwise'} each step ${t==='col'?'along a row':'down a column'}`;}
+  if(p==='corner'){const t=rP(['col','row']),st=rP([1,-1]),b=rI(0,3);R.corner=(r,c)=>((b+st*(t==='col'?c:r))%4+4)%4;how.corner=`the small blue square moves one corner ${st>0?'clockwise':'anticlockwise'} each step ${t==='col'?'along a row':'down a column'}`;}
+ });
+ const at=(r,c)=>{const f={...base};for(const p of props)f[p]=R[p](r,c);return f;};
+ const mi=hard?rI(0,8):rP([8,8,7,5]),mr=Math.floor(mi/3),mc=mi%3,ans=at(mr,mc);
+ const key=f=>[f.rot,f.dots,f.corner,f.fill,f.shape].join(),seen=new Set([key(ans)]),opts=[ans],tw=[];
+ props.forEach(p=>{const f={...ans};if(p==='shape')tw.push({...f,shape:(f.shape+1)%3},{...f,shape:(f.shape+2)%3});if(p==='fill')tw.push({...f,fill:1-f.fill});if(p==='dots')tw.push({...f,dots:f.dots<5?f.dots+1:f.dots-2},{...f,dots:Math.max(1,f.dots-1)});if(p==='rot')tw.push({...f,rot:(f.rot+2)%8},{...f,rot:(f.rot+4)%8});if(p==='corner')tw.push({...f,corner:(f.corner+1)%4},{...f,corner:(f.corner+2)%4});});
+ tw.push(at(mr,(mc+1)%3),at((mr+1)%3,mc),{...ans,fill:1-ans.fill},{...ans,shape:(ans.shape+1)%3},{...ans,rot:(ans.rot+1)%8});
+ for(const f of shf(tw.slice(0,-5)).concat(tw.slice(-5))){if(opts.length>=5)break;const k=key(f);if(!seen.has(k)){seen.add(k);opts.push(f);}}
+ const o=shf(opts),grid=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)grid.push(r===mr&&c===mc?null:at(r,c));
+ return {grid,o,a:o.indexOf(ans),e:'Check the rows and the columns. Here, '+props.map(p=>how[p]).join('; ')+'. The missing figure must follow every rule at once.'};}
 
 /* ---- Numerical estimation: pick the closest answer, no calculator (written by GetIN) ---- */
 function estQ(){const t=rI(0,6);let q,v,how;
@@ -1453,6 +1475,7 @@ const AKIND={
  gk:{n:'General knowledge',cat:'GK',q:15,min:10,hide:1,d:'Science and general facts.',tip:'Don’t overthink these: go with what you know and move on.'},
  num:{n:'Numerical reasoning',cat:'Numerical',q:20,min:20,d:'Tables and data, 5 answer choices. Calculators are often not allowed, so practise without one.',tip:'Read the question first, then find only the numbers you need. Round at the end, not halfway through.'},
  verb:{n:'Verbal reasoning',cat:'Verbal',q:20,min:20,d:'Short passages. Decide if each statement is True, False or Cannot say.',tip:'Judge only by the passage. If it doesn’t say, the answer is Cannot say, even if you know it’s true in real life.'},
+ absm:{n:'Abstract reasoning: missing figure',cat:'Abstract',q:12,min:12,d:'A 3×3 grid of figures with one missing. Find the rule along the rows and columns and pick the figure that completes it.',tip:'Check the rows first, then the columns. Usually two or three things change: the shape, the fill, the dots, the arrow or the corner square.'},
  abs:{n:'Abstract reasoning',cat:'Abstract',q:12,min:10,d:'Find the rule in a series of shapes and pick the next one.',tip:'Look at one thing at a time: the arrow, the dots, the corner square, the fill, the shape. Usually two or three change together.'},
  mech:{n:'Mechanical reasoning',cat:'Mechanical',q:15,min:15,d:'Gears, levers, pulleys, hydraulics, circuits and pressure. Common in engineering screening tests.',tip:'Most questions need one idea: balance moments, keep speed × teeth constant, or keep pressure the same. Write that one line first.'},
  est:{n:'Numerical estimation',cat:'Numerical',q:20,min:6,d:'Pick the closest answer fast, without a calculator: big multiplications, percentages, roots and volumes.',tip:'You have under 20 seconds each. Round every number to one or two figures and look for the option in the right range.'},
@@ -1461,7 +1484,7 @@ const AKIND={
  quant:{n:'GRE-style maths',cat:'Quant',q:12,min:20,d:'Algebra, graphs, ratios, probability and “compare two quantities”, as in scholarship tests.',tip:'For “compare two quantities”, test easy numbers like 2, ½ and 0. If different numbers give different answers, it cannot be determined.'},
  gre:{n:'GRE-style verbal',cat:'GRE',q:10,min:12,d:'Fill-in-the-blank and “pick two words with the same meaning”, as in scholarship tests.',tip:'Find the clue words (although, rather than, because). For “pick two”, both words must give the sentence the same meaning.'}};
 Object.assign(AKIND,{
- chevron:{n:'Chevron-style internship test',cat:'Full',q:45,min:45,pmin:45,exam:1,co:'Internship',secs:[['Verbal','verb',15],['Numerical','num',15],['Abstract','abs',15]],d:'Verbal, numerical and abstract reasoning in one timed sitting, laid out like the Chevron and Matrix Energy tests run by Dragnet. Questions are GetIN’s own; the timing is our estimate.',tip:'Three sections, about a minute each. Abstract questions are quick once you spot the rule, so bank time there.'},
+ chevron:{n:'Chevron-style internship test',cat:'Full',q:56,min:60,pmin:60,secMin:20,exam:1,co:'Internship',secs:[['Abstract','absm',16],['Verbal','verb',20],['Numerical','num',20]],d:'Three timed sections, as interns who sat the December 2026 test describe it: 16 abstract questions where you find the missing figure in a pattern, then 20 verbal and 20 numerical. About 20 minutes per section, and you can’t go back to a section once its time is up. Questions are GetIN’s own.',tip:'Each section has its own clock. Abstract is only 16 questions, so check each answer against both the rows and the columns. Dragnet-style numerical practice helps for the numerical section.'},
  nnpc:{n:'NNPC-SNEPCo-style scholarship test',cat:'Full',q:40,min:60,pmin:60,exam:1,co:'Scholarship',secs:[['Verbal','verb',20],['Numerical','num',20]],d:'Verbal and numerical reasoning in 60 minutes, laid out like the NNPC-SNEPCo National University Scholarship test. Questions are GetIN’s own.',tip:'Numerical questions take longer: aim to finish verbal in about 20 minutes.'},
  foursquare:{n:'Foursquare-style scholarship test',cat:'Full',q:60,min:45,pmin:45,exam:1,co:'Scholarship',secs:[['Numerical','num',20],['Verbal','verb',20],['Abstract','abs',20]],d:'60 questions in 45 minutes (45 seconds each): numerical, verbal and abstract, laid out like the Foursquare National Educational Scholarship test. Questions are GetIN’s own.',tip:'This one is all about speed. If a question takes over a minute, guess and move on.'},
  nestle:{n:'Nestlé SIWES-style test',cat:'Full',q:40,min:60,pmin:60,exam:1,co:'Internship',secs:[['Engineering','mech',20],['Logic','crit',10],['Problem solving','quant',10]],d:'General engineering and logic in 60 minutes, laid out like the Nestlé SIWES assessment run by Workforce Group. Questions are GetIN’s own; the mix is our estimate.',tip:'Engineering questions need one idea each (moments, gear ratios, pressure). Write that line first.'},
@@ -1473,6 +1496,7 @@ function aSec(kind,n){const take=(gens,n)=>{let out=[];while(out.length<n)out=ou
  if(kind==='num'){const sets=[];while(sets.length*4<n)sets.push(...shf(NSETS));return sets.slice(0,Math.ceil(n/4)).map(f=>f()).flatMap((s,si)=>s.qs.map((q,k)=>({...q,kind,set:s.title,html:s.html,si,k}))).slice(0,n);}
  if(kind==='verb'){const out=[];for(const P of shf(VPASS)){for(const[s,a,e]of P.s){if(out.length<n)out.push({kind,p:P.p,q:s,o:['True','False','Cannot say'],a,e});}if(out.length>=n)break;}return out;}
  if(kind==='abs')return [...Array(n)].map((_,i)=>({kind,...absQ(i>=Math.round(n*.4)),q:'Which figure comes next in the series?'}));
+ if(kind==='absm')return [...Array(n)].map((_,i)=>({kind,...absMatQ(i>=Math.round(n*.4)),q:'Which figure completes the grid?'}));
  if(kind==='quant')return take(QGEN,n).map(g=>({kind,...g()}));
  if(kind==='mech')return take(MGEN,n).map(g=>({kind,...g()}));
  if(kind==='crit'){const st=rI(0,3);return [...Array(n)].map((_,i)=>({kind,...critQ(i+st)}));}
@@ -1491,7 +1515,7 @@ function aRight(q,v){if(v===undefined||v===null)return false;if(q.t==='se')retur
 AKIND.match={n:'Department match',cat:'Full',q:12,min:12,hide:1,secs:[['Numerical','num',3],['Verbal','verb',3],['Abstract','abs',3],['Technical','mech',3]],d:'12 questions in 12 minutes: numerical, verbal, abstract and technical. Your opponent gets exactly the same questions.',tip:'About a minute a question. Ties go to whoever finished faster.'};
 function seeded(seed,fn){let a=seed>>>0;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};const keep=Math.random;Math.random=rnd;try{return fn();}finally{Math.random=keep;}}
 /*QBANK-END*/
-const QBANK_V='3538c1e9a86f';
+const QBANK_V='50a3eadc1ccc';
 state.apt=state.apt||{view:'home'};
 const aFoot=`<div class="tray-foot">${ms('verified')}Written by GetIN in the formats common in Nigerian graduate and internship tests. Not copied from any company’s test or prep book.</div>`;
 function aBest(k){const h=(S.apt||state.aptH||{})[k];return h||null;}
@@ -1617,7 +1641,9 @@ function aStartLocal(kind,mode,seed,sid){const K=AKIND[kind],gen=f=>seed==null?f
 function aFinish(){const A=state.apt;if(A.view!=='run')return;prStop();A.fail=!!(A.proc&&A.flags.length);A.view='done';setTimeout(()=>aSave(A,A.proc?(A.fail?'not_successful':'passed_rules'):'completed'),0);A.used=Math.round((Date.now()-A.t0)/1000);
  const sc=A.qs.filter((q,k)=>aRight(q,A.ans[k])).length,pc=Math.round(sc/A.qs.length*100);A.sc=sc;A.pc=pc;if(A.match&&!A.msent){A.msent=1;A.mres=null;setTimeout(()=>mtSubmit(A),0);}
  if(!A.fail&&(A.mode==='timed'||A.qs.length>FREE_A)){const tgt=signedIn()?(S.apt=S.apt||{}):(state.aptH=state.aptH||{});const o=tgt[A.kind]||{best:0,n:0};tgt[A.kind]={best:Math.max(o.best,pc),last:pc,n:o.n+1,d:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})};if(signedIn())store();}}
-function aLeft(){const A=state.apt;return Math.max(0,A.lim-Math.floor((Date.now()-A.t0)/1000));}
+function aSecInit(A){if(A._si)return;A._si=1;const K=AKIND[A.kind];if(A.mode==='timed'&&K&&K.secMin&&K.secs){A.secMin=A.xprac?Math.max(1,Math.round(A.lim/60/K.secs.length)):K.secMin;A.sec=0;A.secT0=0;}}
+function aLeft(){const A=state.apt;aSecInit(A);if(A.secMin)return Math.max(0,A.secMin*60-Math.floor((Date.now()-(A.secT0||A.t0))/1000));return Math.max(0,A.lim-Math.floor((Date.now()-A.t0)/1000));}
+function aNextSec(auto){const A=state.apt,K=AKIND[A.kind],cur=K.secs[A.sec][0];A.sec++;A.secT0=Date.now();const j=A.qs.findIndex(q=>q.secI===A.sec);if(j>=0)A.i=j;const nx=K.secs[A.sec];toast(auto?`Time’s up for ${cur}. ${nx?nx[0]+' starts now.':''}`:`${nx?nx[0]:'Next section'} starts now. Your clock has reset.`);}
 
 function quiz(){const A=state.apt;
  if(A.view==='quick')return `<div class="abk"><button class="btn secondary sm" data-ahome>← All tests</button></div>`+quickQuiz();
@@ -1634,6 +1660,7 @@ function quiz(){const A=state.apt;
 function aStem(q){
  if(q.kind==='num')return `<div class="aset"><span class="mono">${q.set}</span>${q.html}</div><p class="qtext sm">${q.q}</p>`;
  if(q.kind==='verb')return `<div class="apass">${q.p}</div><p class="qtext sm"><span class="mono">Statement</span><br>${q.q}</p>`;
+ if(q.kind==='absm')return `<div class="amat" role="img" aria-label="A 3 by 3 grid of figures with one missing">${q.grid.map(f=>f?`<span class="afr">${absSvg(f,64)}</span>`:`<span class="afr q">?</span>`).join('')}</div><p class="qtext sm">${q.q}</p>`;
  if(q.kind==='abs')return `<div class="aser">${q.series.map(f=>`<span class="afr">${absSvg(f,72)}</span>`).join('')}<span class="afr q">?</span></div><p class="qtext sm">${q.q}</p>`;
  if(q.kind==='est')return `<p class="mono">Estimate. No calculator: pick the closest.</p><p class="qtext sm">${q.q}</p>`;
  if(q.kind==='ds')return `<p class="mono">Is there enough information to answer?</p><p class="qtext sm">${q.q}</p>`;
@@ -1645,8 +1672,8 @@ function aOpts(q,v,show){
  const L='ABCDEF';
  if(q.t==='tc2')return `<div class="acols">${q.c.map((col,ci)=>`<div><span class="mono">Blank (${ci?'ii':'i'})</span>${col.map((w,k)=>{const on=Array.isArray(v)&&v[ci]===k;const c=show?(k===q.a[ci]?'right':on?'wrong':'dim'):on?'sel':'';return `<button class="opt ${c}" data-acol="${ci}" data-aopt="${k}" ${show?'disabled':''}>${w}</button>`;}).join('')}</div>`).join('')}</div>`;
  const multi=q.t==='se';
- return `<div class="opts ${q.kind==='abs'?'aabs':''} ${q.o.length===3?'three':''} ${q.qc?'qc4':''}">${q.o.map((o,k)=>{const on=multi?(Array.isArray(v)&&v.includes(k)):v===k;const ok=multi?q.a.includes(k):k===q.a;const c=show?(ok?'right':on?'wrong':'dim'):on?'sel':'';
-  return `<button class="opt ${c}" data-aopt="${k}" ${show?'disabled':''}><span class="k">${L[k]}</span>${q.kind==='abs'?absSvg(o,64):o}${c==='right'?ms('check_circle'):c==='wrong'?ms('close'):''}</button>`;}).join('')}</div>`;}
+ return `<div class="opts ${/^abs/.test(q.kind)?'aabs':''} ${q.o.length===3?'three':''} ${q.qc?'qc4':''}">${q.o.map((o,k)=>{const on=multi?(Array.isArray(v)&&v.includes(k)):v===k;const ok=multi?q.a.includes(k):k===q.a;const c=show?(ok?'right':on?'wrong':'dim'):on?'sel':'';
+  return `<button class="opt ${c}" data-aopt="${k}" ${show?'disabled':''}><span class="k">${L[k]}</span>${/^abs/.test(q.kind)?absSvg(o,64):o}${c==='right'?ms('check_circle'):c==='wrong'?ms('close'):''}</button>`;}).join('')}</div>`;}
 function aRun(){const A=state.apt,q=A.qs[A.i],n=A.qs.length,K=AKIND[A.kind],v=A.ans[A.i],pr=A.mode==='practice',show=pr&&A.chk[A.i];
  const bars=A.qs.map((qq,k)=>{const r=pr&&A.chk[k]?(aRight(qq,A.ans[k])?'c':'x'):(!pr&&A.ans[k]!==undefined?'a':'');return `<i class="${r} ${k===A.i?'d':''}"></i>`;}).join('');
  const need=aMulti(q)&&!show;const ready=q.t==='se'?(v||[]).length===2:q.t==='tc2'?(v&&v[0]!==undefined&&v[1]!==undefined):v!==undefined;
@@ -1654,13 +1681,13 @@ function aRun(){const A=state.apt,q=A.qs[A.i],n=A.qs.length,K=AKIND[A.kind],v=A.
  let foot;
  if(pr)foot=show?`<div class="explain">${ms('lightbulb')}<p>${aRight(q,v)?'<b>Correct.</b> ':'<b>Not quite.</b> '}${q.e}</p><button class="btn primary" data-anext>${last?'See my score':'Next question'} ${ms('arrow_forward')}</button></div>`
   :need?`<div class="explain">${ms('lightbulb')}<p>${q.t==='se'?'Choose two answers, then check.':'Choose one word for each blank, then check.'}</p><button class="btn primary" data-acheck ${ready?'':'disabled'}>Check answer</button></div>`:`<div class="explain">${ms('lightbulb')}<p>${(q.full?AKIND[q.kind]:K).tip}</p></div>`;
- else foot=`<div class="anav"><button class="btn secondary" data-aprev ${A.i?'':'disabled'}>Back</button><span class="mono">${A.ans.filter(x=>x!==undefined).length} of ${n} answered</span>${last?`<button class="btn primary" data-asubmit>Submit test</button>`:`<button class="btn primary" data-anext>Next ${ms('arrow_forward')}</button>`}</div>`;
+ else{aSecInit(A);const lockBack=A.secMin&&A.i&&A.qs[A.i-1].secI<A.sec,secEnd=A.secMin&&!last&&A.qs[A.i+1].secI>A.sec;foot=`<div class="anav"><button class="btn secondary" data-aprev ${A.i&&!lockBack?'':'disabled'}>Back</button><span class="mono">${A.ans.filter(x=>x!==undefined).length} of ${n} answered</span>${last?`<button class="btn primary" data-asubmit>Submit test</button>`:secEnd?`<button class="btn primary" data-anextsec>Next section ${ms('arrow_forward')}</button>`:`<button class="btn primary" data-anext>Next ${ms('arrow_forward')}</button>`}</div>${A.secMin?`<p class="asecnote">${ms('timer')}Each section has its own ${A.secMin}-minute clock. Once you move on, you can’t go back.</p>`:''}`;}
  const QK=q.full?AKIND[q.kind]:K,sec=q.full?`${q.secN} · Section ${q.secI+1} of ${q.secT}`:(CATL[QK.cat]||QK.cat);
  return `<div class="qcard arun"><div class="qtop"><span class="cat ${QK.cat}">${sec}</span><span class="mono">Question ${A.i+1} of ${n}</span>${pr?'':`<span class="aclock" id="aclock">${ms('timer')}${mmss(aLeft())}</span>`}<button class="aquit" data-ahome aria-label="Leave test">${ms('close')}</button></div><div class="bars abars">${bars}</div>${A.proc?`<div id="prban">${prBanHtml(A)}</div>`:''}
  ${aStem(q)}${aOpts(q,v,show)}${foot}</div>${aFoot}`;}
 function aShowAns(q,v){if(v===undefined||v===null||(Array.isArray(v)&&!v.length))return 'No answer';const L='ABCDEF';
- if(q.t==='se')return v.map(k=>q.o[k]).join(' + ');if(q.t==='tc2')return v.map((k,ci)=>k===undefined?'—':q.c[ci][k]).join(' … ');if(q.kind==='abs')return 'Figure '+L[v];return q.o[v];}
-function aCorr(q){if(q.t==='se')return q.a.map(k=>q.o[k]).join(' + ');if(q.t==='tc2')return q.a.map((k,ci)=>q.c[ci][k]).join(' … ');if(q.kind==='abs')return 'Figure '+'ABCDEF'[q.a];return q.o[q.a];}
+ if(q.t==='se')return v.map(k=>q.o[k]).join(' + ');if(q.t==='tc2')return v.map((k,ci)=>k===undefined?'—':q.c[ci][k]).join(' … ');if(/^abs/.test(q.kind))return 'Figure '+L[v];return q.o[v];}
+function aCorr(q){if(q.t==='se')return q.a.map(k=>q.o[k]).join(' + ');if(q.t==='tc2')return q.a.map((k,ci)=>q.c[ci][k]).join(' … ');if(/^abs/.test(q.kind))return 'Figure '+'ABCDEF'[q.a];return q.o[q.a];}
 function aDone(){const A=state.apt,K=AKIND[A.kind],n=A.qs.length,free=!state.pro&&A.mode==='practice';
  const verdict=A.pc>=80?'Strong. Try a timed test at full speed.':A.pc>=70?'Good. Aim to repeat this under time pressure.':A.pc>=50?'Getting there. Read the explanations for the ones you missed, then try again.':'Start with practice mode and read every explanation before timing yourself.';
  return `<div class="qcard"><div class="qtop"><span class="cat ${K.cat}">${K.n}</span><span class="mono">${A.proc?'Proctored · ':A.xprac?'Practice exam · ':''}${A.mode==='timed'?`${mmss(Math.min(A.used,A.lim))} used`:'Practice'}</span></div>
@@ -1673,7 +1700,7 @@ function aDone(){const A=state.apt,K=AKIND[A.kind],n=A.qs.length,free=!state.pro
  <p class="asaved">${LIVE&&AU?'Saved to your account.':LIVE?'Saved on this device. <a href="#/signin">Sign in</a> to keep results on every device.':'Saved on this device.'}</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-astart="${A.kind}" data-amode="${A.proc?'proc':A.xprac?'xprac':A.mode}">${A.proc?'Take another proctored test':'Try a new set'} ${ms('refresh')}</button><button class="btn secondary" data-ahome>All tests</button></div></div>
  <div class="arev"><h3>Review your answers</h3>${A.qs.map((q,k)=>{const ok=aRight(q,A.ans[k]);return `<details class="arow ${ok?'ok':'no'}"><summary><span class="adot">${ms(ok?'check_circle':'close')}</span><span class="t">${k+1}. ${q.kind==='abs'?'Shape series':q.qc?'Compare two quantities':q.q.replace(/<br>/g,': ').replace(/<[^>]+>/g,'').replace(/^Assumption: /,'Assumption: ')}</span></summary>
- ${q.kind==='abs'?`<div class="aser sm">${q.series.map(f=>`<span class="afr">${absSvg(f,48)}</span>`).join('')}<span class="afr">${absSvg(q.o[q.a],48)}</span></div>`:''}<p><b>Your answer:</b> ${aShowAns(q,A.ans[k])}<br><b>Correct:</b> ${aCorr(q)}</p><p>${q.e}</p></details>`;}).join('')}</div></div>${aFoot}`;}
+ ${q.kind==='absm'?`<div class="amat sm">${q.grid.map(f=>`<span class="afr">${absSvg(f||q.o[q.a],44)}</span>`).join('')}</div>`:''} ${q.kind==='abs'?`<div class="aser sm">${q.series.map(f=>`<span class="afr">${absSvg(f,48)}</span>`).join('')}<span class="afr">${absSvg(q.o[q.a],48)}</span></div>`:''}<p><b>Your answer:</b> ${aShowAns(q,A.ans[k])}<br><b>Correct:</b> ${aCorr(q)}</p><p>${q.e}</p></details>`;}).join('')}</div></div>${aFoot}`;}
 
 function aClick(e){
  const pg=e.target.closest('[data-pragree]');if(pg){state.apt.agree=pg.checked;prSetupBtn();return;}
@@ -1682,7 +1709,7 @@ function aClick(e){
   if('prgo' in d){if(!PR.stream){toast('Check your camera and microphone first');return;}prStart();rerenderPrep();return;}
   if('prcancel' in d){prStop();state.apt={view:'home'};rerenderPrep();return;}
   if('prfs' in d){fsGo().then(()=>setTimeout(prBanner,300));return;}}
- const t=e.target.closest('[data-astart],[data-aopt],[data-acheck],[data-anext],[data-aprev],[data-asubmit],[data-ahome],[data-aquick]');if(!t||t.disabled)return;const d=t.dataset,A=state.apt;
+ const t=e.target.closest('[data-astart],[data-aopt],[data-acheck],[data-anext],[data-anextsec],[data-aprev],[data-asubmit],[data-ahome],[data-aquick]');if(!t||t.disabled)return;const d=t.dataset,A=state.apt;
  if(d.astart!==undefined){if(['timed','xprac','proc'].includes(d.amode)&&!state.pro)return;aStart(d.astart,d.amode);}
  else if('aquick' in d){state.apt={view:'quick'};state.qi=0;state.pick=-1;state.res=[];}
  else if('ahome' in d){if(A.view==='run'&&A.proc){if(!confirm('End the proctored test now? It will be marked as not successful.'))return;prStop();A.used=Math.round((Date.now()-A.t0)/1000);A.sc=A.qs.filter((q,k)=>aRight(q,A.ans[k])).length;A.flags.push({why:'Ended the test early',at:prT()});aSave(A,'abandoned');}else if(A.view==='run'&&A.mode==='timed'&&A.ans.some(x=>x!==undefined)&&!confirm('Leave this test? Your answers won’t be saved.'))return;state.apt={view:'home'};}
@@ -1692,12 +1719,13 @@ function aClick(e){
   else{A.ans[A.i]=k;if(pr)A.chk[A.i]=true;}}
  else if('acheck' in d)A.chk[A.i]=true;
  else if('anext' in d){if(A.i<A.qs.length-1)A.i++;else aFinish();}
- else if('aprev' in d){if(A.i)A.i--;}
+ else if('anextsec' in d){const K=AKIND[A.kind],left=A.qs.filter((q,k)=>q.secI===A.sec&&A.ans[k]===undefined).length;if(!confirm(`Move on to ${K.secs[A.sec+1][0]}? You can’t come back to ${K.secs[A.sec][0]}${left?`, and ${left} question${left>1?'s are':' is'} unanswered`:''}.`))return;aNextSec(0);}
+ else if('aprev' in d){if(A.i&&!(A.secMin&&A.qs[A.i-1].secI<A.sec))A.i--;}
  else if('asubmit' in d){const left=A.qs.length-A.ans.filter(x=>x!==undefined).length;if(left&&!confirm(`${left} question${left>1?'s are':' is'} unanswered. Submit anyway?`))return;aFinish();}
  else return;
  e.preventDefault();e.stopPropagation();rerenderPrep();const m=$('#pmain');if(m&&!('aopt' in d)&&m.getBoundingClientRect().top<0)m.scrollIntoView({block:'start'});}
 document.addEventListener('click',aClick,true);
-setInterval(()=>{const A=state.apt;if(!A||A.view!=='run'||A.mode!=='timed')return;const el=document.getElementById('aclock');const l=aLeft();if(el)el.innerHTML=ms('timer')+mmss(l),el.classList.toggle('low',l<=60);if(l<=0){aFinish();if(location.hash.startsWith('#/prep'))rerenderPrep();}},1000);
+setInterval(()=>{const A=state.apt;if(!A||A.view!=='run'||A.mode!=='timed')return;const el=document.getElementById('aclock');const l=aLeft();if(el)el.innerHTML=ms('timer')+mmss(l),el.classList.toggle('low',l<=60);if(l<=0){if(A.secMin&&A.sec<AKIND[A.kind].secs.length-1){aNextSec(1);}else aFinish();if(location.hash.startsWith('#/prep'))rerenderPrep();}},1000);
 
 function prepSide(){return (state.prepTab==='mock'?exLink():rcLink()+rkLink()+mtLink())+prepSide0();}
 const mtLink=()=>`<a class="rklink alt" href="#/match">${ms('groups')}<span><b>Department match</b>Take on a student from another school</span>${ms('chevron_right')}</a>`;
@@ -1735,7 +1763,7 @@ const MSETS={hr:{n:'Behavioural interview',d:'Tell us about yourself, teamwork, 
  oil:{n:'Oil and gas panel style',d:'Safety, permit to work, motivation and one technical question',qs:()=>['intro','safety','ptw','why','team',DISC[state.mk.disc][1][0]],free:0}};
 const COSETS={
  shell:{n:'Shell',coin:'shell',qs:['whyco','team','proud'],proc:['Online application','Virtual Job Tryout: work simulations and situational questions','On-demand video interview: interns get 3 questions, untimed planning, about 2 minutes per answer','Final assessment'],tip:'Shell scores you on its CAR criteria: Capacity, Achievement and Relationships. Show how you think, what you delivered and how you work with people.',src:'Shell careers pages, assessment guides and candidate reports'},
- chevron:{n:'Chevron',coin:'chevron',qs:['intro','cvexp','safety','whyco'],proc:['Online application with a signed SIWES recommendation letter','Shortlisting','Aptitude test: candidates report numerical, verbal and abstract reasoning','Interview (candidates say it’s based on your CV)'],tip:'Practise the aptitude test in the Aptitude tab. Know every line of your CV, because interviewers ask about it.',src:'Chevron’s 2027 internship posting and candidate reports'},
+ chevron:{n:'Chevron',coin:'chevron',qs:['intro','cvexp','safety','whyco'],proc:['Online application with a signed SIWES recommendation letter','Shortlisting','Aptitude test: interns who sat it in December 2026 report 16 abstract (missing-figure patterns), 20 verbal and 20 numerical questions, about 20 minutes per section','Interview (candidates say it’s based on your CV)'],tip:'Practise the aptitude test in the Aptitude tab. Know every line of your CV, because interviewers ask about it.',src:'Chevron’s 2027 internship posting and candidate reports'},
  nlng:{n:'NLNG',dot:'#00539B',qs:['safety','rule','teammate','lng','whyco'],proc:['Portal application','Online reasoning tests: numerical, deductive and inductive','Assessment centre: group discussion, fact-finding exercise, presentation defended before a panel, and an interview','Document checks and medical'],tip:'NLNG’s values are Integrity, Excellence, Respect, Safety, Caring and Teamwork. Have one true story for each.',src:'Candidate reports and NLNG recruitment guides; NLNG’s undergraduate scheme may differ'},
  total:{n:'TotalEnergies',dot:'#ED0000',qs:['intro','cvexp','five','whyco'],proc:['SIWES selection test: candidates report maths, probability and English','Interview: about you, your CV and how you’d contribute'],tip:'Candidates report questions like “explain experience X on your CV in 2 minutes”. Know its Nigerian assets, e.g. the Akpo and Egina offshore fields.',src:'Candidate reports'},
  slb:{n:'SLB (Schlumberger)',dot:'#0033A0',qs:['whyco','proud','remote','puzzle','stress'],proc:['Recorded or phone screening','Interview with engineers: behavioural plus questions on your CV','Sometimes a hands-on or technical exercise'],tip:'Field roles mean remote locations and long shifts, so be honest and ready to show you can cope. Expect a logic puzzle.',src:'Candidate reports'},
@@ -2978,7 +3006,7 @@ document.addEventListener('click',async e=>{const r=e.target.closest('[data-tgr]
 /* ---- Test-day guides: how each company's test is run, from invitations past candidates received (summarised by GetIN) ---- */
 const DRAGNET=['You’ll get an email with your login and a link to install Dragnet’s secure browser (Windows 10 or later, or Mac). Remove any older version first, and if your antivirus blocks it, pause the antivirus.','Take Dragnet’s practice test well before test day.','Use a laptop or desktop with a working webcam and microphone. Windows must be activated. Phones and tablets aren’t allowed.','Have a valid ID ready (student ID, passport, national ID or driver’s licence). Photos and video are taken to check it’s you.','You’ll show your room on camera (a 360° scan). No phone, books, notes, headphones or physical calculator in view: use the on-screen calculator.','Allow at least 60 to 90 minutes in a quiet, well-lit room, with about 500 MB of data.','The timer is at the top right. Question numbers turn green when answered and stay red when not.','Don’t leave the computer once you start.','Usually one attempt in six months. Impersonation leads to a permanent ban, and using prepared notes to a five-year ban from all Dragnet tests.'];
 const TESTDAY=[
- {id:'chevron',intern:1,co:'Chevron Nigeria',for:'Undergraduate internship',run:'Dragnet Solutions',fmt:'Verbal, numerical and abstract reasoning, in timed sections',where:'Dragnet secure browser, at home, proctored by webcam',kinds:['chevron','verb','num','abs'],rules:DRAGNET,match:/chevron/i},
+ {id:'chevron',intern:1,co:'Chevron Nigeria',for:'Undergraduate internship',run:'Dragnet Solutions',fmt:'Interns who sat it in December 2026 report three sections: abstract (16 questions, mostly patterns where you pick the missing figure), verbal (20) and numerical (20), about 20 minutes each. Some say Dragnet past questions showed what to expect in the numerical section',where:'Dragnet secure browser, at home, proctored by webcam',kinds:['chevron','absm','verb','num'],rules:DRAGNET,match:/chevron/i},
  {id:'matrix',intern:1,co:'Matrix Energy',for:'Graduate and intern hiring',run:'Dragnet Solutions',fmt:'Verbal, numerical and abstract reasoning',where:'Dragnet secure browser, proctored by webcam',kinds:['chevron','verb','num','abs'],rules:DRAGNET,match:/matrix energy/i},
  {id:'nnpc',co:'NNPC and Shell (SNEPCo)',for:'National University Scholarship',run:'Dragnet Solutions',fmt:'Verbal and numerical reasoning, 60 minutes',where:'Dragnet secure browser, proctored by webcam',kinds:['nnpc','verb','num'],rules:[...DRAGNET.slice(0,7),'If you have a medical condition that needs a break, tell the organisers before you log in.',DRAGNET[8]],match:/nnpc|snepco/i},
  {id:'cable',co:'CABLE',for:'GRE scholarship',run:'Dragnet Solutions',fmt:'GRE-level reasoning: maths, verbal and analytical',where:'Dragnet secure browser (from the Microsoft Store on Windows)',kinds:['quant','gre','crit'],rules:DRAGNET,match:/cable/i},
