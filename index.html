@@ -704,7 +704,7 @@ html,body{overflow-x:clip}
 .b{font-style:normal;font-size:11px;font-family:var(--mono);padding:2px 7px;border-radius:6px;margin-right:4px}.b.g{background:var(--green-tint);color:var(--green)}.b.a{background:var(--apricot);color:var(--apricot-ink)}.b.r{background:var(--rose);color:var(--rose-ink)}
 .admform{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hair);font-size:13px}.admform label{display:flex;flex-direction:column;gap:4px;color:var(--text-2)}
 .admform input,.admform select,.admform textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--canvas);border:0;box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px;padding:9px 10px}.admform textarea{min-height:70px;resize:vertical}
-.admform .full{grid-column:1/-1}.admform .admdates{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px;align-items:end}.admform .admdates legend{grid-column:1/-1}.admform .admdates label.ck{padding-bottom:10px}@media (max-width:700px){.admform .admdates{grid-template-columns:1fr}}.admform fieldset{border:0;display:flex;flex-wrap:wrap;gap:8px 14px;padding:0}.admform legend{color:var(--text-2);margin-bottom:6px}.admform label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}.admbtns{display:flex;gap:8px}
+.admform .full{grid-column:1/-1}.admform .admdates{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px;align-items:end}.admform .admdates legend{grid-column:1/-1}.admform .dhint{grid-column:1/-1;display:flex;gap:8px;font-size:13px;color:var(--text-2);background:var(--canvas);border-radius:10px;padding:8px 10px;margin:0}.admform .dhint .ms{font-size:18px;color:var(--apricot-ink,#B35C00);flex:none}.admform .admdates label.ck{padding-bottom:10px}@media (max-width:700px){.admform .admdates{grid-template-columns:1fr}}.admform fieldset{border:0;display:flex;flex-wrap:wrap;gap:8px 14px;padding:0}.admform legend{color:var(--text-2);margin-bottom:6px}.admform label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}.admbtns{display:flex;gap:8px}
 .admco{display:flex;gap:6px;margin-top:8px}.admco input{flex:1;font:inherit;font-size:13px;background:var(--canvas);border:0;box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px;padding:7px 10px}
 @media (max-width:700px){.admh{flex-direction:column}.admact{justify-content:flex-start}.admform{grid-template-columns:1fr}}
 /* ---- proctored tests ---- */
@@ -736,7 +736,7 @@ html,body{overflow-x:clip}
 .mdintro .row,.mdform .row,.box .row{display:flex;gap:8px;flex-wrap:wrap}
 .mdform{gap:14px}.mdslots{border:0;padding:0;margin:0}.mdslots legend{font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:8px}
 .mdgrid{display:grid;grid-template-columns:44px repeat(5,1fr);gap:6px;align-items:center;max-width:460px}.mdgrid .th{font-family:var(--mono);font-size:11px;color:var(--text-2);text-align:center}.mdgrid .td{font-size:13px;font-weight:500}
-.mdc{display:block;cursor:pointer}.mdc input{position:absolute;opacity:0;pointer-events:none}.mdc i{display:block;height:34px;border-radius:10px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--hair);transition:background .15s}
+.mdc{display:block;cursor:pointer;position:relative}.mdc input{position:absolute;inset:0;opacity:0;pointer-events:none}.mdc i{display:block;height:34px;border-radius:10px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--hair);transition:background .15s}
 .mdc input:checked+i{background:var(--green);box-shadow:none}.mdc input:focus-visible+i{outline:2px solid var(--ink);outline-offset:2px}
 .msact{display:flex;flex-direction:column;gap:8px}
 .admpt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.admpt .select{min-width:150px}.admpt .inp{flex:1;min-width:200px}
@@ -746,6 +746,15 @@ html,body{overflow-x:clip}
 .rcrow.ok .ic{background:var(--green-tint);color:var(--green)}.rcrow.warn .ic{background:var(--apricot);color:var(--apricot-ink)}.rcrow.bad .ic{background:var(--rose);color:var(--rose-ink)}.rcrow.run .ic{color:var(--ink)}
 .rcsum{background:var(--apricot);color:var(--apricot-ink)}
 @media (max-width:700px){.side .mewrap{flex:none;gap:0}.side .nbell{width:36px;height:36px}.ntpanel{left:8px;right:8px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom))}.mdgrid{grid-template-columns:38px repeat(5,1fr);gap:4px}}
+.fbpill{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 12px;border-radius:999px;background:var(--ink);color:#fff;font:500 14px/1 var(--sans,inherit);box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer}.fbpill .ms{font-size:18px}.fbpill[hidden],#scrim.open~.fbpill{display:none}
+.fbk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fbk label{cursor:pointer;position:relative}.fbk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.fbk span{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--hair);font-size:14px}.fbk .ms{font-size:18px;color:var(--text-2)}.fbk input:checked+span{box-shadow:inset 0 0 0 2px var(--ink);font-weight:500}.fbk input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+#fbform textarea,.tgrate textarea{width:100%;font:inherit;font-size:15px;border:0;box-shadow:inset 0 0 0 1px var(--hair);border-radius:12px;padding:10px 12px;resize:vertical}
+.admrow .fbmsg{white-space:pre-wrap;color:var(--ink)!important;font-size:14px!important}
+.tglist{display:flex;flex-direction:column;gap:6px}.tgrow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair)}.tgrow>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.tgrow b{font-size:15px}.tgrow>div span{font-size:13px;color:var(--text-2)}
+.tgrow .ic{width:36px;height:36px;border-radius:50%;background:var(--canvas);display:grid;place-items:center;flex:none;color:var(--text-2)}.tgrow.tgok b{text-decoration:line-through;color:var(--text-2)}
+.tgck{position:relative;display:block}.tgck input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.tgck i{width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 2px var(--hair);display:grid;place-items:center;cursor:pointer;color:transparent}.tgck i .ms{font-size:18px}.tgck input:checked+i{background:var(--green);box-shadow:none;color:#fff}.tgck input:focus-visible+i{outline:2px solid var(--ink);outline-offset:2px}
+.tgrate{gap:10px}.tgrate .row{display:flex;gap:6px}
+@media (max-width:700px){.fbpill{right:12px;bottom:calc(84px + env(safe-area-inset-bottom));height:36px;padding:0 12px}.fbpill span{display:none}.fbk{grid-template-columns:1fr}.tgrow .ic{display:none}}
 /* ---- aptitude tests ---- */
 .ahome{gap:18px}.ah{font-size:26px;letter-spacing:-.03em;margin-top:6px}.asub{color:var(--text-2);font-size:14px;max-width:620px;margin-top:6px}
 .agrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -2273,7 +2282,7 @@ function closeModal(){$('#scrim').classList.remove('open');}
 function profilePop(){if(!signedIn())return `<div class="pr">${avatar()}<div><b>You’re not signed in</b><span>You’re looking at a sample profile.</span></div></div><a href="#/signin">${ms('person')}Sign in</a><a href="#/signup">${ms('edit')}Create an account</a>`;
  return `<div class="pr">${avatar()}<div><b>${esc(ME.name)}</b><span>${shortCourse(ME.course)} · ${ME.level} · ${GSHORT[ME.grade]||''}<br>${esc(ME.school)}</span><span style="font-size:12px;display:block;margin-top:2px">${esc(ACC.email()||'')}</span></div></div>
  <div class="pplan ${state.pro?'pro':''}">${ms(state.pro?'workspace_premium':'person')}<span>${state.pro?'<b>Pro</b> until 31 Jul 2027':'<b>Free plan</b>'}</span>${state.pro?'':'<button data-upgrade>Upgrade</button>'}</div>
- <a class="pb" href="#/profile">${ms('person')}My profile</a><a class="pb" href="#/rankings">${ms('star')}Rankings</a><a class="pb" href="#/requests">${ms('forum')}Mock interview requests</a><button class="pb" data-toast="Alerts on for new openings in ${esc(ME.course)}">${ms('notifications')}Opening alerts</button>${state.adm&&state.adm.isAdmin?`<a class="pb" href="#/admin">${ms('verified')}Review openings</a>`:''}<hr><button class="pb" data-export>${ms('download')}Download my data</button><a href="#/privacy">${ms('shield')}Privacy</a><button class="pb danger" data-delacct>${ms('delete')}Delete my account</button><hr><a href="#/" data-signout>${ms('logout')}Sign out</a>`;}
+ <a class="pb" href="#/profile">${ms('person')}My profile</a><a class="pb" href="#/rankings">${ms('star')}Rankings</a><a class="pb" href="#/requests">${ms('forum')}Mock interview requests</a><button class="pb" data-toast="Alerts on for new openings in ${esc(ME.course)}">${ms('notifications')}Opening alerts</button>${state.adm&&state.adm.isAdmin?`<a class="pb" href="#/admin">${ms('verified')}Review openings</a>`:''}<hr><a class="pb" href="#/testing">${ms('checklist')}Testing guide</a><button class="pb" data-fb="bug">${ms('forum')}Send feedback</button><hr><button class="pb" data-export>${ms('download')}Download my data</button><a href="#/privacy">${ms('shield')}Privacy</a><button class="pb danger" data-delacct>${ms('delete')}Delete my account</button><hr><a href="#/" data-signout>${ms('logout')}Sign out</a>`;}
 
 /* ---------------- Privacy notice and terms ---------------- */
 const DRAFT='<div class="draft"><b>Draft for review.</b> GetIN’s Head, Legal will review this before launch. The contact email and the partner university’s name will be added then.</div>';
@@ -2348,10 +2357,11 @@ async function admLoad(){const A=state.adm;A.loading=true;admPaint();
  try{if(A.tab==='verify'){const {data,error}=await sb.rpc('admin_experience_queue');A.xp=error?[]:data||[];}
   else if(A.tab==='mentors'){const {data,error}=await sb.rpc('admin_mentors');A.mt=error?{mentors:[],founding:[]}:data;}
   else if(A.tab==='partners'){const {data,error}=await sb.rpc('admin_partner_requests');A.pt=error?[]:data||[];}
+  else if(A.tab==='feedback'){const {data,error}=await sb.rpc('admin_feedback');A.fb=error?[]:data||[];}
   else if(A.tab==='contacts'){const {data,error}=await sb.from('company_contacts').select('*').order('company');A.ct=error?[]:data||[];}
   else if(A.tab==='companies'){const {data}=await sb.from('companies').select('id,name,domain,sector,careers_url,ats,status,last_checked,error,openings_seen,active').order('status').order('name').limit(1200);A.rows=data||[];}
   else{const st=A.tab==='new'?['new']:A.tab==='approved'?['approved']:['rejected','closed'];
-   const {data}=await sb.from('openings').select('id,title,url,location,source,engineering,in_nigeria,status,first_seen,last_seen,gone_at,courses,levels,min_cgpa,opens,closes,paid,kind,notes,company:companies(name,domain,sector)').in('status',st).order('first_seen',{ascending:false}).limit(500);A.rows=data||[];}
+   const {data}=await sb.from('openings').select('id,title,url,location,source,engineering,in_nigeria,status,first_seen,last_seen,gone_at,courses,levels,min_cgpa,opens,closes,auto_opens,auto_closes,date_hint,dates_checked,paid,kind,notes,company:companies(name,domain,sector)').in('status',st).order('first_seen',{ascending:false}).limit(500);A.rows=data||[];}
   const [{data:cs},{data:runs},{count:nNew}]=await Promise.all([sb.from('companies').select('status'),sb.from('checker_runs').select('started_at,finished_at,checked,found,new_openings,errors,note').order('started_at',{ascending:false}).limit(5),sb.from('openings').select('id',{count:'exact',head:true}).eq('status','new')]);
   const by={};(cs||[]).forEach(c=>by[c.status]=(by[c.status]||0)+1);A.stats={by,total:(cs||[]).length,runs:runs||[],nNew:nNew||0,nXp:A.xp?A.xp.reduce((n,p)=>n+p.experience.filter(x=>!x.verified).length,0):(A.stats&&A.stats.nXp)||0};}
  catch(e){toast('Couldn’t load the review data');}A.loading=false;admPaint();}
@@ -2372,7 +2382,7 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('#fadm');i
 document.addEventListener('click',e=>{if(e.target.closest('[data-admrecheck]')){state.adm.isAdmin=null;render();}});
 const ST_L={new:'Not checked yet',ok:'Working',no_careers_page:'No careers page found',needs_browser:'Page needs a full browser',unreachable:'Website unreachable',blocked:'Site blocks automatic checks',error:'Error',paused:'Paused'};
 function admBody(){const A=state.adm,S2=A.stats;
- const tabs=[['new',`To review${S2?` · ${S2.nNew}`:''}`],['approved','Live on GetIN'],['done','Rejected or closed'],['companies','Companies'],['verify',`Verify ex-interns${S2&&S2.nXp?` · ${S2.nXp}`:''}`],['mentors','Mentors'],['partners','Partners'],['contacts','Contacts']].map(([k,l])=>`<button class="${A.tab===k?'on':''}" data-admtab="${k}">${l}</button>`).join('');
+ const tabs=[['new',`To review${S2?` · ${S2.nNew}`:''}`],['approved','Live on GetIN'],['done','Rejected or closed'],['companies','Companies'],['verify',`Verify ex-interns${S2&&S2.nXp?` · ${S2.nXp}`:''}`],['mentors','Mentors'],['partners','Partners'],['contacts','Contacts'],['feedback','Feedback']].map(([k,l])=>`<button class="${A.tab===k?'on':''}" data-admtab="${k}">${l}</button>`).join('');
  const stat=S2?`<div class="admstats">${['ok','new','needs_browser','no_careers_page','unreachable','blocked','error'].filter(k=>S2.by[k]).map(k=>`<span><b>${S2.by[k]}</b>${ST_L[k]}</span>`).join('')}<span><b>${S2.total}</b>Companies watched</span></div>
   <p class="admrun">${S2.runs[0]?`Last check ${new Date(S2.runs[0].started_at).toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}: ${S2.runs[0].checked} companies, ${S2.runs[0].new_openings} new openings. Runs every 5 minutes; each company about every 3 hours.`:'The checker hasn’t run yet.'}</p>`:'';
  let body='';
@@ -2382,6 +2392,7 @@ function admBody(){const A=state.adm,S2=A.stats;
  else if(A.tab==='mentors')body=admMentors();
  else if(A.tab==='partners')body=admPartners();
  else if(A.tab==='contacts')body=admContacts();
+ else if(A.tab==='feedback')body=admFeedback();
  else{let R=A.rows;if(A.tab==='new'){if(A.eng)R=R.filter(o=>o.engineering);if(A.ng)R=R.filter(o=>o.in_nigeria);if(A.hideMention)R=R.filter(o=>!/#getin-mention$/.test(o.url));}
   body=(A.tab==='new'?`<div class="admfil"><label><input type="checkbox" data-admf="eng" ${A.eng?'checked':''}> Engineering only</label><label><input type="checkbox" data-admf="ng" ${A.ng?'checked':''}> In Nigeria only</label><label><input type="checkbox" data-admf="hideMention" ${A.hideMention?'checked':''}> Hide “page mentions”</label><span>${R.length} shown</span></div>`:'')+
    (R.length?R.map(admRow).join(''):`<div class="empty"><b>Nothing here</b>${A.tab==='new'?'New openings appear here as the checker finds them.':''}</div>`);}
@@ -2408,7 +2419,7 @@ function admForm(o){const chk=(arr,v)=>(arr||[]).includes(v)?'checked':'';const 
  <label>Location<input name="location" value="${esc(o.location||'')}" maxlength="200" placeholder="e.g. Lagos"></label>
  <label>Type<select name="kind">${Object.entries(KIND_L).map(([k,l])=>`<option value="${k}" ${o.kind===k||(!o.kind&&k==='internship')?'selected':''}>${l}</option>`).join('')}</select></label>
  <label>Paid?<select name="paid">${[['unknown','Not stated'],['paid','Paid'],['unpaid','Unpaid']].map(([k,l])=>`<option value="${k}" ${(o.paid||'unknown')===k?'selected':''}>${l}</option>`).join('')}</select></label>
- <fieldset class="full admdates"><legend>Dates (copy them from the advert)</legend><label>Opening date<input type="date" name="opens" value="${o.opens||''}"></label><label>Closing date<input type="date" name="closes" value="${o.closes||''}"></label><label class="ck"><input type="checkbox" name="noclose" ${o.status==='approved'&&!o.closes?'checked':''}>No closing date on the advert (rolling)</label></fieldset>
+ <fieldset class="full admdates"><legend>Dates (copy them from the advert)</legend>${o.status!=='approved'&&(o.auto_opens||o.auto_closes)?`<p class="dhint">${ms('lightbulb')}<span>GetIN read ${[o.auto_opens&&'the opening date',o.auto_closes&&'the closing date'].filter(Boolean).join(' and ')} from the advert${o.date_hint?`: “${esc(o.date_hint)}”`:''}. Check them against the advert before publishing.</span></p>`:o.status!=='approved'&&o.dates_checked?`<p class="dhint">${ms('error')}<span>No dates found on the advert page. Open it and copy them in.</span></p>`:''}<label>Opening date<input type="date" name="opens" value="${o.opens||(o.status!=='approved'&&o.auto_opens)||''}"></label><label>Closing date<input type="date" name="closes" value="${o.closes||(o.status!=='approved'&&o.auto_closes)||''}"></label><label class="ck"><input type="checkbox" name="noclose" ${o.status==='approved'&&!o.closes?'checked':''}>No closing date on the advert (rolling)</label></fieldset>
  <label>Minimum CGPA (5-point)<select name="min_cgpa">${[['','None stated'],['2.4','2.4 (2:2)'],['3.0','3.0'],['3.5','3.5 (2:1)'],['4.0','4.0'],['4.5','4.5 (First)']].map(([k,l])=>`<option value="${k}" ${String(o.min_cgpa??'')===k||(o.min_cgpa&&Number(o.min_cgpa)===Number(k))?'selected':''}>${l}</option>`).join('')}</select></label>
  <fieldset class="full"><legend>Levels (leave empty for any)</legend>${['100','200','300','400','500'].map(l=>`<label class="ck"><input type="checkbox" name="levels" value="${l}" ${chk(o.levels,l)}>${l}L</label>`).join('')}</fieldset>
  <fieldset class="full"><legend>Courses (leave empty for any engineering course)</legend>${ALL_COURSES.map(c=>`<label class="ck"><input type="checkbox" name="courses" value="${c}" ${chk(o.courses,c)}>${c.replace(' Engineering','')}</label>`).join('')}</fieldset>
@@ -3098,6 +3109,76 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-ctad
  if(t.dataset.ctdel){if(!confirm('Delete this contact?'))return;const {error}=await sb.from('company_contacts').delete().eq('id',+t.dataset.ctdel);if(error){toast(error.message);return;}A.ct=(A.ct||[]).filter(x=>x.id!==+t.dataset.ctdel);CT.for=null;admPaint();toast('Deleted');}});
 document.addEventListener('input',e=>{if(e.target.id==='ctq'){state.adm.ctq=e.target.value;const p=e.target.selectionStart;admPaint();const i=$('#ctq');if(i){i.focus();i.setSelectionRange(p,p);}}});
 
+/* ================= Pilot feedback ================= */
+const FB_KINDS=[['bug','Something’s broken','error'],['confusing','Something’s confusing','lightbulb'],['idea','I have an idea','star'],['other','Something else','forum']];
+function fbDevice(){const ua=navigator.userAgent,os=/iPhone|iPad/.test(ua)?'iPhone/iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'Other',
+ br=/Edg\//.test(ua)?'Edge':/OPR\/|Opera/.test(ua)?'Opera':/SamsungBrowser/.test(ua)?'Samsung Internet':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Other';
+ return `${os} · ${br} · ${innerWidth}×${innerHeight}`;}
+function fbForm(kind){const sh=$('#sheet');sh.setAttribute('aria-label','Send feedback');
+ sh.innerHTML=`<div class="hd"><div><span class="mono">GetIN test version · feedback</span><h2 class="two" style="margin-top:8px"><span class="lead">Tell us what</span><br>you found.</h2></div><button class="ib" data-closem aria-label="Close">${ms('close')}</button></div>
+ <form id="fbform" class="col" style="gap:12px" novalidate><div class="fbk" role="radiogroup" aria-label="Type of feedback">${FB_KINDS.map(([k,l,i])=>`<label><input type="radio" name="kind" value="${k}" ${k===(kind||'bug')?'checked':''}><span>${ms(i)}${l}</span></label>`).join('')}</div>
+ <div class="fld2"><label for="fb-m">What happened, or what would make it better?</label><textarea id="fb-m" name="message" maxlength="2000" rows="5" placeholder="e.g. On the Prep page, the timer kept running after I submitted my test"></textarea></div>
+ ${LIVE&&AU?'':`<div class="fld2"><label for="fb-c">Your email or WhatsApp, if you’d like a reply (optional)</label><div class="inp"><input id="fb-c" name="contact" maxlength="120"></div></div>`}
+ <p class="small" style="color:var(--text-3)">We’ll also see the page you were on (${esc(location.hash||'#/')}) and your device: ${esc(fbDevice())}.</p>
+ <div class="ferr" id="fb-err" role="alert"></div><button class="btn primary l block" type="submit">Send feedback</button></form>`;
+ $('#scrim').classList.add('open');setTimeout(()=>{const t=$('#fb-m');if(t)t.focus();},60);}
+async function fbSend(p){if(!LIVE){return null;}if(!sb)return {message:ERR.network};const {error}=await sb.rpc('submit_feedback',{p});return error;}
+document.addEventListener('submit',async e=>{const f=e.target.closest('#fbform');if(!f)return;e.preventDefault();const fd=new FormData(f),msg=(fd.get('message')||'').toString().trim(),err=$('#fb-err');
+ if(msg.length<3){err.textContent='Write a few words first.';return;}
+ const b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='Sending…';
+ const error=await fbSend({kind:fd.get('kind'),message:msg,page:(location.hash||'#/').slice(0,120),device:fbDevice(),contact:(fd.get('contact')||'').toString().trim()});
+ if(error){b.disabled=false;b.textContent='Send feedback';err.textContent=/fetch|network/i.test(error.message||'')?ERR.network:error.message;return;}
+ $('#sheet').innerHTML=`<div class="hd"><div><span class="mono">Sent</span><h2 class="two" style="margin-top:8px"><span class="lead">Thank you.</span><br>This helps a lot.</h2></div><button class="ib" data-closem aria-label="Close">${ms('close')}</button></div><p style="font-size:15px;color:var(--text-2)">The GetIN team reads every message. Keep going: anything else you notice is useful too.</p>${LIVE?'':'<p class="demo">Demo mode: this wasn’t sent anywhere.</p>'}<button class="btn primary l block" data-closem>Done</button>`;});
+document.addEventListener('input',e=>{if(e.target.id==='fb-m'){const x=$('#fb-err');if(x)x.textContent='';}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fb]');if(t){e.preventDefault();fbForm(t.dataset.fb||'bug');}});
+function fbPill(){let p=document.getElementById('fbpill');const hide=(state.apt&&['run','psetup'].includes(state.apt.view)&&location.hash.startsWith('#/prep'))||location.hash==='#/admin'||(typeof RC!=='undefined'&&RC.running);
+ if(!p){p=document.createElement('button');p.id='fbpill';p.className='fbpill';p.dataset.fb='bug';p.innerHTML=`${ms('forum')}<span>Feedback</span>`;p.setAttribute('aria-label','Send feedback');document.body.appendChild(p);}
+ p.hidden=!!hide;}
+
+/* Admin: feedback tab */
+const FB_ST=[['new','New'],['seen','Seen'],['fixed','Fixed'],['wontfix','Won’t fix']];
+function admFeedback(){const fst=state.adm.fbst||'new',L=(state.adm.fb||[]).filter(f=>fst==='all'||f.status===fst),all=state.adm.fb||[],cnt=k=>all.filter(f=>f.status===k).length;
+ return `<div class="admfil">${[['all','All · '+all.length],...FB_ST.map(([k,l])=>[k,l+' · '+cnt(k)])].map(([k,l])=>`<button class="chip ${(state.adm.fbst||'new')===k?'on':''}" data-fbst="${k}">${l}</button>`).join('')}</div>
+ ${L.length?L.map(f=>`<div class="admrow"><div class="admh"><div class="t"><b>${esc((FB_KINDS.find(k=>k[0]===f.kind)||['','Feedback'])[1])}</b><span class="fbmsg">${esc(f.message)}</span>
+  <span class="m">${f.who?esc(f.who):'Not signed in'}${f.course?' · '+esc(shortCourse(f.course)):''}${f.level?' · '+esc(f.level):''}${f.school?' · '+esc(uShort(f.school)):''} · ${fmtD(f.created_at)} · page ${esc(f.page||'')}</span>
+  <span class="m">${esc(f.device||'')}${f.email?` · <a href="mailto:${esc(f.email)}">${esc(f.email)}</a>`:''}${f.contact?' · reply to '+esc(f.contact):''}</span></div></div>
+  <form class="admpt" data-fbset="${f.id}"><label class="select f"><select name="status">${FB_ST.map(([k,l])=>`<option value="${k}" ${f.status===k?'selected':''}>${l}</option>`).join('')}</select>${ms('expand_more','r')}</label><div class="inp"><input name="note" maxlength="500" value="${esc(f.admin_note||'')}" placeholder="Team note, e.g. fixed on 23 Dec"></div><button class="btn secondary sm" type="submit">Save</button></form></div>`).join('')
+ :'<div class="empty"><b>Nothing here</b>Feedback from testers shows up here.</div>'}`;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fbst]');if(t){state.adm.fbst=t.dataset.fbst;admPaint();}});
+document.addEventListener('submit',async e=>{const f=e.target.closest('[data-fbset]');if(!f)return;e.preventDefault();
+ const {error}=await sb.rpc('admin_set_feedback',{p_id:+f.dataset.fbset,p_status:f.status.value,p_note:f.note.value});toast(error?error.message:'Saved');
+ if(!error){const r=(state.adm.fb||[]).find(x=>x.id===+f.dataset.fbset);if(r){r.status=f.status.value;r.admin_note=f.note.value;}admPaint();}});
+
+/* ================= Tester guide (#/testing) ================= */
+const TG_TASKS=[
+ ['acct','Create your account and profile','Sign up, then add a nickname, your course and level on your profile.','#/profile','person'],
+ ['find','Find an internship you qualify for','Open Internships, pick one and press “Do I qualify?”.','#/internships','work'],
+ ['check','Run the test-day check','Camera, mic, internet and lighting, on the laptop or phone you’d use for a real test.','#/check','videocam'],
+ ['apt','Take a practice aptitude test','Any test on Prep. Try a short one first, then a full company-style exam.','#/prep','quiz'],
+ ['mock','Try a mock interview','Prep → Mock interview. Answer at least three questions.','#/prep','mic'],
+ ['cv','Check your CV','Mentors → CV review. Paste your CV and read the suggestions.','#/mentors','description'],
+ ['mentor','Book a mentor session','Pick a time with any mentor. (You can cancel it afterwards.)','#/mentors','groups'],
+ ['match','Play a department match','Rankings → Department match, against a student from another school.','#/match','star'],
+ ['dir','Find a company to email','Directory → turn on “With email” → open a template.','#/directory','mail'],
+ ['bell','Check your notifications','Tap the bell next to your name. Did anything arrive?','#/','notifications']];
+function tgDone(){try{return JSON.parse(localStorage.getItem('getin-tg')||'{}');}catch(e){return {};}}
+function tgSet(k,v){const d=tgDone();d[k]=v;try{localStorage.setItem('getin-tg',JSON.stringify(d));}catch(e){}}
+function testingPage(){const D=tgDone(),n=TG_TASKS.filter(([k])=>D[k]).length;
+ return shell('Home',`<div class="phead"><div><span class="mono">Student testers · ${n} of ${TG_TASKS.length} done</span><h1 class="two"><span class="lead">Help us test GetIN</span><br>before launch.</h1></div><button class="btn primary" data-fb="bug">${ms('forum')}Send feedback</button></div>
+ <div class="split r380"><div class="col" style="gap:14px">
+ <div class="box"><h3>Thank you for testing</h3><p style="font-size:14px;color:var(--text-2)">This is a test version of GetIN. Try the tasks below over the next week, on the phone or laptop you normally use. Whenever something breaks, confuses you or could be better, press <b>Feedback</b> (bottom right of every page) and tell us. Short messages are fine.</p>
+ <p style="font-size:14px;color:var(--text-2);margin-top:8px">Pro is free while you test: on the payment screen, press Pay. No money is taken.</p></div>
+ <div class="tglist">${TG_TASKS.map(([k,t,d,h,i],j)=>`<div class="tgrow ${D[k]?'tgok':''}"><label class="tgck"><input type="checkbox" data-tg="${k}" ${D[k]?'checked':''} aria-label="Done: ${t}"><i>${ms('check')}</i></label><span class="ic">${ms(i)}</span><div><b>${j+1}. ${t}</b><span>${d}</span></div><a class="btn secondary sm" href="${h}">Go</a></div>`).join('')}</div></div>
+ <div class="col" style="gap:16px"><div class="box"><h3>What to tell us</h3>${[['Anything that breaks','A button that does nothing, an error, a page that won’t load.'],['Anything confusing','Words you don’t understand, or you didn’t know what to do next.'],['Anything slow','Especially on mobile data.'],['What you’d pay for','Which part would you actually use before your SIWES?']].map(([a,b])=>`<div class="how"><b>${a}</b><span>${b}</span></div>`).join('')}</div>
+ <div class="box tgrate"><h3>How useful is GetIN so far?</h3><div class="row" role="radiogroup" aria-label="Rating from 1 to 5">${[1,2,3,4,5].map(r=>`<button class="chip ${state.tgr===r?'on':''}" data-tgr="${r}" aria-pressed="${state.tgr===r}">${r}</button>`).join('')}</div><span class="small">1 = not useful · 5 = I’d tell my classmates</span>
+ <textarea id="tgc" rows="3" maxlength="1000" placeholder="Why that score? (optional)"></textarea><button class="btn primary" data-tgsend ${state.tgr?'':'disabled'}>Send rating</button></div></div></div>`);}
+document.addEventListener('change',e=>{const t=e.target.closest('[data-tg]');if(t){tgSet(t.dataset.tg,t.checked);render();}});
+document.addEventListener('click',async e=>{const r=e.target.closest('[data-tgr]');if(r){state.tgr=+r.dataset.tgr;const c=$('#tgc'),v=c?c.value:'';render();const c2=$('#tgc');if(c2)c2.value=v;return;}
+ const s=e.target.closest('[data-tgsend]');if(!s||!state.tgr)return;s.disabled=true;
+ const D=tgDone(),done=TG_TASKS.filter(([k])=>D[k]).map(([,t])=>t);
+ const error=await fbSend({kind:'other',message:`Rating: ${state.tgr}/5. ${($('#tgc')||{}).value||''}\nTasks done (${done.length}/${TG_TASKS.length}): ${done.join('; ')||'none'}`.slice(0,2000),page:'#/testing',device:fbDevice()});
+ if(error){s.disabled=false;toast(error.message);return;}toast('Thanks for your rating!');state.tgr=0;render();});
+
 /* ---- Test-day guides: how each company's test is run, from invitations past candidates received (summarised by GetIN) ---- */
 const DRAGNET=['You’ll get an email with your login and a link to install Dragnet’s secure browser (Windows 10 or later, or Mac). Remove any older version first, and if your antivirus blocks it, pause the antivirus.','Take Dragnet’s practice test well before test day.','Use a laptop or desktop with a working webcam and microphone. Windows must be activated. Phones and tablets aren’t allowed.','Have a valid ID ready (student ID, passport, national ID or driver’s licence). Photos and video are taken to check it’s you.','You’ll show your room on camera (a 360° scan). No phone, books, notes, headphones or physical calculator in view: use the on-screen calculator.','Allow at least 60 to 90 minutes in a quiet, well-lit room, with about 500 MB of data.','The timer is at the top right. Question numbers turn green when answered and stay red when not.','Don’t leave the computer once you start.','Usually one attempt in six months. Impersonation leads to a permanent ban, and using prepared notes to a five-year ban from all Dragnet tests.'];
 const TESTDAY=[
@@ -3126,7 +3207,7 @@ function guidesBlock(){const sel=TESTDAY.find(g=>g.id===state.guide);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-guide]');if(!t)return;state.guide=t.dataset.guide||null;if(location.hash!=='#/prep'){state.prepTab='test';state.apt={view:'home'};location.hash='#/prep';setTimeout(()=>{const el=document.getElementById('g-'+state.guide);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},250);return;}rerenderPrep();setTimeout(()=>{const el=document.getElementById(state.guide?'g-'+state.guide:'guides');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},50);});
 const tguide=j=>{const g=guideFor(j.co);return g?`<button class="tguide" data-guide="${g.id}">${ms('quiz')}<span><b>${esc(j.co)}’s test: ${esc(g.fmt)}</b>${esc(g.where)} · run by ${esc(g.run)}. See the test-day guide and practise.</span>${ms('chevron_right')}</button>`:'';};
 
-function render(){persist();if(AU)logVisit();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/share':'Share your internship','/admin':'Review openings',[r.startsWith('/cert/')?r:'-']:'Certificate','/rankings':'Rankings','/match':'Department match','/exinterns':'Practise with ex-interns','/requests':'Mock interview requests','/profile':'Your profile','/mentor':'Mentor dashboard','/check':'Test-day check',[r.startsWith('/u/')?r:'--']:'Student profile','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
+function render(){persist();if(AU)logVisit();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/share':'Share your internship','/admin':'Review openings',[r.startsWith('/cert/')?r:'-']:'Certificate','/rankings':'Rankings','/match':'Department match','/exinterns':'Practise with ex-interns','/requests':'Mock interview requests','/profile':'Your profile','/mentor':'Mentor dashboard','/check':'Test-day check','/testing':'Testing GetIN',[r.startsWith('/u/')?r:'--']:'Student profile','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
  if(r==='/internships'){$('#root').innerHTML=internships();}
  else if(r==='/directory'){$('#root').innerHTML=directory();dirRender();}
  else if(r==='/universities'){$('#root').innerHTML=universities();calcUpdate();}
@@ -3145,13 +3226,14 @@ function render(){persist();if(AU)logVisit();const r=location.hash.replace('#','
  else if(r==='/profile'){$('#root').innerHTML=profilePage();}
  else if(r==='/mentor'){$('#root').innerHTML=mentorPage();}
  else if(r==='/check'){$('#root').innerHTML=checkPage();}
+ else if(r==='/testing'){$('#root').innerHTML=testingPage();}
  else if(r.startsWith('/u/')){$('#root').innerHTML=publicProfile(r.slice(3));pubLoad(r.slice(3));}
  else if(r.startsWith('/cert/')){$('#root').innerHTML=certPage(r.slice(6));certLoad(r.slice(6));}
  else if(r==='/privacy'){$('#root').innerHTML=privacy();}
  else if(r==='/terms'){$('#root').innerHTML=terms();}
  else if(r==='calc'){return;}
  else {$('#root').innerHTML=home();initHome();}
- ntAfterRender();}
+ ntAfterRender();fbPill();}
 function initHome(){
  const st=$('#stage'),ps=$('#pass');
  st.addEventListener('pointermove',e=>{const b=st.getBoundingClientRect();const x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;ps.style.transform=`rotate(${3+x*6}deg) rotateX(${-y*8}deg) rotateY(${x*10}deg)`;});
