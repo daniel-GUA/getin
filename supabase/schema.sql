@@ -1600,3 +1600,8 @@ alter table public.openings
   add column if not exists link_location text check (link_location is null or char_length(link_location) <= 300),
   add column if not exists link_checked timestamptz;
 create index if not exists openings_link_checked_idx on public.openings (link_checked) where status = 'approved';
+
+-- deadline_reminders (22 Dec 2026): daily at 07:11 Lagos time, see migration deadline_reminders for the full function
+-- table public.reminder_log (user_id, opening_id, kind in closes_3/closes_1/opens_today), RLS on, no policies
+-- function public.send_deadline_reminders() security definer, execute revoked from public/anon/authenticated
+-- cron: getin-deadline-reminders '11 6 * * *'

@@ -1118,7 +1118,7 @@ function detail(){const j=JOBS.find(x=>x.id===state.sel);const saved=state.saved
  :`<div class="qual"><div class="in"><div class="h">${ms('school')}Who can apply</div><div class="c">${ms('check')}${j.elig}</div><a class="c" href="#/signup" style="text-decoration:underline">Create an account to check if you qualify</a></div>`;
  const qual2=`
   `;
- const note=j.note?(j.status==='closed'?`<button class="f" data-alert="${j.id}">${ms('notifications')}${S.alerts.includes(j.id)?'Alert is on. We’ll tell you when it reopens.':j.note[0]+' <b>Turn on an alert</b>'}${ms('chevron_right','chev')}</button>`:`<a class="f" href="#/prep">${ms(state.pro?'quiz':'lock')}${j.note[0]} <b>${j.note[1]}</b>${ms('chevron_right','chev')}</a>`):'';
+ const note=j.note?(j.status==='closed'?`<button class="f" data-alert="${j.id}">${ms('notifications')}${S.alerts.includes(j.id)?(/^Opens /.test(j.label)?'Alert is on. We’ll tell you the day it opens.':'Alert is on. We’ll tell you when it reopens.'):j.note[0]+' <b>Turn on an alert</b>'}${ms('chevron_right','chev')}</button>`:`<a class="f" href="#/prep">${ms(state.pro?'quiz':'lock')}${j.note[0]} <b>${j.note[1]}</b>${ms('chevron_right','chev')}</a>`):'';
  const q3=qual+note+'</div>';
  let lower;
  if(j.tracker&&!signedIn()){lower=`<span class="mono">Your application</span><div class="howto">${j.tracker.map(([s,a,b],i)=>`<div><i class="${s==='ok'?'ok':s}">${s==='ok'?ms('check'):s==='p'?'':i+1}</i><span style="flex:1">${a}</span><span class="mono plain grey">${b}</span></div>`).join('')}</div>
@@ -1127,7 +1127,7 @@ function detail(){const j=JOBS.find(x=>x.id===state.sel);const saved=state.saved
  return `<div class="detail swap"><div class="top">${coin(j,'s52')}<div class="acts"><button class="ib ${saved?'on':''}" data-save="${j.id}" aria-label="Save">${ms('bookmark',saved?'':'o')}</button><button class="ib" data-copyjob="${j.id}" aria-label="Copy the application link">${ms('ios_share')}</button></div></div>
  <span class="mono">${j.co} · ${j.place}</span><h2 class="two"><span class="lead">${j.co}</span><br>${j.role}</h2>
  <div class="tags">${pillFor(j)}${j.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>${locked?`<div class="qual"><div class="in"><div class="h">${ms('school')}Who can apply</div><div class="c">${ms('check')}${j.elig}</div></div></div><div class="empty dlock">${ms('lock')}<b>Internships abroad are part of Pro</b>Pro shows you how to apply, the steps and the application link, for ₦5,000 a session.<button class="btn primary" data-upgrade style="margin-top:10px">Upgrade · ₦5,000</button></div></div>`:q3+lower+tguide(j)+`
- ${j.status==='closed'?`<button class="btn primary l block" data-alert="${j.id}">${S.alerts.includes(j.id)?'Alert is on':'Alert me when it reopens'} ${ms('notifications')}</button><a class="btn secondary l block" href="${j.url}" target="_blank" rel="noopener">See the last round ${ms('north_east')}</a>`
+ ${j.status==='closed'?`<button class="btn primary l block" data-alert="${j.id}">${S.alerts.includes(j.id)?'Alert is on':/^Opens /.test(j.label)?'Alert me the day it opens':'Alert me when it reopens'} ${ms('notifications')}</button><a class="btn secondary l block" href="${j.url}" target="_blank" rel="noopener">${/^Opens /.test(j.label)?'See the advert':'See the last round'} ${ms('north_east')}</a>`
  :`<a class="btn primary l block" href="${j.url}" target="_blank" rel="noopener">${j.cta[0]} ${ms(j.cta[1])}</a><button class="btn secondary l block" data-markapp="${j.id}">${S.apps.some(a=>a.id===j.id)?'In your tracker ✓':'I’ve applied · add to tracker'} ${ms('check_circle')}</button>`}${waShare(j)}`}</div>`;}
 
 let ALLDIR=[],DIRSTATES=[],DIRLOAD=false;const DOTS=['#1C7ED6','#C2410C','#0B7285','#862E9C','#2B8A3E','#E8590C','#5F3DC4','#A61E4D'];
@@ -2821,7 +2821,7 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('#fpartner
 /* ================= In-app notifications ================= */
 const NT={unread:0,items:null,for:null};
 const NTI={peer_request:'mic',peer_accepted:'check_circle',peer_declined:'error',peer_cancelled:'close',session_request:'calendar_month',session_confirmed:'check_circle',session_declined:'error',session_cancelled:'close',
- mentor_applied:'groups',mentor_approved:'verified',mentor_rejected:'error',verified:'verified',match_joined:'groups',match_done:'star',partner_request:'apartment',founding_session:'calendar_month'};
+ new_opening:'work',deadline:'alarm',opens_today:'notifications_active',mentor_applied:'groups',mentor_approved:'verified',mentor_rejected:'error',verified:'verified',match_joined:'groups',match_done:'star',partner_request:'apartment',founding_session:'calendar_month'};
 function ntBell(cls){if(!LIVE||!AU)return '';const n=NT.unread;return `<button class="nbell ${cls||''}" data-nbell aria-label="Notifications${n?`, ${n} unread`:''}">${ms('notifications')}<i class="n"${n?'':' hidden'}>${n>9?'9+':n}</i></button>`;}
 async function ntLoad(){if(!live())return;try{const {data,error}=await sb.rpc('my_notifications',{p_limit:30});if(!error&&data){NT.unread=+data.unread||0;NT.items=data.items||[];ntPaint();}}catch(e){}}
 function ntPaint(){const n=NT.unread;document.querySelectorAll('.nbell').forEach(b=>{b.setAttribute('aria-label','Notifications'+(n?`, ${n} unread`:''));const i=b.querySelector('.n');if(i){i.hidden=!n;i.textContent=n>9?'9+':n;}});
@@ -3291,7 +3291,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.toast){toast(t.dataset.toast);return;}
  if(t.dataset.filter){state.filter=t.dataset.filter;refreshJobs();return;}
  if(t.dataset.job){state.sel=t.dataset.job;refreshJobs();return;}
- if(t.dataset.save){const id=t.dataset.save;state.saved.has(id)?state.saved.delete(id):state.saved.add(id);refreshJobs();toast(state.saved.has(id)?'Saved':'Removed from saved');return;}
+ if(t.dataset.save){const id=t.dataset.save;state.saved.has(id)?state.saved.delete(id):state.saved.add(id);refreshJobs();toast(state.saved.has(id)?(signedIn()&&/^o_/.test(id)?'Saved. We’ll remind you 3 days and 1 day before it closes':'Saved'):'Removed from saved');return;}
  if(t.dataset.tpl!==undefined){if(!state.pro){openCheckout();return;}state.dsel=+t.dataset.tpl;dirRender();setTimeout(()=>$('#email')?.scrollIntoView({behavior:'smooth',block:'nearest'}),50);return;}
  if(t.hasAttribute('data-close')){state.dsel=-1;dirRender();return;}
  const d=DIR[state.dsel];
@@ -3388,7 +3388,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
 });
 document.addEventListener('click',e=>{const t=e.target.closest('[data-alert],[data-markapp]');if(!t)return;
  if(!signedIn()){location.hash='#/signup';setTimeout(()=>toast('Create a free account to use this'),80);return;}
- if(t.dataset.alert){const id=t.dataset.alert;S.alerts.includes(id)?S.alerts.splice(S.alerts.indexOf(id),1):S.alerts.push(id);store();refreshJobs();toast(S.alerts.includes(id)?'Alert on. We’ll tell you when it reopens':'Alert off');return;}
+ if(t.dataset.alert){const id=t.dataset.alert;S.alerts.includes(id)?S.alerts.splice(S.alerts.indexOf(id),1):S.alerts.push(id);store();refreshJobs();toast(S.alerts.includes(id)?(/^o_/.test(id)?'Alert on. We’ll tell you the day it opens':'Alert on. We’ll tell you when it reopens'):'Alert off');return;}
  if(t.dataset.markapp){const id=t.dataset.markapp;if(S.apps.some(a=>a.id===id)){location.hash='#/applied';return;}S.apps.push({id,d:today()});S.stage[id]=0;logAct('application',id);hydrate();store();refreshJobs();toast('Added to your tracker');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('#pop').classList.remove('open');}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#calc'){document.getElementById('calc')?.scrollIntoView({behavior:'smooth'});return;}render();});
