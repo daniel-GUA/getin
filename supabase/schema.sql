@@ -1609,3 +1609,5 @@ create index if not exists openings_link_checked_idx on public.openings (link_ch
 -- follow_up_nudges (22 Dec 2026): table public.app_nudges (user_id, app_id), RLS on, no policies;
 -- function public.send_follow_up_nudges() (security definer, execute revoked), run daily by getin-deadline-reminders.
 -- Applications stored in profiles.data.apps now carry at (ISO time), co and role.
+
+-- admin_pilot_stats(p_school text) (22 Dec 2026): admin-only aggregate counts for university pilot reports; no personal data returned.
