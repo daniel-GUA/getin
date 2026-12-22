@@ -701,6 +701,7 @@ html,body{overflow-x:clip}
 .admrow{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:18px;padding:14px 16px}.admrow.open{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .admh{display:flex;gap:12px;align-items:flex-start}.admh .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:14px}.admh .t .m{font-size:12px;color:var(--text-3)}
 .admact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.fup{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--apricot);color:var(--apricot-ink);font-size:13px;line-height:1.35}.fup b{font-weight:600}.fup>span{flex:1}.fup .ms{flex:none;font-size:20px}
 .b{font-style:normal;font-size:11px;font-family:var(--mono);padding:2px 7px;border-radius:6px;margin-right:4px}.b.g{background:var(--green-tint);color:var(--green)}.b.a{background:var(--apricot);color:var(--apricot-ink)}.b.r{background:var(--rose);color:var(--rose-ink)}
 .admform{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hair);font-size:13px}.admform label{display:flex;flex-direction:column;gap:4px;color:var(--text-2)}
 .admform input,.admform select,.admform textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--canvas);border:0;box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px;padding:9px 10px}.admform textarea{min-height:70px;resize:vertical}
@@ -2206,14 +2207,14 @@ function cvView(){const R=state.cvr,disc=state.cvd||discOf(ME.course);
 
 /* ---------------- Application kit ---------------- */
 const KIT_DOCS=[['CV as a PDF, 1–2 pages','Name the file properly: Firstname-Lastname-CV.pdf'],['SIWES / IT letter from your school','Signed by your HOD or SIWES coordinator, on letterhead, addressed to the company’s HR, with your matric number, course and the training dates'],['Latest transcript or result slip','Some companies check your CGPA against their cut-off'],['School ID card','Bring it to any test or interview'],['Passport photograph','Only if the company asks for one'],['A professional email and a working phone','Check spam folders: test invites often land there']];
-function kitLetters(){const j=JOBS.find(x=>x.id===(state.kj||'shell'))||JOBS[0],n=ME.name||'Your Name',lv=ME.level||'400L',c=ME.course||'Mechanical Engineering',sc=ME.school||'University of Ilorin';
+function kitLetters(){const j=JOBS.find(x=>x.id===(state.kj||'shell'))||APPS.find(a=>a.id===state.kj&&a.co)||JOBS[0],n=ME.name||'Your Name',lv=ME.level||'400L',c=ME.course||'Mechanical Engineering',sc=ME.school||'University of Ilorin';
  return {siwes:`Dear Sir/Ma,\n\nREQUEST FOR SIWES / INDUSTRIAL TRAINING PLACEMENT LETTER\n\nI am ${n}, a ${lv} student of ${c} (matric number: ____). I am applying for industrial training at ${j.co} and they require a letter from the department.\n\nI would be grateful if you could issue a SIWES placement letter addressed to: The Human Resources Manager, ${j.co}, stating my course, level, matric number and the training period (____ to ____).\n\nThank you for your support.\n\nYours faithfully,\n${n}\n${c}, ${sc}`,
  cover:`Dear Hiring Team,\n\nI am ${n}, a ${lv} ${c} student at ${sc}, applying for the ${j.role} at ${j.co}.\n\n${state.kw1||'[Why this company: one specific thing about them, e.g. a project, asset or value, and why it matters to you.]'}\n\n${state.kw2||'[Your best proof: one project or experience, what you did and a number, e.g. “I led a team of 5 to build a solar dryer that cut drying time by 40%”.]'}\n\nDuring the internship I would like to contribute to your team while learning how ${j.co} runs real engineering work safely. My CV and SIWES letter are attached.\n\nThank you for considering my application.\n\nYours sincerely,\n${n}\n${ACC.email()||'your.email@example.com'}`,
- follow:`Subject: Follow-up: ${j.role} application, ${n}\n\nDear Hiring Team,\n\nI applied for the ${j.role} at ${j.co} on ____ and wanted to confirm you received my application. I remain very interested and am happy to send any other document you need.\n\nThank you,\n${n}\n${c}, ${sc}`};}
+ follow:`Subject: Follow-up: ${j.role} application, ${n}\n\nDear Hiring Team,\n\nI applied for the ${j.role} at ${j.co} on ${((APPS.find(x=>x.id===j.id)||{}).dates||[])[0]||'____'} and wanted to confirm you received my application. I remain very interested and am happy to send any other document you need.\n\nThank you,\n${n}\n${c}, ${sc}`};}
 function kitView(){const j=state.kj||'shell',L=kitLetters(),tab=state.klt||'cover',done=S.kit||{};
  return `<div class="split r380"><div class="col">
  <div class="box"><h3>Letters, written for you</h3><p style="font-size:13px;color:var(--text-2)">Pick an internship. We fill in your details: you add the parts in brackets.</p>
- <div class="chips" style="margin:8px 0">${JOBS.filter(x=>!x.pro||state.pro).map(x=>`<button class="chip ${j===x.id?'on':''}" data-kj="${x.id}">${x.co}</button>`).join('')}</div>
+ <div class="chips" style="margin:8px 0">${(()=>{const a=!JOBS.some(x=>x.id===j)&&APPS.find(x=>x.id===j);return a?`<button class="chip on" data-kj="${esc(a.id)}">${esc(a.co)}</button>`:'';})()}${JOBS.filter(x=>!x.pro||state.pro).map(x=>`<button class="chip ${j===x.id?'on':''}" data-kj="${x.id}">${x.co}</button>`).join('')}</div>
  <div class="seg" style="margin:6px 0 10px">${[['cover','Cover letter'],['siwes','SIWES letter request'],['follow','Follow-up email']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-klt="${k}">${l}</button>`).join('')}</div>
  ${tab==='cover'?`<label class="inp" style="margin-bottom:8px"><input id="kw1" placeholder="Why this company (one specific reason)" value="${esc(state.kw1||'')}"></label><label class="inp" style="margin-bottom:8px"><input id="kw2" placeholder="Your best proof: a project or result with a number" value="${esc(state.kw2||'')}"></label>`:''}
  ${tab==='cover'&&!state.pro?`<div class="empty dlock">${ms('lock')}<b>The cover letter builder is part of Pro</b>The SIWES request and follow-up email are free.<button class="btn primary" data-upgrade style="margin-top:10px">Upgrade · ₦5,000</button></div>`:`<textarea class="cvta letter" id="kitout" readonly>${esc(L[tab])}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn primary" data-kcopy>${ms('content_copy')}Copy</button>${tab!=='siwes'?`<a class="btn secondary" href="mailto:?subject=${encodeURIComponent(tab==='follow'?L.follow.split('\n')[0].replace('Subject: ',''):'Application: '+(JOBS.find(x=>x.id===j)||{}).role)}&body=${encodeURIComponent(L[tab].replace(/^Subject:.*\n\n/,''))}">${ms('mail')}Open in email</a>`:''}</div>`}</div></div>
@@ -2228,11 +2229,13 @@ function applied(){
  <div class="tray" style="border-radius:28px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Company and stage</span><span class="mono" style="color:var(--text-2)">Tap a stage to update it</span></div>${APPS.map(arow).join('')}
  <div class="tray-foot">${ms('lock')}Only you can see this tracker. Companies never see your stages.</div></div></div>
  <div class="col">${nextUp()}</div></div>`);}
+function followDue(a){if(!a.at||(state.stage[a.id]||0)!==0)return 0;const d=Math.floor((Date.now()-Date.parse(a.at))/864e5);return d>=14&&d<=60?d:0;}
+function openFollow(id){state.mtab='kit';state.kj=id;state.klt='follow';location.hash='#/mentors';render();}
 function arow(a){const s=state.stage[a.id],of=s===3;
  const pill=of?'<span class="pill green">Offer</span>':s===2?'<span class="pill amber">Interview · 12 Feb</span>':s===1?`<span class="pill grey">Test${a.dates[1]?' · '+a.dates[1].replace('Sat ',''):''}</span>`:'<span class="pill grey">Waiting to hear</span>';
  return `<div class="arow ${of?'offer':''}"><div class="hd">${coin(a.coin?{coin:a.coin}:{dot:a.dot})}<div class="t"><b>${a.co}</b><span>${a.role} · ${a.when}</span></div>${pill}</div>
  <div class="track ${of?'of':''}"><span class="fill" style="width:${s*25}%"></span>${ST.map((st,k)=>`<button class="${k<s||of?'d':k===s?'c':''}" data-stage="${a.id}:${k}" aria-label="Move to ${st}"><i>${k<s||of?ms('check'):''}</i>${st}</button>`).join('')}</div>
- ${a.id==='chevron'&&s===2?`<a class="mentor" href="#/mentors">${mface(LEAD(),44)}<div><b>Rehearse it with Daniel, ex-NNPC</b><span>45 min video mock interview · Mon 21 Dec, 4:00 pm</span></div>${ms('chevron_right')}</a>`:''}</div>`;}
+ ${followDue(a)?`<button class="fup" data-followup="${a.id}">${ms('forward_to_inbox')}<span><b>No reply after ${followDue(a)} days?</b> Send a short, polite follow-up email. GetIN has one ready.</span>${ms('chevron_right')}</button>`:''}${a.id==='chevron'&&s===2?`<a class="mentor" href="#/mentors">${mface(LEAD(),44)}<div><b>Rehearse it with Daniel, ex-NNPC</b><span>45 min video mock interview · Mon 21 Dec, 4:00 pm</span></div>${ms('chevron_right')}</a>`:''}</div>`;}
 function nextUp(){const s=state.stage.chevron;
  const card=s===2?`<div class="next gs">${guil(380,300,20,.13)}${ros(230,'right:-80px;top:-80px')}<span class="mono">Up next · in 8 weeks</span><div class="row"><span class="cal"><span class="m">Feb</span><b>12</b><span class="w">Fri</span></span><div><h3>Chevron panel interview</h3><p>10:00 am · Lekki, Lagos</p></div></div>
   <a class="btn secondary block" href="#/prep" data-gomock>${ms('mic')}Practise interview questions</a></div>`
@@ -2324,7 +2327,7 @@ function chevronState(on){const c=JOBS.find(x=>x.id==='chevron');if(on){Object.a
 function hydrate(){const on=signedIn();chevronState(on);ME=on&&S.user?{...DEMO_ME,...S.user}:{...DEMO_ME};
  state.pro=!!S.pro&&on;state.saved=new Set(on?S.saved:['shell']);state.bookings=on?[...S.bookings]:[{m:'tunde',s:2}];
  state.course=ME.course;if(state.mk&&state.mk.stage==='setup')state.mk.disc=discOf(ME.course);
- if(on){APPS=S.apps.map(a=>{const j=JOBS.find(x=>x.id===a.id)||{};return {id:a.id,co:j.co,coin:j.coin,dot:j.dot,role:j.role,place:j.place,when:'Applied '+a.d,dates:[a.d,'','','']};});state.stage={...S.stage};}
+ if(on){APPS=S.apps.map(a=>{const j=JOBS.find(x=>x.id===a.id)||{};return {id:a.id,at:a.at,co:j.co||a.co||'Company',coin:j.coin,dot:j.dot||dotFor(a.co||a.id),role:j.role||a.role||'Application',place:j.place,when:'Applied '+a.d,dates:[a.d,'','','']};});state.stage={...S.stage};}
  else{APPS=SAMPLE_APPS;state.stage={chevron:2,schneider:1,dangote:0};}}
 function persist(){if(!signedIn())return;S.pro=state.pro;S.saved=[...state.saved];S.bookings=state.bookings;S.stage=state.stage;store();}
 const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
@@ -3244,6 +3247,7 @@ function render(){persist();if(AU)logVisit();const r=location.hash.replace('#','
  else if(r==='/universities'){$('#root').innerHTML=universities();calcUpdate();}
  else if(r==='/prep'){$('#root').innerHTML=prep();}
  else if(r==='/mentors'){$('#root').innerHTML=mentors();}
+ else if(r.startsWith('/followup/')){const id=decodeURIComponent(r.slice(10));state.mtab='kit';state.kj=id;state.klt='follow';history.replaceState(null,'','#/mentors');$('#root').innerHTML=mentors();}
  else if(r==='/applied'){$('#root').innerHTML=applied();}
  else if(r==='/signin'){$('#root').innerHTML=signin();}
  else if(r==='/signup'){$('#root').innerHTML=signup();}
@@ -3386,10 +3390,11 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   const sc=$('#su-u').value.replace(/ \(.*\)/,'');const user={name:n,level:state.lvl,course:$('#su-c').value,grade:$('#su-g').value,school:sc};
   busy(true);ACC.signUp(em,pw,user).then(r=>{if(r&&r.confirm){location.hash='#/signin';render();setTimeout(()=>{$('#si-e').value=em;$('#si-err').innerHTML=`<span style="color:var(--green)">Almost done: we sent a confirmation link to <b>${esc(em)}</b>. Open it, then log in here.</span>`;},60);return;}hydrate();location.hash='#/internships';render();const k=JOBS.filter(j=>j.status==='open'&&qualifies(j)).length;setTimeout(()=>toast(`Welcome, ${n.split(' ')[0]}. ${k} open internship${k===1?'':'s'} fit you.`),60);},er=>{busy(false);$('#su-err').textContent=errMsg(er);});}
 });
-document.addEventListener('click',e=>{const t=e.target.closest('[data-alert],[data-markapp]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-alert],[data-markapp],[data-followup]');if(!t)return;
  if(!signedIn()){location.hash='#/signup';setTimeout(()=>toast('Create a free account to use this'),80);return;}
  if(t.dataset.alert){const id=t.dataset.alert;S.alerts.includes(id)?S.alerts.splice(S.alerts.indexOf(id),1):S.alerts.push(id);store();refreshJobs();toast(S.alerts.includes(id)?(/^o_/.test(id)?'Alert on. We’ll tell you the day it opens':'Alert on. We’ll tell you when it reopens'):'Alert off');return;}
- if(t.dataset.markapp){const id=t.dataset.markapp;if(S.apps.some(a=>a.id===id)){location.hash='#/applied';return;}S.apps.push({id,d:today()});S.stage[id]=0;logAct('application',id);hydrate();store();refreshJobs();toast('Added to your tracker');}});
+ if(t.dataset.followup){openFollow(t.dataset.followup);return;}
+ if(t.dataset.markapp){const id=t.dataset.markapp;if(S.apps.some(a=>a.id===id)){location.hash='#/applied';return;}{const j=JOBS.find(x=>x.id===id)||{};S.apps.push({id,d:today(),at:new Date().toISOString(),co:(j.co||'').slice(0,80),role:(j.role||'').slice(0,120)});}S.stage[id]=0;logAct('application',id);hydrate();store();refreshJobs();toast('Added to your tracker');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('#pop').classList.remove('open');}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#calc'){document.getElementById('calc')?.scrollIntoView({behavior:'smooth'});return;}render();});
 hydrate();render();ACC.init();loadSurvey();setInterval(loadSurvey,300000);

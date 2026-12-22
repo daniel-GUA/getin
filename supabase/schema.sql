@@ -1605,3 +1605,7 @@ create index if not exists openings_link_checked_idx on public.openings (link_ch
 -- table public.reminder_log (user_id, opening_id, kind in closes_3/closes_1/opens_today), RLS on, no policies
 -- function public.send_deadline_reminders() security definer, execute revoked from public/anon/authenticated
 -- cron: getin-deadline-reminders '11 6 * * *'
+
+-- follow_up_nudges (22 Dec 2026): table public.app_nudges (user_id, app_id), RLS on, no policies;
+-- function public.send_follow_up_nudges() (security definer, execute revoked), run daily by getin-deadline-reminders.
+-- Applications stored in profiles.data.apps now carry at (ISO time), co and role.

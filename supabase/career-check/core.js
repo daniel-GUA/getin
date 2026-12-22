@@ -199,7 +199,7 @@ export function boardOf(url) {
 
 // Look at the company's own page behind an apply link: is the advert there and still open?
 const CLOSED_RX = /(no longer (accepting|available|active)|position (has been|is) (filled|closed)|(this |the )?(job|vacancy|position|advert|posting|role) (has )?(expired|closed|been removed)|applications? (are|is|have) (now )?closed|form .{0,20}no longer accepting responses|is no longer accepting responses|page (not found|cannot be found)|job not found)/i;
-const STOP = new Set('the and for of in at to a an with on by from 2024 2025 2026 2027 2028 apply now here programme program recruitment nigeria limited ltd plc graduate trainee internship intern'.split(' '));
+const STOP = new Set('the and for of in at to a an with on by from 2024 2025 2026 2027 2028 apply now here programme program programmes programs recruitment nigeria nigerian limited ltd plc graduate graduates trainee trainees internship internships intern interns oil gas company group'.split(' '));
 export function confirmPage(html, postTitle, url = '') {
   const t = clean(String(html || '').replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, ' ')).slice(0, 200_000);
   const title = clean((String(html || '').match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').slice(0, 200);
@@ -215,4 +215,28 @@ export function confirmPage(html, postTitle, url = '') {
   const careersRoot = /^(|\/(en|en-[a-z]{2}))?(\/(careers?|jobs|vacancies|join-us|work-with-us)(\.html?|\.php)?)?$/.test(path);
   const state = advertTitle && match >= 0.5 ? 'live' : careersRoot && !advertTitle ? 'generic' : advert ? 'partial' : 'generic';
   return { state, title: title || h1, match: Math.round(match * 100) / 100 };
+}
+
+// On a general careers page, find the link to the advert a post was about
+export function titleMatch(a, postTitle, skip = []) {
+  const words = [...new Set(String(postTitle || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w) && !skip.some(s => s.includes(w))))];
+  if (!words.length) return 0;
+  const low = String(a || '').toLowerCase();
+  return words.filter(w => low.includes(w)).length / words.length;
+}
+export function findAdvertLink(html, pageUrl, postTitle) {
+  let host = ''; try { host = new URL(pageUrl).hostname.toLowerCase(); } catch { return null; }
+  const skip = [host];  // the company's own name doesn't identify an advert
+  const cands = [];
+  for (const l of links(html, pageUrl)) {
+    if (!l.text || l.text.length < 6 || l.text.length > 200 || l.href.split('#')[0] === String(pageUrl).split('#')[0]) continue;
+    if (/(policy|privacy|cookie|terms|blog|news|login|sign in|register|facebook|twitter|linkedin|instagram|youtube|whatsapp)/i.test(l.text + ' ' + l.href)) continue;
+    let path = ''; try { path = decodeURIComponent(new URL(l.href).pathname).replace(/[-_/]/g, ' '); } catch { continue; }
+    if (!(INTERN_RX.test(l.text) || INTERN_RX.test(path))) continue;
+    if (cands.some(c => c.href === l.href)) continue;
+    cands.push({ href: l.href, m: Math.max(titleMatch(l.text, postTitle, skip), titleMatch(path, postTitle, skip)) });
+  }
+  if (cands.length === 1) return cands[0].href;  // the only internship or graduate link on the page
+  const best = cands.sort((a, b) => b.m - a.m)[0];
+  return best && best.m >= 0.25 && (cands.length < 2 || best.m > cands[1].m) ? best.href : null;
 }

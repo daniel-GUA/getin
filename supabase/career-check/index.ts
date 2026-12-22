@@ -1,5 +1,5 @@
 // GetIN career-page checker. Runs every few minutes from pg_cron and checks a batch of companies.
-import { UA, INTERN_RX, NG_RX, COMMON_PATHS, findAts, findCareerLink, pageOpenings, looksScriptOnly, parseWorkday, classify, atsOf, parseFeed, extractDates, findApplyLink, workdayJobApi, boardOf, confirmPage } from './core.js';
+import { UA, INTERN_RX, NG_RX, COMMON_PATHS, findAts, findCareerLink, pageOpenings, looksScriptOnly, parseWorkday, classify, atsOf, parseFeed, extractDates, findApplyLink, workdayJobApi, boardOf, confirmPage, findAdvertLink, titleMatch } from './core.js';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -204,8 +204,22 @@ async function syncList() {
   return rows.length;
 }
 
+// Search a company's job board for the advert a post was about
+async function searchBoard(ats: { ats: string; url: string }, postTitle: string) {
+  let list: Found[] = [];
+  try {
+    if (ats.ats === 'workday') list = await fromWorkday(ats.url);
+    else if (ats.ats === 'greenhouse') list = await fromGreenhouse(ats.url);
+    else if (ats.ats === 'lever') list = await fromLever(ats.url);
+    else if (ats.ats === 'smartrecruiters') list = await fromSmartRecruiters(ats.url);
+  } catch { return null; }
+  let host = ''; try { host = new URL(ats.url).hostname.split('.')[0]; } catch { /* none */ }
+  const scored = list.map(f => ({ url: f.url, m: titleMatch(f.title, postTitle, [host]) })).filter(f => f.m >= 0.5).sort((a, b) => b.m - a.m);
+  return scored.length && (scored.length === 1 || scored[0].m > scored[1].m) ? scored[0].url : null;
+}
+
 // Open the company's own page behind a link and confirm the advert: still up, its title, place and dates
-async function confirmLink(url: string, postTitle: string) {
+async function confirmLink(url: string, postTitle: string, depth = 0): Promise<any> {
   const out: any = { link_status: 'unchecked', link_title: null, link_location: null, opens: null, closes: null, hint: null };
   const w = workdayJobApi(url);
   if (w) {
@@ -227,6 +241,16 @@ async function confirmLink(url: string, postTitle: string) {
   if (r.status === 403 || r.status === 429) return { ...out, link_status: 'blocked' };
   if (!r.ok) return { ...out, link_status: 'error' };
   const c = confirmPage(r.text, postTitle, r.url), d = extractDates(r.text);
+  if (depth === 0 && (c.state === 'generic' || c.state === 'partial')) {
+    // a general careers page: look for the advert on it, or in the job board it links to
+    let adv = findAdvertLink(r.text, r.url, postTitle), board: any = null;
+    if (!adv) { board = findAts(r.text, r.url); if (board && ['workday', 'greenhouse', 'lever', 'smartrecruiters'].includes(board.ats)) adv = await searchBoard(board, postTitle); }
+    if (adv) {
+      const c2 = await confirmLink(adv, postTitle, 1);
+      if (c2.link_status === 'live' || c2.link_status === 'live_unsure' || c2.link_status === 'closed') return { ...c2, found: adv, board: board?.url || null };
+    }
+    if (board) out.board = board.url;
+  }
   return { ...out, link_status: c.state === 'partial' ? 'live_unsure' : c.state, link_title: c.title || null, opens: d.opens, closes: d.closes, hint: d.hint };
 }
 
@@ -261,8 +285,9 @@ async function datePass(t0: number) {
               // confirm on the company's own page; its dates win over the blog's
               const c = await confirmLink(applyUrl, o.title);
               link = { link_status: c.link_status, link_title: c.link_title, link_location: c.link_location, link_checked: new Date().toISOString() };
+              if (c.found) applyUrl = String(c.found).slice(0, 1000);
               if (c.closes || c.opens) d = { opens: c.opens || d.opens, closes: c.closes || d.closes, hint: c.hint ? 'Company page: ' + c.hint : d.hint };
-              try { await watchBoard(applyUrl, c.org); } catch { /* already watched */ }
+              try { await watchBoard(applyUrl, c.org); if (c.board) await watchBoard(c.board, null); } catch { /* already watched */ }
             }
           }
         }
