@@ -1547,3 +1547,26 @@ create policy "signed-in students read published contacts" on public.company_con
 create policy "admins add contacts" on public.company_contacts for insert to authenticated with check ((select public.is_admin()));
 create policy "admins edit contacts" on public.company_contacts for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
 create policy "admins delete contacts" on public.company_contacts for delete to authenticated using ((select public.is_admin()));
+
+-- ==== Dates read from adverts (filled by the career-check function) ====
+alter table public.openings add column if not exists auto_opens date;
+alter table public.openings add column if not exists auto_closes date;
+alter table public.openings add column if not exists date_hint text check (char_length(date_hint) <= 300);
+alter table public.openings add column if not exists dates_checked timestamptz;
+create index if not exists openings_dates_todo on public.openings (first_seen desc) where dates_checked is null;
+
+-- ==== Pilot feedback ====
+create table if not exists public.feedback (
+  id bigint generated always as identity primary key,
+  user_id uuid default auth.uid() references auth.users(id) on delete set null,
+  kind text not null default 'other' check (kind in ('bug','confusing','idea','other')),
+  message text not null check (char_length(btrim(message)) between 3 and 2000),
+  page text check (char_length(page) <= 120),
+  device text check (char_length(device) <= 300),
+  contact text check (char_length(contact) <= 120),
+  status text not null default 'new' check (status in ('new','seen','fixed','wontfix')),
+  admin_note text check (char_length(admin_note) <= 500),
+  created_at timestamptz not null default now()
+);
+alter table public.feedback enable row level security;
+-- Functions submit_feedback, admin_feedback, admin_set_feedback and trigger feedback_notify: see migration "pilot_feedback".
