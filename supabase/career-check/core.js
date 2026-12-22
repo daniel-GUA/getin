@@ -200,14 +200,19 @@ export function boardOf(url) {
 // Look at the company's own page behind an apply link: is the advert there and still open?
 const CLOSED_RX = /(no longer (accepting|available|active)|position (has been|is) (filled|closed)|(this |the )?(job|vacancy|position|advert|posting|role) (has )?(expired|closed|been removed)|applications? (are|is|have) (now )?closed|form .{0,20}no longer accepting responses|is no longer accepting responses|page (not found|cannot be found)|job not found)/i;
 const STOP = new Set('the and for of in at to a an with on by from 2024 2025 2026 2027 2028 apply now here programme program recruitment nigeria limited ltd plc graduate trainee internship intern'.split(' '));
-export function confirmPage(html, postTitle) {
+export function confirmPage(html, postTitle, url = '') {
   const t = clean(String(html || '').replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, ' ')).slice(0, 200_000);
   const title = clean((String(html || '').match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').slice(0, 200);
+  const h1 = clean((String(html || '').match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || '').slice(0, 200);
   if (CLOSED_RX.test(t.slice(0, 20_000))) return { state: 'closed', title };
   const words = [...new Set(String(postTitle || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)))];
   const low = (title + ' ' + t).toLowerCase();
   const hit = words.filter(w => low.includes(w)).length;
   const match = words.length ? hit / words.length : 0;
-  const advert = INTERN_RX.test(title + ' ' + t.slice(0, 30_000));
-  return { state: !advert ? 'generic' : match >= 0.5 ? 'live' : 'partial', title, match: Math.round(match * 100) / 100 };
+  const advertTitle = INTERN_RX.test(title + ' ' + h1);
+  const advert = advertTitle || INTERN_RX.test(t.slice(0, 30_000));
+  let path = ''; try { path = new URL(url).pathname.replace(/\/+$/, '').toLowerCase(); } catch { /* no url */ }
+  const careersRoot = /^(|\/(en|en-[a-z]{2}))?(\/(careers?|jobs|vacancies|join-us|work-with-us)(\.html?|\.php)?)?$/.test(path);
+  const state = advertTitle && match >= 0.5 ? 'live' : careersRoot && !advertTitle ? 'generic' : advert ? 'partial' : 'generic';
+  return { state, title: title || h1, match: Math.round(match * 100) / 100 };
 }

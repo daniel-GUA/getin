@@ -210,7 +210,8 @@ async function confirmLink(url: string, postTitle: string) {
   const w = workdayJobApi(url);
   if (w) {
     const r = await get(w.api, { json: true });
-    if (r.status === 404 || r.status === 410) return { ...out, link_status: 'gone' };
+    // Workday answers 4xx (not only 404) once an advert is taken down
+    if (r.status >= 400 && r.status < 500 && r.status !== 429) return { ...out, link_status: 'gone' };
     if (!r.ok) return { ...out, link_status: 'error' };
     const j = JSON.parse(r.text).jobPostingInfo || {}, d = extractDates(j.jobDescription || '');
     out.link_status = j.canApply === false || j.posted === false ? 'closed' : 'live';
@@ -225,7 +226,7 @@ async function confirmLink(url: string, postTitle: string) {
   if (r.status === 404 || r.status === 410) return { ...out, link_status: 'gone' };
   if (r.status === 403 || r.status === 429) return { ...out, link_status: 'blocked' };
   if (!r.ok) return { ...out, link_status: 'error' };
-  const c = confirmPage(r.text, postTitle), d = extractDates(r.text);
+  const c = confirmPage(r.text, postTitle, r.url), d = extractDates(r.text);
   return { ...out, link_status: c.state === 'partial' ? 'live_unsure' : c.state, link_title: c.title || null, opens: d.opens, closes: d.closes, hint: d.hint };
 }
 
