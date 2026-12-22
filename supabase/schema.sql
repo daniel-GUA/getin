@@ -1592,3 +1592,11 @@ end $$;
 drop trigger if exists opening_notify on public.openings;
 create trigger opening_notify after update of status on public.openings for each row execute function public.trg_opening_notify();
 revoke execute on function public.trg_opening_notify() from public, anon, authenticated;
+
+-- opening_link_confirmation (22 Dec 2026)
+alter table public.openings
+  add column if not exists link_status text check (link_status is null or link_status in ('unchecked','live','live_unsure','generic','closed','gone','blocked','error')),
+  add column if not exists link_title text check (link_title is null or char_length(link_title) <= 300),
+  add column if not exists link_location text check (link_location is null or char_length(link_location) <= 300),
+  add column if not exists link_checked timestamptz;
+create index if not exists openings_link_checked_idx on public.openings (link_checked) where status = 'approved';

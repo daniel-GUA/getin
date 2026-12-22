@@ -1,5 +1,5 @@
 // GetIN career-page checker. Runs every few minutes from pg_cron and checks a batch of companies.
-import { UA, INTERN_RX, NG_RX, COMMON_PATHS, findAts, findCareerLink, pageOpenings, looksScriptOnly, parseWorkday, classify, atsOf, parseFeed, extractDates, findApplyLink } from './core.js';
+import { UA, INTERN_RX, NG_RX, COMMON_PATHS, findAts, findCareerLink, pageOpenings, looksScriptOnly, parseWorkday, classify, atsOf, parseFeed, extractDates, findApplyLink, workdayJobApi, boardOf, confirmPage } from './core.js';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -158,7 +158,7 @@ async function checkCompany(c: any) {
     else if (a === 'feed') found = await fromFeed(info.careers_url);
     else { const p = await fromPage(info.careers_url); found = p.list; info.status = p.status; info.error = (p as any).error || null; }
     const local = /\.ng$/.test(c.domain) || c.sector === 'International programmes' || a === 'feed';
-    found = found.filter(f => f.title && INTERN_RX.test(f.title + ' ' + (f.mention ? '' : f.url)) || f.mention)
+    found = found.filter(f => f.title && (INTERN_RX.test(f.title + ' ' + (f.mention ? '' : f.url)) || (a !== 'page' && a !== 'feed' && /\bgraduates?\b/i.test(f.title))) || f.mention)
       .filter(f => f.mention || local || f.nigeria || NG_RX.test(`${f.location} ${f.title}`) || a === 'page');
     return { company: c, info, found, ok: info.status === 'ok' || info.status === 'needs_browser' };
   } catch (e) {
@@ -204,26 +204,86 @@ async function syncList() {
   return rows.length;
 }
 
-// Read opening and closing dates from adverts found earlier, so the admin form can suggest them
+// Open the company's own page behind a link and confirm the advert: still up, its title, place and dates
+async function confirmLink(url: string, postTitle: string) {
+  const out: any = { link_status: 'unchecked', link_title: null, link_location: null, opens: null, closes: null, hint: null };
+  const w = workdayJobApi(url);
+  if (w) {
+    const r = await get(w.api, { json: true });
+    if (r.status === 404 || r.status === 410) return { ...out, link_status: 'gone' };
+    if (!r.ok) return { ...out, link_status: 'error' };
+    const j = JSON.parse(r.text).jobPostingInfo || {}, d = extractDates(j.jobDescription || '');
+    out.link_status = j.canApply === false || j.posted === false ? 'closed' : 'live';
+    out.link_title = (j.title || '').slice(0, 200) || null; out.link_location = (j.location || j.jobRequisitionLocation?.descriptor || '').slice(0, 200) || null;
+    out.closes = d.closes || (/^\d{4}-\d{2}-\d{2}/.test(j.endDate || '') ? j.endDate.slice(0, 10) : null);
+    out.opens = d.opens || (/^\d{4}-\d{2}-\d{2}/.test(j.startDate || '') ? j.startDate.slice(0, 10) : null);
+    out.hint = d.hint; out.org = JSON.parse(r.text).hiringOrganization?.name || null;
+    return out;
+  }
+  if (!(await allowed(url))) return { ...out, link_status: 'blocked' };
+  const r = await get(url);
+  if (r.status === 404 || r.status === 410) return { ...out, link_status: 'gone' };
+  if (r.status === 403 || r.status === 429) return { ...out, link_status: 'blocked' };
+  if (!r.ok) return { ...out, link_status: 'error' };
+  const c = confirmPage(r.text, postTitle), d = extractDates(r.text);
+  return { ...out, link_status: c.state === 'partial' ? 'live_unsure' : c.state, link_title: c.title || null, opens: d.opens, closes: d.closes, hint: d.hint };
+}
+
+// A job board link (Workday, Greenhouse, Lever, SmartRecruiters) that GetIN doesn't watch yet: add it to the watch list
+async function watchBoard(link: string, org: string | null) {
+  const b = boardOf(link); if (!b) return false;
+  const host = new URL(b.url).hostname, slug = b.url.split('/').pop() || '';
+  const have: any[] = await rest(`companies?careers_url=ilike.${q('*' + (b.ats === 'workday' ? host : slug) + '*')}&select=id,careers_url&limit=20`);
+  if (have.some(c => (boardOf(c.careers_url)?.key || '') === b.key)) return false;
+  const name = (org || b.name.replace(/[-_]+/g, ' ').replace(/\b\w/g, m => m.toUpperCase())).slice(0, 120);
+  await rest('companies?on_conflict=domain', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify([{ name, domain: (b.ats === 'workday' ? host : b.key).toLowerCase(), sector: 'Found via opportunity sites', careers_url: b.url, ats: b.ats, status: 'new' }]) });
+  return true;
+}
+
+// Read dates (and for opportunity-site posts, the official apply link) from adverts found earlier
 async function datePass(t0: number) {
   if (Date.now() - t0 > 95_000) return 0;
-  const todo: any[] = await rest(`openings?dates_checked=is.null&status=in.(new,approved)&select=id,url,source&order=first_seen.desc&limit=8`);
+  const todo: any[] = await rest(`openings?dates_checked=is.null&status=in.(new,approved)&select=id,url,source,title&order=first_seen.desc&limit=8`);
+  let n = 0;
+  for (const o of todo) {
+    if (Date.now() - t0 > 122_000) break;
+    let d: any = { opens: null, closes: null, hint: null }, applyUrl: string | null = null, link: any = {};
+    try {
+      if (workdayJobApi(o.url)) { const c = await confirmLink(o.url, o.title); d = c; link = { link_status: c.link_status, link_title: c.link_title, link_location: c.link_location, link_checked: new Date().toISOString() }; }
+      else if (await allowed(o.url)) {
+        const r = await get(o.url);
+        if (r.ok) {
+          d = extractDates(r.text);
+          if (o.source === 'feed') {
+            applyUrl = findApplyLink(r.text, r.url);
+            if (applyUrl) {
+              // confirm on the company's own page; its dates win over the blog's
+              const c = await confirmLink(applyUrl, o.title);
+              link = { link_status: c.link_status, link_title: c.link_title, link_location: c.link_location, link_checked: new Date().toISOString() };
+              if (c.closes || c.opens) d = { opens: c.opens || d.opens, closes: c.closes || d.closes, hint: c.hint ? 'Company page: ' + c.hint : d.hint };
+              try { await watchBoard(applyUrl, c.org); } catch { /* already watched */ }
+            }
+          }
+        }
+      }
+    } catch { /* leave the dates empty */ }
+    await rest(`openings?id=eq.${o.id}`, { method: 'PATCH', body: JSON.stringify({ auto_opens: d.opens, auto_closes: d.closes, date_hint: d.hint ? String(d.hint).slice(0, 220) : null, auto_url: applyUrl, dates_checked: new Date().toISOString(), ...link }) });
+    n++;
+  }
+  return n;
+}
+
+// Every day, re-open the link of each live opening, so admins hear when an advert is taken down or closes
+async function recheckPass(t0: number) {
+  if (Date.now() - t0 > 110_000) return 0;
+  const since = new Date(Date.now() - 24 * 3600e3).toISOString();
+  const todo: any[] = await rest(`openings?status=eq.approved&or=(link_checked.is.null,link_checked.lt.${q(since)})&select=id,url,title&order=link_checked.asc.nullsfirst&limit=4`);
   let n = 0;
   for (const o of todo) {
     if (Date.now() - t0 > 125_000) break;
-    let d: any = { opens: null, closes: null, hint: null }, applyUrl: string | null = null;
-    try {
-      const w = o.source === 'workday' ? parseWorkday(o.url) : null;
-      if (w && o.url.startsWith(w.base + '/')) {
-        const r = await get(`https://${w.host}/wday/cxs/${w.tenant}/${w.site}${o.url.slice(w.base.length)}`, { json: true });
-        if (r.ok) { const j = JSON.parse(r.text).jobPostingInfo || {}; d = extractDates(j.jobDescription || '');
-          if (!d.closes && /^\d{4}-\d{2}-\d{2}/.test(j.endDate || '')) d.closes = j.endDate.slice(0, 10);
-          if (!d.opens && /^\d{4}-\d{2}-\d{2}/.test(j.startDate || '')) d.opens = j.startDate.slice(0, 10); }
-      } else if (await allowed(o.url)) {
-        const r = await get(o.url); if (r.ok) { d = extractDates(r.text); if (o.source === 'feed') applyUrl = findApplyLink(r.text, r.url); }
-      }
-    } catch { /* leave the dates empty */ }
-    await rest(`openings?id=eq.${o.id}`, { method: 'PATCH', body: JSON.stringify({ auto_opens: d.opens, auto_closes: d.closes, date_hint: d.hint, auto_url: applyUrl, dates_checked: new Date().toISOString() }) });
+    let c: any = { link_status: 'error' };
+    try { c = await confirmLink(o.url, o.title); } catch { /* keep error */ }
+    await rest(`openings?id=eq.${o.id}`, { method: 'PATCH', body: JSON.stringify({ link_status: c.link_status, link_title: c.link_title || null, link_location: c.link_location || null, link_checked: new Date().toISOString() }) });
     n++;
   }
   return n;
@@ -253,6 +313,7 @@ Deno.serve(async (req) => {
     };
     await Promise.all(Array.from({ length: PARALLEL }, worker));
     summary.dated = await datePass(t0);
+    summary.rechecked = await recheckPass(t0);
   } catch (e) { summary.fatal = String(e); }
   await rest(`checker_runs?id=eq.${run.id}`, { method: 'PATCH', body: JSON.stringify({ finished_at: new Date().toISOString(), checked: summary.checked, found: summary.found, new_openings: summary.new_openings, errors: summary.errors, note: JSON.stringify(summary.statuses).slice(0, 300) }) });
   console.log('GETIN_RUN ' + JSON.stringify({ ...summary, ms: Date.now() - t0 }));

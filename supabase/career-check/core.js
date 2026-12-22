@@ -172,3 +172,42 @@ export function findApplyLink(html, pageUrl) {
   const best = L.map(l => [score(l), l]).filter(x => x[0] >= 2).sort((a, b) => b[0] - a[0])[0];
   return best ? best[1].href.slice(0, 1000) : null;
 }
+
+// Workday advert link -> its details API
+export function workdayJobApi(url) {
+  try {
+    const u = new URL(url); if (!/\.myworkdayjobs\.com$/i.test(u.hostname)) return null;
+    const parts = u.pathname.split('/').filter(Boolean).filter(p => !/^[a-z]{2}-[A-Z]{2}$/.test(p));
+    const i = parts.indexOf('job'); if (i < 1) return null;
+    const tenant = u.hostname.split('.')[0], site = parts[0];
+    return { api: `https://${u.hostname}/wday/cxs/${tenant}/${site}/${parts.slice(i).join('/')}`, board: `https://${u.hostname}/${site}`, host: u.hostname, tenant };
+  } catch { return null; }
+}
+
+// Base board link for hiring systems the checker can read, so the company can be watched directly
+export function boardOf(url) {
+  try {
+    const u = new URL(url), p = u.pathname.split('/').filter(Boolean), h = u.hostname.toLowerCase();
+    const w = workdayJobApi(url); if (w) return { ats: 'workday', url: w.board, key: w.board.toLowerCase(), name: w.tenant };
+    if (/\.myworkdayjobs\.com$/.test(h)) { const s = p.filter(x => !/^[a-z]{2}-[A-Z]{2}$/.test(x))[0]; return s ? { ats: 'workday', url: `https://${h}/${s}`, key: `https://${h}/${s}`.toLowerCase(), name: h.split('.')[0] } : null; }
+    if (/(^|\.)greenhouse\.io$/.test(h)) { const t = u.searchParams.get('for') || p.filter(x => x !== 'embed')[0]; return t ? { ats: 'greenhouse', url: `https://boards.greenhouse.io/${t}`, key: 'greenhouse/' + t.toLowerCase(), name: t } : null; }
+    if (/^jobs\.(eu\.)?lever\.co$/.test(h) && p[0]) return { ats: 'lever', url: `https://${h}/${p[0]}`, key: 'lever/' + p[0].toLowerCase(), name: p[0] };
+    if (/^(jobs|careers)\.smartrecruiters\.com$/.test(h) && p[0]) return { ats: 'smartrecruiters', url: `https://jobs.smartrecruiters.com/${p[0]}`, key: 'smartrecruiters/' + p[0].toLowerCase(), name: p[0] };
+  } catch { /* not a link we can read */ }
+  return null;
+}
+
+// Look at the company's own page behind an apply link: is the advert there and still open?
+const CLOSED_RX = /(no longer (accepting|available|active)|position (has been|is) (filled|closed)|(this |the )?(job|vacancy|position|advert|posting|role) (has )?(expired|closed|been removed)|applications? (are|is|have) (now )?closed|form .{0,20}no longer accepting responses|is no longer accepting responses|page (not found|cannot be found)|job not found)/i;
+const STOP = new Set('the and for of in at to a an with on by from 2024 2025 2026 2027 2028 apply now here programme program recruitment nigeria limited ltd plc graduate trainee internship intern'.split(' '));
+export function confirmPage(html, postTitle) {
+  const t = clean(String(html || '').replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, ' ')).slice(0, 200_000);
+  const title = clean((String(html || '').match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').slice(0, 200);
+  if (CLOSED_RX.test(t.slice(0, 20_000))) return { state: 'closed', title };
+  const words = [...new Set(String(postTitle || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)))];
+  const low = (title + ' ' + t).toLowerCase();
+  const hit = words.filter(w => low.includes(w)).length;
+  const match = words.length ? hit / words.length : 0;
+  const advert = INTERN_RX.test(title + ' ' + t.slice(0, 30_000));
+  return { state: !advert ? 'generic' : match >= 0.5 ? 'live' : 'partial', title, match: Math.round(match * 100) / 100 };
+}
