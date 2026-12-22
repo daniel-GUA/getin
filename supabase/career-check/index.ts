@@ -1,5 +1,5 @@
 // GetIN career-page checker. Runs every few minutes from pg_cron and checks a batch of companies.
-import { UA, INTERN_RX, NG_RX, COMMON_PATHS, findAts, findCareerLink, pageOpenings, looksScriptOnly, parseWorkday, classify, atsOf, parseFeed, extractDates } from './core.js';
+import { UA, INTERN_RX, NG_RX, COMMON_PATHS, findAts, findCareerLink, pageOpenings, looksScriptOnly, parseWorkday, classify, atsOf, parseFeed, extractDates, findApplyLink } from './core.js';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -211,7 +211,7 @@ async function datePass(t0: number) {
   let n = 0;
   for (const o of todo) {
     if (Date.now() - t0 > 125_000) break;
-    let d: any = { opens: null, closes: null, hint: null };
+    let d: any = { opens: null, closes: null, hint: null }, applyUrl: string | null = null;
     try {
       const w = o.source === 'workday' ? parseWorkday(o.url) : null;
       if (w && o.url.startsWith(w.base + '/')) {
@@ -220,10 +220,10 @@ async function datePass(t0: number) {
           if (!d.closes && /^\d{4}-\d{2}-\d{2}/.test(j.endDate || '')) d.closes = j.endDate.slice(0, 10);
           if (!d.opens && /^\d{4}-\d{2}-\d{2}/.test(j.startDate || '')) d.opens = j.startDate.slice(0, 10); }
       } else if (await allowed(o.url)) {
-        const r = await get(o.url); if (r.ok) d = extractDates(r.text);
+        const r = await get(o.url); if (r.ok) { d = extractDates(r.text); if (o.source === 'feed') applyUrl = findApplyLink(r.text, r.url); }
       }
     } catch { /* leave the dates empty */ }
-    await rest(`openings?id=eq.${o.id}`, { method: 'PATCH', body: JSON.stringify({ auto_opens: d.opens, auto_closes: d.closes, date_hint: d.hint, dates_checked: new Date().toISOString() }) });
+    await rest(`openings?id=eq.${o.id}`, { method: 'PATCH', body: JSON.stringify({ auto_opens: d.opens, auto_closes: d.closes, date_hint: d.hint, auto_url: applyUrl, dates_checked: new Date().toISOString() }) });
     n++;
   }
   return n;

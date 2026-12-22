@@ -112,6 +112,7 @@ export function classify(o, sector) {
   return { engineering: ENG_RX.test(blob), in_nigeria: NG_RX.test(blob) || !!o.nigeria };
 }
 
+
 // Read opening and closing dates from an advert. Returns { opens, closes, hint } (YYYY-MM-DD) or nulls.
 const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
 const MON = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
@@ -160,3 +161,14 @@ export function extractDates(html, now = new Date()) {
   return out;
 }
 
+// In a post on an opportunity site, find the link to the company's own advert or application page
+const SKIP_HOST_RX = /(facebook|twitter|x\.com|linkedin\.com\/(sharing|shareArticle)|whatsapp|wa\.me|t\.me|telegram|instagram|youtube|youtu\.be|tiktok|pinterest|reddit|google\.(com|ng)\/(search|url)|gravatar|wordpress\.(com|org)|wp\.me|feedburner|addtoany|sharethis|disqus|bit\.ly\/?$)/i;
+export function findApplyLink(html, pageUrl) {
+  let own = ''; try { own = new URL(pageUrl).hostname.replace(/^www\./, ''); } catch { return null; }
+  const body = String(html || '').replace(/<(header|nav|footer|aside|script|style|noscript)[\s\S]*?<\/\1>/gi, ' ');
+  const L = links(body, pageUrl).filter(l => { try { const u = new URL(l.href); const h = u.hostname.replace(/^www\./, '');
+    return /^https?:$/.test(u.protocol) && h !== own && !h.endsWith('.' + own) && !SKIP_HOST_RX.test(l.href) && !/smartyacad|dixcoverhub|opportunitiesforafricans|icanstudent|youthhubafrica|myschoolgist|jobberman\.com\/blog/i.test(h); } catch { return false; } });
+  const score = l => (/\b(apply|application|register|official|portal|click here|link|here|submit|website|careers?)\b/i.test(l.text) ? 3 : 0) + (/apply|career|job|recruit|vacanc|intern|forms\.|workday|greenhouse|lever|smartrecruiters|oraclecloud|forms\.gle|docs\.google\.com\/forms|typeform|jotform/i.test(l.href) ? 2 : 0);
+  const best = L.map(l => [score(l), l]).filter(x => x[0] >= 2).sort((a, b) => b[0] - a[0])[0];
+  return best ? best[1].href.slice(0, 1000) : null;
+}

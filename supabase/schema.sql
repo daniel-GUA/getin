@@ -1570,3 +1570,25 @@ create table if not exists public.feedback (
 );
 alter table public.feedback enable row level security;
 -- Functions submit_feedback, admin_feedback, admin_set_feedback and trigger feedback_notify: see migration "pilot_feedback".
+
+-- opening_apply_link_and_alerts (22 Dec 2026)
+alter table public.openings add column if not exists auto_url text check (auto_url is null or (auto_url ~ '^https?://' and char_length(auto_url) <= 1000));
+create or replace function public.trg_opening_notify() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'approved' and old.status is distinct from 'approved' and (new.closes is null or new.closes >= current_date) then
+    insert into public.notifications (user_id, kind, title, body, link)
+    select p.id, 'new_opening', left('New opening: ' || coalesce(c.name || ' · ', '') || new.title, 120),
+      left(case when new.opens is not null and new.opens > current_date then 'Opens ' || to_char(new.opens, 'FMDD Mon YYYY')
+                when new.closes is not null then 'Closes ' || to_char(new.closes, 'FMDD Mon YYYY') else 'Apply early: no closing date' end
+           || '. It fits your course and level.', 300), '#/internships'
+    from public.profiles p left join public.companies c on c.id = new.company_id
+    where (coalesce(cardinality(new.courses), 0) = 0 or p.data->'user'->>'course' = any(new.courses))
+      and (coalesce(cardinality(new.levels), 0) = 0 or regexp_replace(coalesce(p.data->'user'->>'level', ''), '\D', '', 'g') = any(new.levels))
+      and not exists (select 1 from public.admins a where a.user_id = p.id);
+  end if;
+  return null;
+end $$;
+drop trigger if exists opening_notify on public.openings;
+create trigger opening_notify after update of status on public.openings for each row execute function public.trg_opening_notify();
+revoke execute on function public.trg_opening_notify() from public, anon, authenticated;
