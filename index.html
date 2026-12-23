@@ -1336,7 +1336,7 @@ function detailBody(){const j=JOBS.find(x=>x.id===state.sel);const saved=state.s
  const q3=qual+note+'</div>';
  let lower;
  if(j.tracker&&!signedIn()){lower=`<span class="mono">Your application</span><div class="howto">${j.tracker.map(([s,a,b],i)=>`<div><i class="${s==='ok'?'ok':s}">${s==='ok'?ms('check'):s==='p'?'':i+1}</i><span style="flex:1">${a}</span><span class="mono plain grey">${b}</span></div>`).join('')}</div>
-  <div class="mentor">${mface(LEAD(),44)}<div><b>Rehearse with Daniel, ex-NNPC</b><span>45 min video mock interview · Mon 21 Dec</span></div>${ms('chevron_right')}</div>`;}
+  <div class="mentor">${mface(LEAD(),44)}<div><b>Rehearse with Tunde, ex-NNPC</b><span>45 min video mock interview · Mon 21 Dec</span></div>${ms('chevron_right')}</div>`;}
  else lower=`<span class="mono">How to apply · ${j.how}</span><div class="howto">${j.steps.map((s,i)=>`<div><i class="${i===0?'d':''}">${i+1}</i>${s}</div>`).join('')}</div>`;
  return `<div class="detail swap"><div class="top">${coin(j,'s52')}<div class="acts"><button class="ib ${saved?'on':''}" data-save="${j.id}" aria-label="Save">${ms('bookmark',saved?'':'o')}</button><button class="ib" data-copyjob="${j.id}" aria-label="Copy the application link">${ms('ios_share')}</button></div></div>
  <span class="mono">${j.co} · ${j.place}</span><h2 class="two"><span class="lead">${j.co}</span><br>${j.role}</h2>
@@ -1388,11 +1388,11 @@ const QS=[
  {q:'Pressure in a still fluid increases with…',o:['Container width','Depth','Surface area','Temperature only'],a:1,t:'Mechanical',e:'Pressure = ρgh, so it rises with <b>depth</b>.'}];
 const FREE_Q=3;
 const MENTORS=[
- {id:'tunde',n:'Tunde Adeyemi',ini:'DA',img:'tunde',dot:'#0B6E4F',co:null,r:'Ex-NNPC intern · Mechanical Eng. graduate, UNILORIN',f:'Aptitude tests and interviews',fc:'apricot',cat:'int'},
- {id:'kelechi',n:'Chidi Nwosu',ini:'SA',img:'kelechi',dot:'#0033A0',co:null,r:'Ex-SLB',f:'Technical interviews',fc:'lilac',cat:'int'},
- {id:'femi',n:'Amina Bello',ini:'OA',dot:'#00739D',co:null,r:'Ex-Stac Marine',f:'Applications and SIWES letters',fc:'mint',cat:'siwes'},
- {id:'ada',n:'Ngozi Eze',ini:'UA',dot:'#DD1D21',co:'shell',r:'Ex-Shell intern',f:'CV and profile reviews',fc:'sky',cat:'cv'},
- {id:'kehinde',n:'Bola Ogunleye',ini:'KA',img:'bola',co:'shell',r:'Ex-Shell intern · Mechanical Eng., UNILAG',f:'Shell applications and tests',fc:'apricot',cat:'int'}];
+ {id:'tunde',n:'Tunde Adeyemi',ini:'TA',dot:'#0B6E4F',co:null,r:'Ex-NNPC intern · Mechanical Eng. graduate',f:'Aptitude tests and interviews',fc:'apricot',cat:'int'},
+ {id:'kelechi',n:'Chidi Nwosu',ini:'CN',dot:'#0033A0',co:null,r:'Ex-SLB',f:'Technical interviews',fc:'lilac',cat:'int'},
+ {id:'femi',n:'Amina Bello',ini:'AB',dot:'#00739D',co:null,r:'Ex-Stac Marine',f:'Applications and SIWES letters',fc:'mint',cat:'siwes'},
+ {id:'ada',n:'Ngozi Eze',ini:'NE',dot:'#DD1D21',co:'shell',r:'Ex-Shell intern',f:'CV and profile reviews',fc:'sky',cat:'cv'},
+ {id:'kehinde',n:'Bola Ogunleye',ini:'BO',co:'shell',r:'Ex-Shell intern · Mechanical Eng.',f:'Shell applications and tests',fc:'apricot',cat:'int'}];
 const mface=(m,px=64)=>m.img?`<img loading="lazy" decoding="async" class="mface" src="assets/photos/${m.img}.jpg" alt="${m.n}" style="width:${px}px;height:${px}px;object-fit:cover">`:`<span class="mface" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.36)}px">${m.ini}</span>`;
 const LEAD=()=>MENTORS[0];
 const SLOTS=[['Sat','19','10am'],['Sun','20','5pm'],['Mon','21','4pm'],['Wed','23','6pm'],['Thu','24','7pm'],['Sat','26','10am']];
@@ -1959,7 +1959,7 @@ function prepSide0(){
  <div class="star"><div class="mini sky" style="height:auto"><span class="mono c-sky">S</span><b>Situation</b><span>Where and when</span></div><div class="mini mint" style="height:auto"><span class="mono c-mint">T</span><b>Task</b><span>What you had to do</span></div><div class="mini apricot" style="height:auto"><span class="mono c-apricot">A</span><b>Action</b><span>What you did</span></div><div class="mini lilac" style="height:auto"><span class="mono c-lilac">R</span><b>Result</b><span>With a number</span></div></div>`;
   return `<div class="box">${guide}</div>
  ${H.length?`<div class="box"><h3>Your recent interviews</h3>${H.map(h=>`<div class="mrow"><span class="mscore sm ${h.avg>=8?'green':h.avg>=5?'amber':'rose'}">${h.avg}</span><span class="t"><b>${h.set}</b><span>${h.d} · ${h.n} answers</span></span></div>`).join('')}</div>`:''}
- <a class="mentor" href="#/mentors" style="background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:22px;padding:14px">${mface(LEAD(),44)}<div><b>Rehearse live with Daniel, ex-NNPC</b><span>45 min video mock · request a time</span></div>${ms('chevron_right')}</a>`;}
+ <a class="mentor" href="#/mentors" style="background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:22px;padding:14px">${mface(LEAD(),44)}<div><b>Rehearse live with Tunde, ex-NNPC</b><span>45 min video mock · request a time</span></div>${ms('chevron_right')}</a>`;}
  const A=state.apt||{view:'home'};
  if(A.view==='run'||A.view==='done'){const K=AKIND[A.kind];return `<div class="box"><h3>${K.n}</h3><p style="font-size:13px;color:var(--text-2)">${K.d}</p><p style="font-size:13px;color:var(--text-2);margin-top:8px"><b>Tip:</b> ${K.tip}</p></div>
  <div class="box"><h3>On test day</h3><p style="font-size:13px;color:var(--text-2)">Most online tests have no negative marking, so answer every question. Flag hard ones, move on and come back if time allows.</p></div>`;}
@@ -1968,7 +1968,7 @@ function prepSide0(){
  ${aHistBox()}
  ${H.length?`<div class="box"><h3>By test</h3>${H.map(([v,b])=>`<div class="mrow"><span class="mscore sm ${b.best>=70?'green':b.best>=50?'amber':'rose'}">${b.best}</span><span class="t"><b>${v.n}</b><span>Last ${b.last}% · ${b.d}</span></span></div>`).join('')}</div>`:''}
  <div class="box"><h3>What these tests look like</h3><p style="font-size:13px;color:var(--text-2)">Many Nigerian graduate and internship screenings use timed numerical, verbal and abstract sections, often about a minute per question. Engineering employers often add mechanical reasoning, and scholarship tests may add GRE-style maths and verbal. Check the company’s invite for the exact format.</p></div>
- <a class="mentor" href="#/mentors" style="background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:22px;padding:14px">${mface(LEAD(),44)}<div><b>Stuck on a test type?</b><span>Ask Daniel, ex-NNPC, for a prep session</span></div>${ms('chevron_right')}</a>`;}
+ <a class="mentor" href="#/mentors" style="background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:22px;padding:14px">${mface(LEAD(),44)}<div><b>Stuck on a test type?</b><span>Ask Tunde, ex-NNPC, for a prep session</span></div>${ms('chevron_right')}</a>`;}
 /* ---------------- Mock interview ---------------- */
 const RX=(...w)=>new RegExp('\\b('+w.join('|')+')','i');
 
@@ -2123,7 +2123,7 @@ function mockQ(){const M=state.mk,id=M.qs[M.i],Q=id==='custom'?{t:'star',q:M.cus
  if(!state.pro&&S.free&&M.i>=S.free)return `<div class="qcard mock"><div class="done"><h2 class="two"><span class="lead">${S.free} free questions done.</span><br>Keep going with Pro.</h2><p style="color:var(--text-2)">Pro unlocks the rest of this interview, technical questions for your course, the oil and gas panel set and your full score history.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><button class="btn primary" data-upgrade>Upgrade · ₦5,000</button><button class="btn secondary" data-msum>See my scores</button></div></div></div>`;
  const fb=M.fb[M.i],w=wc(M.ans),[lo,hi]=IDEAL[Q.t],canMic=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
  const bars=M.qs.map((_,k)=>`<i class="${M.fb[k]?(M.fb[k].score>=7?'c':'x'):k===M.i?'d':''}"></i>`).join('');
- return `<div class="qcard mock"><div class="qtop"><div class="who">${mface(LEAD(),40)}<div><b>Daniel asks</b><span>${M.set==='co'?COSETS[M.co].n+' practice':S.n} · ${M.i+1} of ${n}</span></div></div><div class="bars">${bars}</div><button class="ib" data-magain aria-label="Leave this interview" title="Leave this interview">${ms('close')}</button></div>
+ return `<div class="qcard mock"><div class="qtop"><div class="who">${mface(LEAD(),40)}<div><b>Tunde asks</b><span>${M.set==='co'?COSETS[M.co].n+' practice':S.n} · ${M.i+1} of ${n}</span></div></div><div class="bars">${bars}</div><button class="ib" data-magain aria-label="Leave this interview" title="Leave this interview">${ms('close')}</button></div>
  <div style="display:flex;gap:10px;align-items:flex-start"><p class="qtext" style="flex:1">“${qText(id)}”</p><button class="ib" data-msay aria-label="Read the question aloud">${ms('volume_up')}</button></div>
  ${M.timer&&!fb?`<div class="mtimer" id="mtimer">${mmss(Q.lim)}</div>`:''}
  <textarea id="ans" placeholder="${Q.t==='tech'?'Explain it simply, then give an example…':Q.t==='intro'?'I’m a 300L Mechanical Engineering student at UNILORIN…':'At my 300L internship at… I had to… so I… which cut downtime by 20%.'}" ${fb?'readonly':''}>${esc(M.ans)}</textarea>
@@ -2686,14 +2686,14 @@ function arow(a){const s=state.stage[a.id],of=s===3;
  return `<div class="arow ${of?'offer':''}"><div class="hd">${coin(a.coin?{coin:a.coin}:{dot:a.dot})}<div class="t"><b>${a.co}</b><span>${a.role} · ${a.when}</span></div>${pill}</div>
  <div class="track ${of?'of':''}"><span class="fill" style="width:${s*25}%"></span>${ST.map((st,k)=>`<button class="${k<s||of?'d':k===s?'c':''}" data-stage="${a.id}:${k}" aria-label="Move to ${st}"><i>${k<s||of?ms('check'):''}</i>${st}</button>`).join('')}</div>
  ${a.real&&(s===1||s===2)?`<label class="adate">${ms('calendar_month')}<span>${s===1?'Test date':'Interview date'}</span><input type="date" data-appdate="${a.id}|${s===1?'test':'interview'}" value="${esc(D[s===1?'test':'interview']||'')}"></label>`:''}${a.real?arowCv(a):''}
- ${followDue(a)?`<button class="fup" data-followup="${a.id}">${ms('forward_to_inbox')}<span><b>No reply after ${followDue(a)} days?</b> Send a short, polite follow-up email. GetIN has one ready.</span>${ms('chevron_right')}</button>`:''}${!a.real&&a.id==='chevron'&&s===2?`<a class="mentor" href="#/mentors">${mface(LEAD(),44)}<div><b>Rehearse it with Daniel, ex-NNPC</b><span>45 min video mock interview · Mon 21 Dec, 4:00 pm</span></div>${ms('chevron_right')}</a>`:''}</div>`;}
+ ${followDue(a)?`<button class="fup" data-followup="${a.id}">${ms('forward_to_inbox')}<span><b>No reply after ${followDue(a)} days?</b> Send a short, polite follow-up email. GetIN has one ready.</span>${ms('chevron_right')}</button>`:''}${!a.real&&a.id==='chevron'&&s===2?`<a class="mentor" href="#/mentors">${mface(LEAD(),44)}<div><b>Rehearse it with Tunde, ex-NNPC</b><span>45 min video mock interview · Mon 21 Dec, 4:00 pm</span></div>${ms('chevron_right')}</a>`:''}</div>`;}
 function nextUp(){if(signedIn())return nextUpReal();const s=state.stage.chevron;
  const card=s===2?`<div class="next gs">${guil(380,300,20,.13)}${ros(230,'right:-80px;top:-80px')}<span class="mono">Up next · in 8 weeks</span><div class="row"><span class="cal"><span class="m">Feb</span><b>12</b><span class="w">Fri</span></span><div><h3>Chevron panel interview</h3><p>10:00 am · Lekki, Lagos</p></div></div>
   <a class="btn secondary block" href="#/prep" data-gomock>${ms('mic')}Practise interview questions</a></div>`
   :`<div class="next gs">${guil(380,240,16,.13)}<span class="mono">Up next</span><h3>${s===3?'Accept your Chevron offer':'Nothing scheduled'}</h3><p>${s===3?'Reply within 7 days and ask HR for your start date.':'Move a company to Interview to plan for it here.'}</p></div>`;
  return card+`<div class="box"><h3>Before the interview</h3><div class="chk">
  <div><i class="ok">${ms('check')}</i>Passed the aptitude test<span class="mono plain">72%</span></div>
- <div><i class="${state.bookings.some(b=>b.m==='tunde')?'ok':''}">${state.bookings.some(b=>b.m==='tunde')?ms('check'):''}</i>Mock interview with Daniel<span class="mono plain">Mon 21 Dec</span></div>
+ <div><i class="${state.bookings.some(b=>b.m==='tunde')?'ok':''}">${state.bookings.some(b=>b.m==='tunde')?ms('check'):''}</i>Mock interview with Tunde<span class="mono plain">Mon 21 Dec</span></div>
  <div><i></i>Read Chevron’s NMA brief<span class="mono plain">10 min</span></div>
  <div><i></i>Prepare 3 STAR stories<span class="mono plain">Prep</span></div></div></div>`;}
 
@@ -3502,7 +3502,7 @@ function admMentors(){const A=state.adm,D=A.mt||{mentors:[],founding:[]};
   <div class="admact">${m.status!=='approved'?`<button class="btn primary sm" data-admmentor="${m.id}" data-to="approved">Approve</button>`:`<button class="btn secondary sm" data-admmentor="${m.id}" data-to="paused">Pause</button>`}${m.status!=='rejected'?`<button class="btn secondary sm" data-admmentor="${m.id}" data-to="rejected">Reject</button>`:''}</div></div></div>`).join('')
   :'<div class="empty"><b>No mentor applications yet</b>Past interns apply from Mentors → Become a mentor.</div>';
  return `<p class="admhint">Check each mentor’s internship before approving: LinkedIn, an offer or completion letter, or someone at the company. Approved mentors appear on the Mentors page with their weekly times.</p>${ms_}
- <h3 class="agh" style="margin:18px 0 6px">Requests for founding mentors</h3><p class="admhint">The founding mentors don’t have mentor accounts yet, so GetIN arranges their sessions. Contact the mentor, then confirm here with the meeting link.</p>
+ <h3 class="agh" style="margin:18px 0 6px">Requests for founding mentors</h3><p class="admhint">Tunde, Chidi, Amina, Ngozi and Bola don’t have mentor accounts yet, so GetIN arranges their sessions. Contact the mentor, then confirm here with the meeting link.</p>
  ${D.founding.length?D.founding.map(s=>sessCard(s,'',true)).join(''):'<div class="empty"><b>No requests</b></div>'}`;}
 const PTS_ST=[['new','New'],['contacted','Contacted'],['meeting','Meeting set'],['signed','Signed'],['closed','Closed']];
 function admPartners(){const L=state.adm.pt||[];if(!L.length)return '<div class="empty"><b>No partner requests yet</b>They come from “Partner with GetIN” on the For universities page.</div>';
@@ -3736,7 +3736,8 @@ const TG_TASKS=[
  ['save','Save an opening and track one','Save an internship you like, then mark one as applied. Check it shows on Applied.','#/internships','bookmark'],
  ['offline','Open GetIN with mobile data off','After one visit, turn off data or Wi-Fi and open GetIN again. Does it still open?','#/','wifi_off'],
  ['bell','Check your notifications','Tap the bell next to your name. Did anything arrive?','#/','notifications']];
-const WHATS_NEW=[['23 Dec','Internships now show a “New” badge for a week and “days left” when a deadline is close. New filters: “New this week” and “Closing in 14 days”. Press / to search on a laptop.','#/internships'],
+const WHATS_NEW=[['23 Dec','Mentor profiles now use sample names and initials while we set up real mentor accounts.','#/mentors'],
+ ['23 Dec','Internships now show a “New” badge for a week and “days left” when a deadline is close. New filters: “New this week” and “Closing in 14 days”. Press / to search on a laptop.','#/internships'],
  ['23 Dec','On a phone, tapping an internship now opens its details, with a “Back to the list” button.','#/internships'],
  ['23 Dec','Prep has a search box and filters. Type a company like “Chevron” or a test type like “verbal”.','#/prep'],
  ['23 Dec','New students get a “Get started” checklist with four first steps.','#/internships'],
