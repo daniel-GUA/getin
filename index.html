@@ -87,6 +87,16 @@
 .bkshare{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--canvas);font-size:13.5px;line-height:1.4}
 .bkshare input{width:18px;height:18px;margin-top:1px;flex:0 0 auto;accent-color:var(--ink)}
 .bkshare small{display:block;color:var(--text-2);font-size:12.5px}
+.cvimp{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--hair);padding-top:16px;margin-top:4px}
+.cvimp h3{margin:0}
+.cvimpn{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--text-2);line-height:1.45}
+.adate{display:flex;align-items:center;gap:8px;margin:8px 4px 0;font-size:13px;color:var(--text-2)}
+.adate .ms{width:18px;height:18px}.adate input{height:36px;border-radius:10px;border:1px solid var(--strong);padding:0 10px;font:inherit;font-size:13.5px;background:var(--surface);color:var(--ink)}
+.acv{display:flex;align-items:center;gap:8px;margin:8px 4px 0;font-size:13px;color:var(--text-2)}
+.acv>.ms{width:18px;height:18px;flex:0 0 auto}.acv .lnk{font-weight:500;color:var(--ink);text-decoration:underline}
+.acv .select{height:36px;flex:1;max-width:280px}.acv .select select{padding:0 32px 0 12px;font-size:13px}
+.sr0{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.chk a{color:inherit}
 .cvopt{font-weight:400;color:var(--text-3)}
 .cvta.cvta2{min-height:0}
 .cvsmall{font-size:12.5px;color:var(--text-2);margin:0;line-height:1.5}
@@ -584,7 +594,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .bk{display:flex;align-items:center;gap:14px;padding:12px;border-radius:20px;background:var(--surface)}
 .cal{width:56px;border-radius:12px;overflow:hidden;flex:none;box-shadow:inset 0 0 0 1px var(--hair);text-align:center;background:#fff}
 .cal .m{display:block;background:var(--green);color:#fff;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:3px 0}
-.cal b{display:block;font-size:24px;letter-spacing:-.03em;line-height:1.15;padding-top:2px}
+.cal b{display:block;color:var(--ink);font-size:24px;letter-spacing:-.03em;line-height:1.15;padding-top:2px}
 .cal .w{display:block;font-family:var(--mono);font-size:10px;color:var(--text-3);padding-bottom:5px;border-top:1px dashed var(--hair);margin:0 8px;text-transform:uppercase}
 .bk .t{flex:1;min-width:0}.bk .t b{display:block;font-size:14px;font-weight:600}.bk .t span{font-size:12.5px;color:var(--text-2)}
 .bk .x{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--text-3)}
@@ -1021,11 +1031,14 @@ async function hash(t){try{const b=await crypto.subtle.digest('SHA-256',new Text
 const ERR={invalid_credentials:'Email or password is wrong.',email_not_confirmed:'Confirm your email first: open the link we sent you, then log in.',user_already_exists:'An account already uses this email. Log in instead.',weak_password:'Use at least 8 characters.',email_address_invalid:'That email address doesn’t look right.',validation_failed:'That email address doesn’t look right.',over_email_send_rate_limit:'Too many emails sent. Wait a few minutes and try again.',over_request_rate_limit:'Too many tries. Wait a few minutes and try again.',same_password:'Choose a password you haven’t used before.',network:'No internet connection. Check your data and try again.',email_address_not_authorized:'We can’t send a sign-up email to this address yet. GetIN is in testing: ask the GetIN team to add you.',unexpected_failure:'We couldn’t send the confirmation email. Try again in a few minutes.'};
 const errMsg=e=>ERR[e?.code]||(/fetch|network/i.test(e?.message||'')?ERR.network:e?.message)||'Something went wrong. Try again.';
 const sbErr=e=>{throw {code:e.code||(e.status===400&&/credential/i.test(e.message)?'invalid_credentials':''),message:e.message}};
-function syncUp(){if(!LIVE||!AU||!sb)return;clearTimeout(upT);upT=setTimeout(()=>{const d={...S};delete d.session;sb.from('profiles').upsert({id:AU.id,data:d,updated_at:new Date().toISOString()}).then(()=>{},()=>{})},600)}
-function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+function syncNow(){if(!LIVE||!AU||!sb)return;clearTimeout(upT);upT=null;const d={...S};delete d.session;return sb.from('profiles').upsert({id:AU.id,data:d,updated_at:new Date().toISOString()}).then(()=>{},()=>{});}
+function syncUp(){if(!LIVE||!AU||!sb)return;clearTimeout(upT);upT=setTimeout(syncNow,600)}
+addEventListener('pagehide',()=>{if(upT)syncNow();});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&upT)syncNow();});
+function store(){if(LIVE&&AU){S._uid=AU.id;S._at=Date.now();}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  if(!LIVE&&S.session){const a=accts();if(a[S.session]){const d={...S};delete d.session;a[S.session].data=d;putAccts(a)}}syncUp();}
 async function loadProfile(u){try{const {data}=await sb.from('profiles').select('data').eq('id',u.id).maybeSingle();
-  if(data&&data.data){S={...blank(),...data.data};}else{S={...blank(),user:u.user_metadata?.getin||null};syncUp();}}catch(e){}}
+  let L=null;try{L=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  if(data&&data.data){S={...blank(),...data.data};if(L&&L._uid===u.id&&(L._at||0)>(data.data._at||0)){S={...blank(),...L};syncUp();}}else if(L&&L._uid===u.id){S={...blank(),...L};syncUp();}else{S={...blank(),user:u.user_metadata?.getin||null};syncUp();}}catch(e){}}
 const SITE=()=>location.origin+location.pathname;
 const ACC={
  async init(){if(!LIVE)return;try{
@@ -2242,7 +2255,7 @@ function cvSection(k){const C=cvEdit();
  if(k==='tailor')return cvTailorView();
  if(k==='start')return `<div class="cvstart"><h3>How to write an internship CV</h3><ol class="cvrules">${[['One page','Recruiters spend under a minute on each CV. A student CV should fit on one page.'],['Most important first','Contact details, education, then experience or projects. Put your strongest section higher.'],['Show results, not duties','“Reduced downtime by 15%” beats “responsible for maintenance”. Add numbers wherever you can.'],['Leave out personal details','No date of birth, religion, state of origin or marital status. Companies don’t need them.'],['Match the advert','Use the same words the advert uses for skills you really have. Screening software looks for them.'],['Send a PDF','Named like Tolu-Bakare-CV.pdf, never “CV final 2.docx”.']].map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('')}</ol>
  ${cvNote('overall')}<p class="cvsmall">Fill in one section at a time on the left. Your CV appears on the right as you type, in a clean one-page layout like the LaTeX templates on Overleaf. ${CVO==='guest'?'It’s saved on this device until you log in, then it’s kept on your account.':'It’s saved to your account, so it’s there on any phone or laptop you log in on.'}</p>
- <div class="cvbtns"><button class="btn primary" data-cvgo2="p">${C.p.name?'Continue my CV':'Start my CV'} ${ms('arrow_forward')}</button><button class="btn secondary" data-cvex>${state.cvx?'Hide the example':'See an example CV'}</button></div></div>`;
+ <div class="cvbtns"><button class="btn primary" data-cvgo2="p">${C.p.name?'Continue my CV':'Start my CV'} ${ms('arrow_forward')}</button><button class="btn secondary" data-cvex>${state.cvx?'Hide the example':'See an example CV'}</button></div></div>${state.cvv?'':cvImportBox()}`;
  if(k==='done'){const t=cvText(C),w=wc(t),V=state.cvv&&CV.ver.find(v=>v.id===state.cvv);return `<div class="cvstart"><h3>Download your CV${V?': '+esc(V.label):''}</h3><p class="cvsmall">Check the preview, then save it as a PDF. Send that PDF with your applications.${V?' This is your tailored copy. Switch to your main CV at the top of the preview.':''}</p>
  <div class="cvdl"><button class="btn primary l block" data-cvpdf>${ms('download')}Download PDF</button><p class="cvsmall">Your browser’s print screen opens. Choose <b>Save as PDF</b>, then Save.</p>
  <button class="btn secondary l block" data-cvol>${ms('north_east')}Open in Overleaf</button><p class="cvsmall">Opens your CV as a LaTeX file in Overleaf (free account) to fine-tune and compile.</p>
@@ -2288,6 +2301,119 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cvgo2],[da
 document.addEventListener('change',e=>{if(e.target.id==='cvver'){state.cvv=e.target.value||null;render();}if(e.target.id==='cvtj'){const j=JOBS.find(x=>x.id===e.target.value);state.cvtj=e.target.value;const ta=$('#cvtad');if(j&&ta&&(!ta.value.trim()||ta.value===state.cvtad)){ta.value=cvJobAdvert(j);}state.cvtad=ta?ta.value:'';render();}});
 document.addEventListener('input',e=>{if(e.target.id==='cvtad')state.cvtad=e.target.value;});
 window.addEventListener('resize',()=>{clearTimeout(cvFit.t);cvFit.t=setTimeout(cvFit,150);});
+/* Import an existing CV into the builder */
+const CVHEAD=[['skip',/^(curriculum vitae|resume|résumé|cv)$/i],['personal',/^(personal (data|details|information|profile)|bio[- ]?data)$/i],
+ ['sum',/^(profile|summary|professional summary|career objectives?|objectives?|about me|personal statement|career summary|career profile)$/i],
+ ['edu',/^(education|educational (background|qualifications?|history)|academic (background|qualifications?|history)|qualifications?( obtained)?|institutions attended( with dates)?)$/i],
+ ['exp',/^(work experiences?|experiences?|professional experience|internships?|internship experience|industrial (training|attachment)( experience)?|siwes( experience)?|employment history|work history|relevant experience|working experience)$/i],
+ ['proj',/^(projects?|academic projects?|personal projects?|technical projects?|key projects)$/i],
+ ['lead',/^(leadership( experience| roles| and activities)?|activities|extra-?curricular activities|positions? (of responsibility|held)|volunteering|volunteer experience|leadership and volunteering)$/i],
+ ['sk',/^(skills|technical skills|key skills|core competencies|competencies|skills and competencies|software skills|computer skills|skills and abilities)$/i],
+ ['cert',/^(certifications?|certificates?|awards?( and honou?rs)?|honou?rs( and awards)?|achievements|trainings?( and certifications?)?|courses|professional certifications?)$/i],
+ ['hob',/^(hobbies|interests|hobbies and interests)$/i],['refs',/^(referees?|references?)$/i],['lang',/^languages?( spoken)?$/i]];
+const CVMON='(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
+const CVD=`(?:expected\\s+(?:19|20)\\d{2}|(?:${CVMON}\\s*,?\\s*)?(?:19|20)\\d{2}|present|till date|to date|date|now|current|in view)`;
+const CVRANGE=new RegExp(`\\(?\\b(${CVD})\\s*(?:–|—|-|to)\\s*(${CVD})\\b\\)?`,'i'),CVONE=new RegExp(`\\(?\\b((?:${CVMON}\\s*,?\\s*)?(?:19|20)\\d{2})\\b\\)?\\s*$`,'i');
+const CVSW=/^(autocad|solidworks|matlab|simulink|excel|microsoft (excel|word|office|powerpoint)|ms (excel|word|office)|word|powerpoint|python|c\+\+|java|javascript|sql|ansys|abaqus|catia|revit|etabs|sap2000|primavera|ms project|labview|aspen( hysys)?|hysys|fusion 360|inventor|creo|arduino( ide)?|proteus|multisim|plc programming|power bi|tableau|git|latex|photoshop|canva)$/i;
+const CVSOFT=/^(good |excellent |strong )?(communication|leadership|teamwork|team work|time management|problem[- ]solving|interpersonal|public speaking|report writing|critical thinking|adaptability)( skills)?$/i;
+const CVPERS=[['date of birth',/date of birth|d\.?\s?o\.?\s?b\b|\bage\s*:/i],['state of origin',/state of origin/i],['LGA',/\blga\b|local govt|local government/i],['gender',/^\s*(sex|gender)\s*:/i],['marital status',/marital status/i],['religion',/religion/i],['nationality',/nationality/i],['home address',/^\s*(home |permanent |contact |residential )?address\s*:/i]];
+function cvTitle(s){return /[a-z]/.test(s)?s:s.toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase());}
+function cvDatesOf(line){let m=line.match(CVRANGE),start='',end='';
+ const norm=x=>/^expected/i.test(x)?'Expected '+x.match(/\d{4}/)[0]:/present|date|now|current/i.test(x)?'Present':/in view/i.test(x)?'':cvTitle(x.replace(/\s+/g,' ').trim());
+ if(m){start=norm(m[1]);end=norm(m[2]);line=line.replace(m[0],' ');}else if((m=line.match(CVONE))){end=norm(m[1]);line=line.replace(m[0],' ');}
+ return {rest:line.replace(/\s{2,}/g,' ').replace(/[\s,|–—-]+$/,'').trim(),start,end};}
+const CVBUL=/^\s*([•●▪◦○■□➢➤►\-*–·✓✔❖\u0080-\u009f\uf000-\uf8ff]|\d+[.)])\s*(?=\S)/;
+function cvImport(txt){const out=cvBlank(),dropped=new Set(),notes=[];
+ const raw=txt.replace(/\r/g,'').replace(/\t/g,' ').split('\n').map(l=>l.replace(/\s+$/,'')).filter(l=>l.trim());
+ const all=raw.join('\n');
+ const email=all.match(/[\w.+-]+@[\w-]+\.[\w.]+/),phone=all.match(/(\+?234[\s-]?\(?0?\)?[789][01]\d[\s-]?\d{3}[\s-]?\d{4}|\b0[789][01]\d[\s-]?\d{3}[\s-]?\d{4})\b/),li=all.match(/(https?:\/\/)?(www\.)?linkedin\.com\/in\/[\w-]+/i),gh=all.match(/(https?:\/\/)?(www\.)?(github\.com|gitlab\.com|behance\.net)\/[\w-]+/i);
+ if(email)out.p.email=email[0];if(phone)out.p.phone=phone[0].replace(/^0/,'+234 ').replace(/^\+234\s*0?/,'+234 ').replace(/\s+/g,' ').trim();if(li)out.p.linkedin=li[0].replace(/^https?:\/\/(www\.)?/,'');if(gh)out.p.web=gh[0].replace(/^https?:\/\/(www\.)?/,'');
+ // split into sections
+ const secs=[{k:'head',L:[]}];
+ for(const l of raw){const h=l.replace(/[:\-–_=*#]+\s*$/,'').replace(/^[\s#*•]+/,'').trim();const h2=h.split(/\s+(?:and|&)\s+/i)[0];const hit=h.length<=48&&!CVBUL.test(l)?CVHEAD.find(([,re])=>re.test(h))||CVHEAD.find(([,re])=>re.test(h2)):null;
+  if(hit){if(hit[0]!=='skip')secs.push({k:hit[0],L:[]});continue;}secs.at(-1).L.push(l);}
+ const lines=k=>secs.filter(s=>s.k===k).flatMap(s=>s.L);
+ // personal details anywhere
+ const clean=L=>L.filter(l=>{const p=CVPERS.find(([,re])=>re.test(l));if(p){dropped.add(p[0]);return false;}return true;});
+ // header
+ const H=clean(lines('head'));
+ for(const l of H){const t=l.trim();if(/@|\d{5,}|linkedin|http|curriculum|resume|^\s*(phone|tel|mobile|email|e-mail)\b/i.test(t))continue;const w=t.split(/\s+/);if(!out.p.name&&w.length>=2&&w.length<=5&&/^[A-Za-zÀ-ɏḀ-ỿ.'’ -]+$/.test(t)){out.p.name=cvTitle(t);continue;}}
+ const addr=all.match(/^\s*(?:home |permanent |contact |residential )?address\s*:\s*(.+)$/im);
+ const placeOf=s=>{const parts=s.split(',').map(x=>x.trim().replace(/\bstate\b\.?/i,'').trim()).filter(Boolean);return parts.slice(-2).join(', ');};
+ if(addr)out.p.city=placeOf(addr[1]);
+ else{const c=H.find(l=>/,/.test(l)&&/(lagos|ilorin|kwara|abuja|ibadan|oyo|kano|kaduna|port harcourt|rivers|enugu|anambra|ogun|osun|ondo|ekiti|edo|benin|delta|warri|akwa ibom|uyo|calabar|cross river|jos|plateau|sokoto|zaria|nsukka|owerri|imo|abia|kogi|niger|minna|bauchi|borno|maiduguri|kebbi|kwara)/i.test(l)&&!/@/.test(l));if(c)out.p.city=placeOf(c.replace(/^(address|location)\s*:/i,''));}
+ if(lines('personal').length)clean(lines('personal'));
+ // summary
+ const sm=clean(lines('sum')).join(' ').replace(/\s+/g,' ').trim();
+ if(sm){if(/reputable|challenging (position|environment)|hard[- ]?working|goal[- ]driven|result[- ]oriented|to work in|seeking a/i.test(sm))notes.push('Your old objective was generic, so we didn’t copy it. Write two new lines in Profile.');else out.sum=sm;}
+ // education
+ const E=[];let cur=null;
+ for(const l0 of clean(lines('edu'))){const l=l0.replace(CVBUL,'').trim();const d=cvDatesOf(l);
+  if(/(universit|polytechnic|college|school|institute|academy)/i.test(d.rest)&&!/^(b\.?\s?eng|b\.?\s?sc|bachelor|m\.?\s?sc|hnd|ond)/i.test(d.rest)&&!/(certificate|wassce|ssce|waec|neco|o'?\s?level)/i.test(d.rest)){cur={school:d.rest.replace(/\s*\(.*?\)\s*/g,' ').trim(),degree:'',start:d.start,end:d.end,grade:'',extra:''};E.push(cur);continue;}
+  if(!cur){cur={school:'',degree:'',start:'',end:'',grade:'',extra:''};E.push(cur);}
+  if(!cur.start&&!cur.end&&(d.start||d.end)){cur.start=d.start;cur.end=d.end;}
+  const g=d.rest.match(/\b(c?gpa)\s*[:\-]?\s*([\d.]+\s*\/\s*[\d.]+|[\d.]+)/i);if(g){cur.grade=`CGPA ${g[2].replace(/\s+/g,'')}`;d.rest=d.rest.replace(g[0],'').replace(/[\s,|–—-]+$/,'').trim();if(!d.rest)continue;}
+  const cls=l.match(/(first class|second class (upper|lower)|third class|2:1|2\.1|2:2|distinction|upper credit|lower credit)/i);if(cls&&!cur.grade){cur.grade=cvTitle(cls[0]);if(!/^(b\.?\s?eng|b\.?\s?sc|bachelor)/i.test(d.rest))continue;}
+  if(/(b\.?\s?eng|b\.?\s?sc|b\.?\s?tech|bachelor|hnd|ond|\bnd\b|m\.?\s?sc|m\.?\s?eng|wassce|ssce|waec|neco|diploma|certificate)/i.test(d.rest)&&!cur.degree){cur.degree=d.rest.replace(/\(?\bin view\b\)?/i,'').replace(/\s{2,}/g,' ').trim();continue;}
+  cur.extra=(cur.extra?cur.extra+'; ':'')+d.rest;}
+ const uni=E.filter(e=>/(universit|polytechnic|college of (technology|engineering))/i.test(e.school)||/(b\.?\s?eng|b\.?\s?sc|bachelor|hnd|ond)/i.test(e.degree));
+ const sec=E.filter(e=>!uni.includes(e)&&/(secondary|high school|grammar|college|ssce|wassce|waec|neco|primary|senior school|certificate|o'?\s?level)/i.test(e.school+' '+e.degree));
+ if(uni.length&&sec.length)notes.push('We left out secondary and primary school. At university level, your degree is what counts.');
+ out.edu=(uni.length?E.filter(e=>!sec.includes(e)):E).map(e=>{if(e.end==='Present'&&/(b\.?\s?eng|b\.?\s?sc|bachelor)/i.test(e.degree)){e.end='';notes.push('Add your expected graduation year in Education (for example “Expected 2027”).');}return e;});
+ if(!out.edu.length)out.edu=[{school:'',degree:'',start:'',end:'',grade:'',extra:''}];
+ // entries with bullets
+ const entries=(L,kind)=>{const R=[];let c=null;
+  for(const l0 of clean(L)){const isB=CVBUL.test(l0),l=l0.replace(CVBUL,'').trim();if(!l)continue;
+   const asB=isB||(c&&c.h.length&&!CVRANGE.test(l)&&!CVONE.test(l)&&(CVVERB.test(l)||/^(run|ran|use|used|worked|made|did|took|gave|got)\b/i.test(l)||l.length>60));
+   if(asB){if(!c){c={h:[],b:[]};R.push(c);}c.b.push(l);continue;}
+   if(c&&c.b.length&&(/^[a-z(]/.test(l)||(l.length>55&&/[.;]$/.test(l)&&!CVRANGE.test(l)))){if(/^[a-z(]/.test(l))c.b[c.b.length-1]+=' '+l;else c.b.push(l);continue;}
+   if(!c||c.b.length||c.h.length>=2){c={h:[],b:[]};R.push(c);}c.h.push(l);}
+  return R.map(e=>{let start='',end='';const hs=e.h.map(h=>{const d=cvDatesOf(h);if(d.start||d.end){start=start||d.start;end=end||d.end;}return d.rest;}).filter(Boolean);
+   const parts=(hs[0]||'').split(/\s*(?:,|\||\s[–—-]\s|\sat\s)\s*/).filter(Boolean);const b=e.b.join('\n');
+   if(kind==='exp')return {role:parts[0]||'',org:parts[1]||hs[1]||'',place:parts.slice(2).join(', ')||(parts[1]&&hs[1]?hs[1]:''),start,end,b};
+   if(kind==='proj')return {name:parts[0]||'',tools:parts.slice(1).join(', ')||'',date:end||start,b};
+   return {role:parts[0]||'',org:parts.slice(1).join(', ')||hs[1]||'',start,end,b};}).filter(e=>Object.values(e).some(v=>String(v).trim()));};
+ out.exp=entries(lines('exp'),'exp');out.proj=entries(lines('proj'),'proj');out.lead=entries(lines('lead'),'lead');
+ if([...out.exp,...out.proj,...out.lead].some(e=>CVLINES(e.b).some(l=>CVWEAK.test(l)||!CVVERB.test(l))))notes.push('Some points don’t start with a verb or use “responsible for”. The builder shows which ones to fix.');
+ // skills
+ const tech=[],sw=[],soft=[],lang=[];
+ for(const l0 of clean(lines('sk'))){let l=l0.replace(CVBUL,'').trim(),bucket=null;const lab=l.match(/^([A-Za-z ]{3,25}):\s*(.+)$/);if(lab){l=lab[2];bucket=/software|computer|tools|programming|cad/i.test(lab[1])?sw:/language/i.test(lab[1])?lang:/soft|personal|interpersonal/i.test(lab[1])?soft:null;}
+  l.split(/\s*[,;]\s*|\s+and\s+/i).map(x=>x.replace(/^(good|excellent|strong|proficient in|proficiency in|knowledge of|basic|very good)\s+/i,'').replace(/\.$/,'').trim()).filter(Boolean).forEach(x=>{
+   if(/team player|hard[- ]?working|go-getter|result[- ]oriented/i.test(x)){notes.push('We dropped “'+x+'”: show it with an example instead.');return;}
+   (bucket||(CVSW.test(x)||/^(microsoft|ms) /i.test(x)?sw:CVSOFT.test(x)?soft:tech)).push(x.replace(/^(microsoft|ms) (excel|word|powerpoint)/i,'$2').replace(/^\w/,m=>m.toUpperCase()));});}
+ for(const l of clean(lines('lang')))lang.push(...l.replace(CVBUL,'').split(/\s*[,;]\s*/).filter(Boolean));
+ out.sk={tech:[...new Set(tech)].join(', '),sw:[...new Set(sw)].join(', '),soft:[...new Set(soft)].join(', '),lang:[...new Set(lang)].join(', ')};
+ // certificates
+ out.cert=clean(lines('cert')).map(l0=>{const l=l0.replace(CVBUL,'').trim(),y=l.match(/\b(19|20)\d{2}\b/);let r=l.replace(/[,(]?\s*\b(19|20)\d{2}\b\)?/,'').replace(/[\s,–—-]+$/,'').trim();const p=r.split(/\s+[–—-]\s+|\s*,\s*(?=[A-Z][a-z]+ (?:of|for)\b|Autodesk|Coursera|Udemy|Cisco|Microsoft|Google|ISSH|ISPON|NSE|COREN)/);return {name:p[0]||r,by:p.slice(1).join(', '),year:y?y[0]:''};}).filter(c=>c.name);
+ // referees
+ const RF=clean(lines('refs')).map(l=>l.replace(CVBUL,'').trim()).filter(l=>!/available on request/i.test(l));
+ if(lines('refs').some(l=>/available on request/i.test(l)))notes.push('We dropped “References available on request”. It wastes a line.');
+ out.refs=RF.filter(l=>/^(dr|prof|engr|mr|mrs|ms|miss|arc|barr|pastor|chief)\b\.?/i.test(l)||l.split(',').length>=3).map(l=>{const em=(l.match(/[\w.+-]+@[\w-]+\.[\w.]+/)||[''])[0],ph=(l.match(/(\+?234|0)[789][01]\d[\s-]?\d{3}[\s-]?\d{4}/)||[''])[0];const r=l.replace(em,'').replace(ph,'').replace(/[.,\s]+$/,'');const p=r.split(/\s*,\s*/);return {name:p[0]||'',title:p[1]||'',org:p.slice(2).join(', '),email:em,phone:ph};});
+ if(out.refs.length)notes.push('We kept your referees. Most companies don’t need them on the CV; delete them unless the advert asks.');
+ if(lines('hob').length)notes.push('We left out hobbies. Generic ones add nothing; mention a real project instead.');
+ if(dropped.size)notes.unshift(`We left out your ${[...dropped].join(', ')}. Companies don’t need them, and leaving them out avoids bias.`);
+ const found=[out.p.name&&'your name',out.p.email&&'email',out.p.phone&&'phone',out.edu.some(e=>e.school)&&`${out.edu.filter(e=>e.school).length} school${out.edu.filter(e=>e.school).length>1?'s':''}`,out.exp.length&&`${out.exp.length} role${out.exp.length>1?'s':''}`,out.proj.length&&`${out.proj.length} project${out.proj.length>1?'s':''}`,out.lead.length&&`${out.lead.length} leadership role${out.lead.length>1?'s':''}`,Object.values(out.sk).some(Boolean)&&'skills',out.cert.length&&`${out.cert.length} certificate${out.cert.length>1?'s':''}`].filter(Boolean);
+ return {cv:out,found,notes:[...new Set(notes)]};}
+let MAMMOTH=null;
+async function readDocx(file){if(!MAMMOTH){await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s);});MAMMOTH=window.mammoth;}
+ const r=await MAMMOTH.convertToHtml({arrayBuffer:await file.arrayBuffer()});const d=document.createElement('div');d.innerHTML=r.value;const out=[];
+ d.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6,td').forEach(el=>{if(el.closest('li')&&el.tagName!=='LI')return;if(el.tagName==='TD'&&el.querySelector('p'))return;const t=el.textContent.replace(/\s+/g,' ').trim();if(t)out.push((el.tagName==='LI'?'• ':'')+t);});return out.join('\n');}
+function cvImportBox(){const R=state.cvimp;
+ if(R)return `<div class="cvimp"><h3>We read your CV</h3><p class="cvsmall">Found ${R.found.length?R.found.join(', '):'very little. If it’s a scanned image, paste the text instead'}.</p>${R.notes.length?`<ul class="cvimpn">${R.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+  <div class="cvbtns"><button class="btn primary" data-cvimpuse>${cvHas(CV)?'Replace my CV with this':'Use this'} ${ms('arrow_forward')}</button><button class="btn secondary" data-cvimpno>Cancel</button></div><p class="cvsmall">The preview shows what was imported. Check every section afterwards.</p></div>`;
+ return `<div class="cvimp"><h3>Already have a CV?</h3><p class="cvsmall">Upload it and GetIN fills in the sections for you. PDF or Word (.docx). It’s read on your device.</p>
+  <div class="cvbtns"><label class="btn secondary">${ms('upload_file')}Upload my CV<input type="file" id="cvimpf" accept=".pdf,.docx,.txt" hidden></label><button class="btn secondary" data-cvimppaste>Paste the text instead</button></div>
+  ${state.cvimpp?`<textarea class="cvta cvta2" id="cvimpt" rows="6" placeholder="Paste your whole CV here"></textarea><button class="btn primary" data-cvimpgo style="align-self:flex-start">Read it</button>`:''}</div>`;}
+async function cvImportRun(txt){if(wc(txt)<12){toast('We couldn’t read enough text. If it’s a scanned image, paste the text instead.');return;}
+ const R=cvImport(txt);state.cvimp=R;state.cvx=false;render();const pv=$('#cvprev');if(pv)pv.innerHTML=cvHtml(R.cv);cvFit();}
+document.addEventListener('change',async e=>{if(e.target.id!=='cvimpf')return;const f=e.target.files[0];if(!f)return;
+ try{toast('Reading your CV…');const t=/\.pdf$/i.test(f.name)?await readPdf(f):/\.docx$/i.test(f.name)?await readDocx(f):await f.text();await cvImportRun(t);}catch(er){toast('Couldn’t read that file. Try a PDF, or paste the text.');}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cvimpuse],[data-cvimpno],[data-cvimppaste],[data-cvimpgo]');if(!t)return;const D=t.dataset;cvLoad();
+ if('cvimppaste' in D){state.cvimpp=!state.cvimpp;render();setTimeout(()=>$('#cvimpt')?.focus(),30);return;}
+ if('cvimpgo' in D){cvImportRun(($('#cvimpt')||{}).value||'');return;}
+ if('cvimpno' in D){state.cvimp=null;render();return;}
+ if('cvimpuse' in D){const R=state.cvimp;if(!R)return;if(cvHas(CV)&&!confirm('Replace your current CV with the imported one? Your tailored copies stay.'))return;
+  Object.assign(CV,R.cv,{ver:CV.ver});state.cvv=null;state.cvimp=null;state.cvimpp=false;cvSave();state.cvs=CVS.findIndex(x=>x[0]==='p');render();toast('Imported. Check each section, then fix anything the builder flags.');}});
 /* tailoring */
 let CVSKILLW0=null;const CVSKILLWF=()=>CVSKILLW0||(CVSKILLW0=[...new Set(Object.values(KW).flat().map(x=>x.toLowerCase()).concat(['python','c++','java','javascript','sql','power bi','tableau','solidworks','autocad','ansys','abaqus','catia','revit','etabs','sap2000','primavera','ms project','matlab','simulink','labview','plc','scada','hysys','aspen','hazop','p&id','arduino','raspberry pi','iot','cad','cnc','lathe','welding','machining','fabrication','maintenance','inspection','commissioning','instrumentation','control','automation','robotics','drilling','reservoir','production','pipeline','process','safety','hse','quality','iso','lean','six sigma','excel','word','powerpoint','report writing','teamwork','communication','leadership','problem solving','data analysis','surveying','estimation','procurement','logistics','supply chain','energy','solar','power systems','electrical','mechanical','civil','chemical','electronics','embedded','networking','cybersecurity','gis','3d printing','technical drawing','thermodynamics','fluid mechanics']))]);
 const CVSTOP=/^(with|that|this|will|your|have|from|they|been|must|should|which|their|about|into|able|work|team|good|strong|skills|including|students|student|applicants|candidates|year|years|other|more|also|such|well|within|across|apply|applicant|internship|interns?|programme|program|company|nigeria|limited|role|roles|please|only|where|when|what|there|these|those|than|then|them|would|could|while|being|each|every|other|some|must|very|over|under|upon|after|before|during|between|through|currently|minimum|degree|level|good|excellent|ability|knowledge|experience|requirements?|responsibilities|preferred|required|eligible|eligibility|candidate|opportunity|opportunities|training|department|faculty|university|polytechnic|engineering|engineer)$/i;
@@ -2465,14 +2591,34 @@ function applied(){
  <div class="tray" style="border-radius:28px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Company and stage</span><span class="mono" style="color:var(--text-2)">Tap a stage to update it</span></div>${APPS.map(arow).join('')}
  <div class="tray-foot">${ms('lock')}Only you can see this tracker. Companies never see your stages.</div></div></div>
  <div class="col">${nextUp()}</div></div>`);}
+function arowCv(a){cvLoad();if(a.cv)return `<div class="acv">${ms('description')}<span>CV sent: <button class="lnk" data-cvopen="${esc(a.cv.id||'')}">${esc(a.cv.label)}</button></span></div>`;
+ if(!cvHas(CV))return '';return `<div class="acv">${ms('description')}<label class="select f"><select data-cvsent="${esc(a.id)}" aria-label="Which CV did you send to ${esc(a.co)}?"><option value="">Which CV did you send?</option><option value="main">Main CV</option>${CV.ver.map(v=>`<option value="${v.id}">${esc(v.label)}</option>`).join('')}</select>${ms('expand_more','r')}</label></div>`;}
+function nextUpReal(){const A=APPS,D=S.appd||{},now=new Date().toISOString().slice(0,10);
+ const ev=A.flatMap(a=>{const s=state.stage[a.id]||0,d=D[a.id]||{};return s===1&&d.test?[{a,k:'test',d:d.test}]:s===2&&d.interview?[{a,k:'interview',d:d.interview}]:[];}).filter(x=>x.d>=now).sort((x,y)=>x.d<y.d?-1:1);
+ const nod=A.filter(a=>{const s=state.stage[a.id]||0,d=D[a.id]||{};return (s===1&&!d.test)||(s===2&&!d.interview);});
+ const offer=A.find(a=>state.stage[a.id]===3);let card;
+ if(ev.length){const e=ev[0],dt=new Date(e.d+'T12:00:00'),days=Math.round((dt-new Date(now+'T12:00:00'))/864e5),g=typeof guideFor==='function'?guideFor(e.a.co):null;
+  card=`<div class="next gs">${guil(380,300,20,.13)}<span class="mono">Up next · ${days===0?'today':days===1?'tomorrow':'in '+days+' days'}</span><div class="row"><span class="cal"><span class="m">${dt.toLocaleDateString('en-GB',{month:'short'})}</span><b>${dt.getDate()}</b><span class="w">${dt.toLocaleDateString('en-GB',{weekday:'short'})}</span></span><div><h3>${esc(e.a.co)} ${e.k==='test'?'aptitude test':'interview'}</h3><p>${esc(e.a.role)}</p></div></div>
+  ${e.k==='test'?`<a class="btn secondary block" href="#/prep" ${g?`data-guide="${g.id}"`:''}>${ms('quiz')}${g?'Read the test-day guide and practise':'Practise aptitude tests'}</a><a class="btn secondary block" href="#/check">${ms('videocam')}Run the test-day check</a>`:`<a class="btn secondary block" href="#/prep" data-gomock>${ms('mic')}Practise interview questions</a><a class="btn secondary block" href="#/mentors" data-mtab="list">${ms('groups')}Book a mock interview with a mentor</a>`}</div>`;}
+ else if(offer)card=`<div class="next gs">${guil(380,240,16,.13)}<span class="mono">Up next</span><h3>Accept your ${esc(offer.co)} offer</h3><p>Reply within the time they give you and ask HR for your start date and documents.</p></div>`;
+ else card=`<div class="next gs">${guil(380,240,16,.13)}<span class="mono">Up next</span><h3>${nod.length?`Add the date of your ${esc(nod[0].co)} ${(state.stage[nod[0].id]||0)===1?'test':'interview'}`:A.length?'Nothing scheduled':'Track your first application'}</h3><p>${nod.length?'Put it on the card on the left and GetIN counts down to it.':A.length?'Move a company to Test or Interview when they invite you.':'Open an internship and press “I’ve applied” to add it here.'}</p></div>`;
+ cvLoad();const up=upcoming().length,tail=A.filter(a=>a.cv&&a.cv.id).length;
+ const items=[[cvHas(CV),'Built your CV','#/cv',cvHas(CV)?'Done':'CV builder'],[A.length>0&&tail===A.length,'Sent a tailored CV to each company','#/cv',`${tail} of ${A.length}`],[up>0,'Booked a mentor session','#/mentors',up?`${up} upcoming`:'Mentors'],[false,'Practised the aptitude test','#/prep','Prep'],[false,'Prepared 3 STAR stories','#/prep','Prep']];
+ return card+`<div class="box"><h3>Before your tests and interviews</h3><div class="chk">${items.map(([ok,t,h,r])=>`<div><i class="${ok?'ok':''}">${ok?ms('check'):''}</i><a href="${h}">${t}</a><span class="mono plain">${r}</span></div>`).join('')}</div></div>`;}
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.appdate){const [id,k]=t.dataset.appdate.split('|');S.appd=S.appd||{};S.appd[id]={...(S.appd[id]||{}),[k]:t.value||''};store();render();return;}
+ if(t.dataset&&t.dataset.cvsent!==undefined&&t.value){const a=S.apps.find(x=>x.id===t.dataset.cvsent);if(!a)return;cvLoad();const v=CV.ver.find(x=>x.id===t.value);a.cv=v?{id:v.id,label:v.label}:{id:null,label:'Main CV'};store();hydrate();render();}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cvopen]');if(!t)return;cvLoad();const id=t.dataset.cvopen;state.cvv=id&&CV.ver.some(v=>v.id===id)?id:null;state.cvx=false;state.cvs=CVS.findIndex(x=>x[0]==='done');if(id&&!state.cvv)toast('That copy was deleted. Showing your main CV.');location.hash='#/cv';});
 function followDue(a){if(!a.at||(state.stage[a.id]||0)!==0)return 0;const d=Math.floor((Date.now()-Date.parse(a.at))/864e5);return d>=14&&d<=60?d:0;}
 function openFollow(id){state.mtab='kit';state.kj=id;state.klt='follow';location.hash='#/mentors';render();}
 function arow(a){const s=state.stage[a.id],of=s===3;
- const pill=of?'<span class="pill green">Offer</span>':s===2?'<span class="pill amber">Interview · 12 Feb</span>':s===1?`<span class="pill grey">Test${a.dates[1]?' · '+a.dates[1].replace('Sat ',''):''}</span>`:'<span class="pill grey">Waiting to hear</span>';
+ const D=(S.appd||{})[a.id]||{},dl=x=>x?' · '+new Date(x+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+ const pill=a.real?(of?'<span class="pill green">Offer</span>':s===2?`<span class="pill amber">Interview${dl(D.interview)}</span>`:s===1?`<span class="pill grey">Test${dl(D.test)}</span>`:'<span class="pill grey">Waiting to hear</span>'):of?'<span class="pill green">Offer</span>':s===2?'<span class="pill amber">Interview · 12 Feb</span>':s===1?`<span class="pill grey">Test${a.dates[1]?' · '+a.dates[1].replace('Sat ',''):''}</span>`:'<span class="pill grey">Waiting to hear</span>';
  return `<div class="arow ${of?'offer':''}"><div class="hd">${coin(a.coin?{coin:a.coin}:{dot:a.dot})}<div class="t"><b>${a.co}</b><span>${a.role} · ${a.when}</span></div>${pill}</div>
  <div class="track ${of?'of':''}"><span class="fill" style="width:${s*25}%"></span>${ST.map((st,k)=>`<button class="${k<s||of?'d':k===s?'c':''}" data-stage="${a.id}:${k}" aria-label="Move to ${st}"><i>${k<s||of?ms('check'):''}</i>${st}</button>`).join('')}</div>
- ${followDue(a)?`<button class="fup" data-followup="${a.id}">${ms('forward_to_inbox')}<span><b>No reply after ${followDue(a)} days?</b> Send a short, polite follow-up email. GetIN has one ready.</span>${ms('chevron_right')}</button>`:''}${a.id==='chevron'&&s===2?`<a class="mentor" href="#/mentors">${mface(LEAD(),44)}<div><b>Rehearse it with Daniel, ex-NNPC</b><span>45 min video mock interview · Mon 21 Dec, 4:00 pm</span></div>${ms('chevron_right')}</a>`:''}</div>`;}
-function nextUp(){const s=state.stage.chevron;
+ ${a.real&&(s===1||s===2)?`<label class="adate">${ms('calendar_month')}<span>${s===1?'Test date':'Interview date'}</span><input type="date" data-appdate="${a.id}|${s===1?'test':'interview'}" value="${esc(D[s===1?'test':'interview']||'')}"></label>`:''}${a.real?arowCv(a):''}
+ ${followDue(a)?`<button class="fup" data-followup="${a.id}">${ms('forward_to_inbox')}<span><b>No reply after ${followDue(a)} days?</b> Send a short, polite follow-up email. GetIN has one ready.</span>${ms('chevron_right')}</button>`:''}${!a.real&&a.id==='chevron'&&s===2?`<a class="mentor" href="#/mentors">${mface(LEAD(),44)}<div><b>Rehearse it with Daniel, ex-NNPC</b><span>45 min video mock interview · Mon 21 Dec, 4:00 pm</span></div>${ms('chevron_right')}</a>`:''}</div>`;}
+function nextUp(){if(signedIn())return nextUpReal();const s=state.stage.chevron;
  const card=s===2?`<div class="next gs">${guil(380,300,20,.13)}${ros(230,'right:-80px;top:-80px')}<span class="mono">Up next · in 8 weeks</span><div class="row"><span class="cal"><span class="m">Feb</span><b>12</b><span class="w">Fri</span></span><div><h3>Chevron panel interview</h3><p>10:00 am · Lekki, Lagos</p></div></div>
   <a class="btn secondary block" href="#/prep" data-gomock>${ms('mic')}Practise interview questions</a></div>`
   :`<div class="next gs">${guil(380,240,16,.13)}<span class="mono">Up next</span><h3>${s===3?'Accept your Chevron offer':'Nothing scheduled'}</h3><p>${s===3?'Reply within 7 days and ask HR for your start date.':'Move a company to Interview to plan for it here.'}</p></div>`;
@@ -2563,7 +2709,7 @@ function chevronState(on){const c=JOBS.find(x=>x.id==='chevron');if(on){Object.a
 function hydrate(){const on=signedIn();chevronState(on);ME=on&&S.user?{...DEMO_ME,...S.user}:{...DEMO_ME};
  state.pro=!!S.pro&&on;state.saved=new Set(on?S.saved:['shell']);state.bookings=on?[...S.bookings]:[{m:'tunde',s:2}];
  state.course=ME.course;if(state.mk&&state.mk.stage==='setup')state.mk.disc=discOf(ME.course);
- if(on){APPS=S.apps.map(a=>{const j=JOBS.find(x=>x.id===a.id)||{};return {id:a.id,at:a.at,co:j.co||a.co||'Company',coin:j.coin,dot:j.dot||dotFor(a.co||a.id),role:j.role||a.role||'Application',place:j.place,when:'Applied '+a.d,dates:[a.d,'','','']};});state.stage={...S.stage};}
+ if(on){APPS=S.apps.map(a=>{const j=JOBS.find(x=>x.id===a.id)||{};return {id:a.id,at:a.at,co:j.co||a.co||'Company',coin:j.coin,dot:j.dot||dotFor(a.co||a.id),role:j.role||a.role||'Application',place:j.place,when:'Applied '+a.d,dates:[a.d,'','',''],cv:a.cv||null,real:1};});state.stage={...S.stage};}
  else{APPS=SAMPLE_APPS;state.stage={chevron:2,schneider:1,dangote:0};}}
 function persist(){if(!signedIn())return;S.pro=state.pro;S.saved=[...state.saved];S.bookings=state.bookings;S.stage=state.stage;store();}
 const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
@@ -3509,7 +3655,7 @@ const TG_TASKS=[
  ['check','Run the test-day check','Camera, mic, internet and lighting, on the laptop or phone you’d use for a real test.','#/check','videocam'],
  ['apt','Take a practice aptitude test','Any test on Prep. Try a short one first, then a full company-style exam.','#/prep','quiz'],
  ['mock','Try a mock interview','Prep → Mock interview. Answer at least three questions.','#/prep','mic'],
- ['cv','Build your CV','Mentors → CV builder. Fill it in section by section while logged in, then download the PDF. Log in on another phone or laptop: is your CV there?','#/cv','edit_document'],
+ ['cv','Build your CV','Mentors → CV builder. Upload your old CV or start fresh, fill it in section by section while logged in, then download the PDF. Log in on another phone or laptop: is your CV there?','#/cv','edit_document'],
  ['cvtailor','Tailor your CV for an internship','Open any internship → “Tailor my CV for this”. Use the suggestions you agree with, then download that copy.','#/internships','bolt'],
  ['cvmentor','Ask a mentor to review your CV','CV builder → Finish → Book a CV review. Keep “Share my CV” ticked. (You can cancel the session afterwards.)','#/cv','groups'],
  ['match','Play a department match','Rankings → Department match, against a student from another school.','#/match','star'],
@@ -3721,7 +3867,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-alert],[da
  if(!signedIn()){location.hash='#/signup';setTimeout(()=>toast('Create a free account to use this'),80);return;}
  if(t.dataset.alert){const id=t.dataset.alert;S.alerts.includes(id)?S.alerts.splice(S.alerts.indexOf(id),1):S.alerts.push(id);store();refreshJobs();toast(S.alerts.includes(id)?(/^o_/.test(id)?'Alert on. We’ll tell you the day it opens':'Alert on. We’ll tell you when it reopens'):'Alert off');return;}
  if(t.dataset.followup){openFollow(t.dataset.followup);return;}
- if(t.dataset.markapp){const id=t.dataset.markapp;if(S.apps.some(a=>a.id===id)){location.hash='#/applied';return;}{const j=JOBS.find(x=>x.id===id)||{};S.apps.push({id,d:today(),at:new Date().toISOString(),co:(j.co||'').slice(0,80),role:(j.role||'').slice(0,120)});}S.stage[id]=0;logAct('application',id);hydrate();store();refreshJobs();toast('Added to your tracker');}});
+ if(t.dataset.markapp){const id=t.dataset.markapp;if(S.apps.some(a=>a.id===id)){location.hash='#/applied';return;}{const j=JOBS.find(x=>x.id===id)||{};cvLoad();const cvv=CV.ver.find(v=>v.job&&v.job.id===id);S.apps.push({id,d:today(),at:new Date().toISOString(),co:(j.co||'').slice(0,80),role:(j.role||'').slice(0,120),cv:cvv?{id:cvv.id,label:cvv.label}:cvHas(CV)?{id:null,label:'Main CV'}:null});}S.stage[id]=0;logAct('application',id);hydrate();store();refreshJobs();toast('Added to your tracker');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('#pop').classList.remove('open');}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#calc'){document.getElementById('calc')?.scrollIntoView({behavior:'smooth'});return;}render();});
 hydrate();render();ACC.init();loadSurvey();setInterval(loadSurvey,300000);
