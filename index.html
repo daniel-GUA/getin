@@ -929,7 +929,7 @@ html,body{overflow-x:clip}
 .gst-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.gst-list li{background:var(--canvas);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 0 0 1px var(--hair)}.gst-list li.nx{box-shadow:inset 0 0 0 2px var(--ink)}.gst-list li>div{display:flex;flex-direction:column;gap:4px;flex:1}.gst-list li b{font-size:14px}.gst-list li span:not(.gst-ic):not(.gst-done){font-size:13px;color:var(--text-2)}.gst-list li .btn{align-self:flex-start}
 .gst-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--surface)}.gst-list li.ok .gst-ic{background:var(--green,#1E8E5A);color:#fff}.gst-list li.ok .gst-ic svg{fill:#fff}.gst-done{font-size:12px;font-weight:600;color:var(--green,#1E8E5A)}.gst-list li.ok b{color:var(--text-2)}
 @media (max-width:900px){.gst-list{grid-template-columns:1fr 1fr}}@media (max-width:560px){.gst{padding:16px}.gst-list{grid-template-columns:1fr}.gst-list li{flex-direction:row;align-items:center}.gst-list li.nx{flex-wrap:wrap}.gst-list li.nx>div{flex-basis:calc(100% - 44px)}.gst-list li.nx .btn{width:100%;justify-content:center}}
-.agrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.agrid[hidden],.agh[hidden],.acard[hidden],.aguides[hidden],.gchips [hidden],.aempty[hidden]{display:none}
+.dback{display:none!important}.agrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.agrid[hidden],.agh[hidden],.acard[hidden],.aguides[hidden],.gchips [hidden],.aempty[hidden]{display:none}
 .afind{position:sticky;top:0;z-index:5;background:var(--surface);padding:10px 0 8px;margin:-4px 0 -6px;display:flex;flex-direction:column;gap:10px}
 .asrch{display:flex;align-items:center;gap:8px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--hair);padding:0 12px;background:var(--canvas)}.asrch:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}.asrch svg{flex:none;opacity:.6}.asrch input{flex:1;border:0;background:none;font:inherit;font-size:16px;padding:12px 0;min-width:0;color:var(--ink)}.asrch input:focus{outline:none}
 .achips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.achips::-webkit-scrollbar{display:none}.achips .chip{flex:none;white-space:nowrap}
@@ -996,6 +996,7 @@ html,body{overflow-x:clip}
  .panel{margin:0;border-radius:0;box-shadow:none;padding:20px 16px 110px;min-height:100vh;min-width:0}
  .phead{flex-wrap:wrap;gap:12px;align-items:flex-start}.phead h1{font-size:32px}
  .split,.split.r380,.split[style]{grid-template-columns:minmax(0,1fr)!important}
+ .dback{display:inline-flex!important;margin:0 0 10px;scroll-margin-top:12px}#detail{scroll-margin-top:12px}
  .filters{flex-wrap:wrap}.filters .search,.dsearch{width:100%!important}.filters .select{flex:1;min-width:0}
  .lrow .st{width:auto}
  .drow{grid-template-columns:minmax(0,1fr) auto}.drow .area,.drow .ver,.thead{display:none}
@@ -1310,9 +1311,11 @@ function internships(){const open=JOBS.filter(j=>j.status==='open').length;
   <div class="tray-foot">${ms('verified')}Real openings. Always confirm dates on the official site.</div></div>
   <div class="probanner">${guil(800,90,10,.13)}<span class="ic">${ms('apartment')}</span><div class="t"><b>500+ placement companies</b><span>Search by state and course with Pro.</span></div><span class="cstack">${['shell','chevron','siemensenergy','schneider'].map(c=>coin({coin:c},'s32')).join('')}</span><a class="btn secondary" href="#/directory">Open directory</a></div></div>
   <div id="detail">${detail()}</div></div>`);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dback]');if(!b)return;const r=document.querySelector(`[data-job="${state.sel}"]`)||document.getElementById('jlist');if(r)r.scrollIntoView({behavior:'smooth',block:'center'});});
 function jobRows(){const L=visibleJobs();if(!L.length)return `<div class="empty"><b>Nothing here yet</b>${state.filter==='saved'?'Save a role with the bookmark and it shows up here.':'Try a different search.'}</div>`;
  return L.map(j=>`<button class="lrow ${j.id===state.sel?'on':''}" data-job="${j.id}">${coin(j)}<span class="t"><b>${j.co}${j.pro?' <em class="protag">Pro</em>':''}</b><span>${j.role} · ${j.place}</span></span><span class="st">${pillFor(j)}</span>${ms('chevron_right')}</button>`).join('');}
-function detail(){const j=JOBS.find(x=>x.id===state.sel);const saved=state.saved.has(j.id);const locked=j.pro&&!state.pro;
+function detail(){return `<button class="btn secondary sm dback" data-dback>${ms('arrow_upward')}Back to the list</button>`+detailBody();}
+function detailBody(){const j=JOBS.find(x=>x.id===state.sel);const saved=state.saved.has(j.id);const locked=j.pro&&!state.pro;
  const QC=qualChecks(j),ok=QC.filter(c=>c[0]).length;
  const qual=signedIn()?`<div class="qual ${ok<3?'no':''}"><div class="in"><div class="h">${ms(ok===3?'check_circle':'close')}${ok===3?'You qualify':'You may not qualify'}<span class="mono plain">${ok}/3</span></div>${QC.map(c=>`<div class="c">${ms(c[0]?'check':'close')}${c[1]}</div>`).join('')}</div>`
  :`<div class="qual"><div class="in"><div class="h">${ms('school')}Who can apply</div><div class="c">${ms('check')}${j.elig}</div><a class="c" href="#/signup" style="text-decoration:underline">Create an account to check if you qualify</a></div>`;
@@ -3848,7 +3851,7 @@ document.addEventListener('click',e=>{
  if('kcopy' in D){const ta=$('#kitout');navigator.clipboard?.writeText(ta.value).then(()=>toast('Copied'),()=>{ta.select();document.execCommand('copy');toast('Copied')});return;}
  if(t.dataset.toast){toast(t.dataset.toast);return;}
  if(t.dataset.filter){state.filter=t.dataset.filter;refreshJobs();return;}
- if(t.dataset.job){state.sel=t.dataset.job;refreshJobs();return;}
+ if(t.dataset.job){state.sel=t.dataset.job;refreshJobs();if(matchMedia('(max-width:980px)').matches){const d=document.getElementById('detail');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});}return;}
  if(t.dataset.save){const id=t.dataset.save;state.saved.has(id)?state.saved.delete(id):state.saved.add(id);refreshJobs();toast(state.saved.has(id)?(signedIn()&&/^o_/.test(id)?'Saved. We’ll remind you 3 days and 1 day before it closes':'Saved'):'Removed from saved');return;}
  if(t.dataset.tpl!==undefined){if(!state.pro){openCheckout();return;}state.dsel=+t.dataset.tpl;dirRender();setTimeout(()=>$('#email')?.scrollIntoView({behavior:'smooth',block:'nearest'}),50);return;}
  if(t.hasAttribute('data-close')){state.dsel=-1;dirRender();return;}
