@@ -657,8 +657,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .inp .eye:hover{background:var(--subtle)}
 .select.f{height:52px;background:var(--surface)}.select.f select{padding-left:16px;width:100%;font-weight:400}
 .two-c{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.lvl{display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:14px;background:var(--tray);gap:2px}
-.lvl button{height:42px;border-radius:11px;font-weight:500;font-size:14px;color:var(--text-2)}
+.lvl{display:grid;grid-template-columns:repeat(5,1fr);padding:4px;border-radius:14px;background:var(--tray);gap:2px}
+.lvl button{height:42px;border-radius:11px;font-weight:500;font-size:14px;color:var(--text-2)}.select.f select:invalid{color:var(--text-2)}
 .lvl button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06),inset 0 0 0 1px var(--hair)}
 .partner{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:var(--green-tint)}
 .partner .ms{color:var(--green);font-size:22px}
@@ -2708,17 +2708,17 @@ function signin(){return `<div class="auth"><div class="fside"><div class="top">
  <button class="btn primary l block" type="submit">Sign in ${ms('arrow_forward')}</button>
  <p class="flink"><button type="button" data-forgot>Forgot password?</button></p>
  ${LIVE?'':'<p class="demo">Test mode: your account is saved on this device only.</p>'}</form></div>${authAside(false)}</div>`;}
-function signup(){const sel=(id,o,v)=>`<label class="select f"><select id="${id}">${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>${ms('expand_more','r')}</label>`;
+function signup(){const sel=(id,o,v,ph)=>`<label class="select f"><select id="${id}" ${ph?'required':''}>${ph?`<option value="" disabled ${v?'':'selected'}>${ph}</option>`:''}${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>${ms('expand_more','r')}</label>`;
  return `<div class="auth"><div class="fside"><div class="top">${lockup()}<a class="sw" href="#/signin">Already have an account? <b>Sign in</b></a></div>
  <form id="fsu" novalidate><span class="mono">Create your account · 1 minute</span><h1 class="two"><span class="lead">Find the internship.</span><br>Get in.</h1>
  <div class="fld2"><label for="su-n">Full name</label><div class="inp"><input id="su-n" placeholder="Tolu Bakare" autocomplete="name"></div></div>
  <div class="fld2"><label for="su-e">School email</label><div class="inp"><input id="su-e" type="email" placeholder="you@students.unilorin.edu.ng" autocomplete="email"></div></div>
  <div class="fld2"><label for="su-p">Password</label><div class="inp"><input id="su-p" type="password" placeholder="At least 8 characters" autocomplete="new-password"><button type="button" class="eye" data-eye="su-p">Show</button></div></div>
  <div class="fld2"><label>University</label>${sel('su-u',['University of Ilorin (UNILORIN)','University of Lagos (UNILAG)','University of Ibadan (UI)','Obafemi Awolowo University (OAU)','Federal University of Technology, Akure (FUTA)','Other Nigerian university'],'University of Ilorin (UNILORIN)')}</div>
- <div class="two-c"><div class="fld2"><label>Course</label>${sel('su-c',['Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Chemical Engineering','Civil Engineering','Computer Engineering','Biomedical Engineering','Agricultural Engineering'],'Mechanical Engineering')}</div>
- <div class="fld2"><label>Class of degree</label>${sel('su-g',['First Class','Second Class Upper (2:1)','Second Class Lower (2:2)','Third Class / Pass'],'Second Class Upper (2:1)')}</div></div>
- <div class="fld2"><label>Level</label><div class="lvl">${['200L','300L','400L','500L'].map(l=>`<button type="button" class="${state.lvl===l?'on':''}" data-lvl="${l}">${l}</button>`).join('')}</div></div>
- <label class="agree"><input type="checkbox" id="su-a">I agree to the <a href="#/terms" target="_blank">terms</a> and to GetIN using my details as the <a href="#/privacy" target="_blank">privacy notice</a> explains.</label>
+ <div class="two-c"><div class="fld2"><label>Course</label>${sel('su-c',['Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Chemical Engineering','Civil Engineering','Computer Engineering','Biomedical Engineering','Agricultural Engineering'],'','Choose your course')}</div>
+ <div class="fld2"><label>Class of degree</label>${sel('su-g',['First Class','Second Class Upper (2:1)','Second Class Lower (2:2)','Third Class / Pass'],'','Your current class')}</div></div>
+ <div class="fld2"><label id="su-lvl-l">Level</label><div class="lvl" role="radiogroup" aria-labelledby="su-lvl-l">${['100L','200L','300L','400L','500L'].map(l=>`<button type="button" role="radio" aria-checked="${state.sulvl===l}" class="${state.sulvl===l?'on':''}" data-lvl="${l}">${l}</button>`).join('')}</div></div>
+ <label class="agree"><input type="checkbox" id="su-a"><span>I agree to the <a href="#/terms" target="_blank">terms</a> and to GetIN using my details as the <a href="#/privacy" target="_blank">privacy notice</a> explains.</span></label>
  <div class="ferr" id="su-err"></div>
  <button class="btn primary l block" type="submit">Create account ${ms('arrow_forward')}</button>
  ${LIVE?'':'<p class="demo">Test mode: your account is saved on this device only.</p>'}</form></div>${authAside(true)}</div>`;}
@@ -3670,7 +3670,7 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('#fbform')
  $('#sheet').innerHTML=`<div class="hd"><div><span class="mono">Sent</span><h2 class="two" style="margin-top:8px"><span class="lead">Thank you.</span><br>This helps a lot.</h2></div><button class="ib" data-closem aria-label="Close">${ms('close')}</button></div><p style="font-size:15px;color:var(--text-2)">The GetIN team reads every message. Keep going: anything else you notice is useful too.</p>${LIVE?'':'<p class="demo">Demo mode: this wasn’t sent anywhere.</p>'}<button class="btn primary l block" data-closem>Done</button>`;});
 document.addEventListener('input',e=>{if(e.target.id==='fb-m'){const x=$('#fb-err');if(x)x.textContent='';}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-fb]');if(t){e.preventDefault();fbForm(t.dataset.fb||'bug');}});
-function fbPill(){let p=document.getElementById('fbpill');const hide=(state.apt&&['run','psetup'].includes(state.apt.view)&&location.hash.startsWith('#/prep'))||location.hash==='#/admin'||(typeof RC!=='undefined'&&RC.running);
+function fbPill(){let p=document.getElementById('fbpill');const hide=(state.apt&&['run','psetup'].includes(state.apt.view)&&location.hash.startsWith('#/prep'))||location.hash==='#/admin'||(['#/signup','#/signin'].includes(location.hash)&&matchMedia('(max-width:980px)').matches)||(typeof RC!=='undefined'&&RC.running);
  if(!p){p=document.createElement('button');p.id='fbpill';p.className='fbpill';p.dataset.fb='bug';p.innerHTML=`${ms('forum')}<span>Feedback</span>`;p.setAttribute('aria-label','Send feedback');document.body.appendChild(p);}
  p.hidden=!!hide;}
 
@@ -3736,7 +3736,8 @@ const TG_TASKS=[
  ['save','Save an opening and track one','Save an internship you like, then mark one as applied. Check it shows on Applied.','#/internships','bookmark'],
  ['offline','Open GetIN with mobile data off','After one visit, turn off data or Wi-Fi and open GetIN again. Does it still open?','#/','wifi_off'],
  ['bell','Check your notifications','Tap the bell next to your name. Did anything arrive?','#/','notifications']];
-const WHATS_NEW=[['23 Dec','Mentor profiles now use sample names and initials while we set up real mentor accounts.','#/mentors'],
+const WHATS_NEW=[['23 Dec','Sign-up now asks you to choose your course, class and level instead of pre-filling them, so your matches are right. 100L students can sign up too.','#/signup'],
+ ['23 Dec','Mentor profiles now use sample names and initials while we set up real mentor accounts.','#/mentors'],
  ['23 Dec','Internships now show a “New” badge for a week and “days left” when a deadline is close. New filters: “New this week” and “Closing in 14 days”. Press / to search on a laptop.','#/internships'],
  ['23 Dec','On a phone, tapping an internship now opens its details, with a “Back to the list” button.','#/internships'],
  ['23 Dec','Prep has a search box and filters. Type a company like “Chevron” or a test type like “verbal”.','#/prep'],
@@ -3946,7 +3947,7 @@ document.addEventListener('click',e=>{
  if(d.cancel!==undefined){const b=state.bookings.splice(+d.cancel,1)[0];render();const m=allMentors().find(x=>x.key===b.m);toast(`Cancelled your session${m?' with '+m.n.split(' ')[0]:''}`);return;}
  if(d.stage){const [id,k]=d.stage.split(':');state.stage[id]=+k;render();if(+k===3)toast(`Offer from ${APPS.find(a=>a.id===id).co}. Well done.`);return;}
  if(d.eye){const i=document.getElementById(d.eye);i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'Show':'Hide';return;}
- if(d.lvl){state.lvl=d.lvl;document.querySelectorAll('[data-lvl]').forEach(b=>b.classList.toggle('on',b.dataset.lvl===d.lvl));return;}
+ if(d.lvl){state.lvl=d.lvl;state.sulvl=d.lvl;document.querySelectorAll('[data-lvl]').forEach(b=>{const on=b.dataset.lvl===d.lvl;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});const er=$('#su-err');if(er&&/level/i.test(er.textContent))er.textContent='';return;}
  if('forgot' in d){const v=$('#si-e').value.trim();if(!v.includes('@')){$('#si-err').textContent='Enter your email first, then tap Forgot password.';return;}ACC.reset(v).then(()=>toast('Reset link sent to '+v),er=>$('#si-err').textContent=errMsg(er));return;}
 });
 document.addEventListener('input',e=>{if(e.target.id==='ans'){const M=state.mk;M.ans=e.target.value;const w=wc(M.ans);$('#wc').textContent=`${w} words · aim for ${IDEAL[(M.qs[M.i]==='custom'?'star':MKQ[M.qs[M.i]].t)].join('–')}`;const b=document.querySelector('[data-mfb]');if(b)b.disabled=w<5;}
@@ -3964,8 +3965,11 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(n.split(/\s+/).length<2)return bad('su-n','Add your first and last name.','#su-err');
   if(!em.includes('@'))return bad('su-e','Enter a valid email, ideally your school one.','#su-err');
   if(pw.length<8)return bad('su-p','Use at least 8 characters.','#su-err');
+  if(!$('#su-c').value){$('#su-err').textContent='Choose your course so we can match you with internships.';$('#su-c').focus();return;}
+  if(!$('#su-g').value){$('#su-err').textContent='Choose your current class of degree. Some internships ask for a 2:1 or higher.';$('#su-g').focus();return;}
+  if(!state.sulvl){$('#su-err').textContent='Pick your level.';return;}
   if(!$('#su-a').checked){$('#su-err').textContent='Tick the box so we can match you with internships.';return;}
-  const sc=$('#su-u').value.replace(/ \(.*\)/,'');const user={name:n,level:state.lvl,course:$('#su-c').value,grade:$('#su-g').value,school:sc};
+  const sc=$('#su-u').value.replace(/ \(.*\)/,'');const user={name:n,level:state.sulvl,course:$('#su-c').value,grade:$('#su-g').value,school:sc};
   busy(true);ACC.signUp(em,pw,user).then(r=>{if(r&&r.confirm){location.hash='#/signin';render();setTimeout(()=>{$('#si-e').value=em;$('#si-err').innerHTML=`<span style="color:var(--green)">Almost done: we sent a confirmation link to <b>${esc(em)}</b>. Open it, then log in here.</span>`;},60);return;}hydrate();location.hash='#/internships';render();const k=JOBS.filter(j=>j.status==='open'&&qualifies(j)).length;setTimeout(()=>toast(`Welcome, ${n.split(' ')[0]}. ${k} open internship${k===1?'':'s'} fit you.`),60);},er=>{busy(false);$('#su-err').textContent=errMsg(er);});}
 });
 document.addEventListener('click',e=>{const t=e.target.closest('[data-alert],[data-markapp],[data-followup]');if(!t)return;
