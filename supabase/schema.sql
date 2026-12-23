@@ -1628,8 +1628,8 @@ create index if not exists openings_link_checked_idx on public.openings (link_ch
 create or replace function public.openings_keep_feed_alive()
 returns trigger language plpgsql set search_path = public as $$
 begin
-  if new.source = 'feed' and new.gone_at is not null and old.gone_at is null
-     and coalesce((select ats from companies where id = new.company_id), '') <> 'feed' then
+  -- feeds only list their newest posts: dropping out of one is not closing
+  if new.source = 'feed' and new.gone_at is not null and old.gone_at is null then
     new.gone_at := null;
   end if;
   return new;
