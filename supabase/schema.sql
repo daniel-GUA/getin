@@ -1622,3 +1622,19 @@ create index if not exists openings_link_checked_idx on public.openings (link_ch
 -- activity kind 'cv_built': 20 points once, only if a CV is saved to the account.
 -- ai_usage + ai_take(p_limit): daily cap for the cv-tailor edge function (5 a day).
 -- Edge function cv-tailor (supabase/cv-tailor/index.ts) needs the ANTHROPIC_API_KEY secret; without it the site uses its keyword matcher.
+
+-- 2026-12-23: an opening found on an opportunity site (source 'feed') and filed under a company
+-- is not on that company's own careers page, so a careers-page check must not mark it gone.
+create or replace function public.openings_keep_feed_alive()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.source = 'feed' and new.gone_at is not null and old.gone_at is null
+     and coalesce((select ats from companies where id = new.company_id), '') <> 'feed' then
+    new.gone_at := null;
+  end if;
+  return new;
+end $$;
+drop trigger if exists openings_keep_feed_alive on public.openings;
+create trigger openings_keep_feed_alive before update of gone_at on public.openings
+  for each row execute function public.openings_keep_feed_alive();
+revoke all on function public.openings_keep_feed_alive() from public, anon, authenticated;
