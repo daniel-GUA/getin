@@ -1638,3 +1638,8 @@ drop trigger if exists openings_keep_feed_alive on public.openings;
 create trigger openings_keep_feed_alive before update of gone_at on public.openings
   for each row execute function public.openings_keep_feed_alive();
 revoke all on function public.openings_keep_feed_alive() from public, anon, authenticated;
+
+-- curated_listing_reopen_alerts (23 Dec 2026): listing_state(job_id pk, co, role, status open|closed, label, updated_at),
+-- RLS on, no API access. Trigger listing_reopened: when a curated listing goes closed -> open, every profile whose
+-- data.alerts contains that job_id gets a 'reopened' notification. Keep it in sync with index.html by running
+-- tools/sync_listings.py and pasting its SQL into the SQL editor after changing a curated listing.
