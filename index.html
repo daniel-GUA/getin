@@ -3075,7 +3075,7 @@ const TG_TASKS=[
 function tgDone(){try{return JSON.parse(localStorage.getItem('getin-tg')||'{}');}catch(e){return {};}}
 function tgSet(k,v){const d=tgDone();d[k]=v;try{localStorage.setItem('getin-tg',JSON.stringify(d));}catch(e){}}
 function testingPage(){const D=tgDone(),n=TG_TASKS.filter(([k])=>D[k]).length;
- return shell('Home',`<div class="phead"><div><span class="mono">Student testers · ${n} of ${TG_TASKS.length} done</span><h1 class="two"><span class="lead">Help us test GetIN</span><br>before launch.</h1></div><button class="btn primary" data-fb="bug">${ms('forum')}Send feedback</button></div>
+ return shell('',`<div class="phead"><div><span class="mono">Student testers · ${n} of ${TG_TASKS.length} done</span><h1 class="two"><span class="lead">Help us test GetIN</span><br>before launch.</h1></div><button class="btn primary" data-fb="bug">${ms('forum')}Send feedback</button></div>
  <div class="split r380"><div class="col" style="gap:14px">
  <div class="box"><h3>Thank you for testing</h3><p style="font-size:14px;color:var(--text-2)">This is a test version of GetIN. Try the tasks below over the next week, on the phone or laptop you normally use. Whenever something breaks, confuses you or could be better, press <b>Feedback</b> (bottom right of every page) and tell us. Short messages are fine.</p>
  <p style="font-size:14px;color:var(--text-2);margin-top:8px">Pro is free while you test: on the payment screen, press Pay. No money is taken.</p></div>
