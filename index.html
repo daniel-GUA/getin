@@ -987,7 +987,7 @@ function topnav(active){
  const L=[['Internships','#/internships'],['Directory','#/directory'],['Prep','#/prep'],['Mentors','#/mentors'],['Universities','#/universities']];
  return `<nav class="topnav">${lockup()}<div class="links">${L.map(([l,h])=>`<a href="${h}" class="${l===active?'on':''}">${l}</a>`).join('')}</div>
  <div class="navr">${signedIn()?`<a class="btn primary" href="#/internships">Open GetIN ${ms('arrow_forward')}</a>`:`<a class="btn ghost" href="#/signin">Log in</a><a class="btn primary" href="#/signup">Get started</a>`}</div></nav>`;}
-const foot=()=>`<footer class="foot"><div class="l">${lockup()}<span>© 2026 GetIN · Putting you on, every step of the way.</span></div><div class="fl"><a href="#/share">Interned before? Share your experience</a><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a><a href="#/admin">GetIN team</a><span class="mono">Listings checked 20 Dec 2026</span></div></footer>`;
+const foot=()=>`<footer class="foot"><div class="l">${lockup()}<span>© 2026 GetIN · Putting you on, every step of the way.</span></div><div class="fl"><a href="#/share">Interned before? Share your experience</a><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a><a href="#/admin">GetIN team</a><span class="mono">Listings checked ${CHECKED_AT?fmtD(CHECKED_AT):'every few hours'}</span></div></footer>`;
 
 /* Survey figures, read live from the Google Sheet (answer columns only, no emails) */
 let SV={n:67,never:82,conn:71,rate:'2.75'};
@@ -1113,7 +1113,7 @@ function visibleJobs(){const q=state.q.trim().toLowerCase();return JOBS.filter(j
  if(q&&!(j.co+' '+j.role+' '+j.place).toLowerCase().includes(q))return false;return true;});}
 function internships(){const open=JOBS.filter(j=>j.status==='open').length;
  const F=[['all','All',JOBS.length],['open','Open now',open],['qualify','I qualify',signedIn()?JOBS.filter(qualifies).length:JOBS.length],['saved','Saved',state.saved.size],['paid','Paid',JOBS.filter(j=>j.paid).length]];
- return shell('Internships',`<div class="phead"><div><span class="mono">Internships · ${LIVE_N?`${LIVE_N} found by GetIN · checked ${fmtD(LIVE_CHECKED||Date.now())}`:'checked 20 Dec 2026'}</span><h1 class="two"><span class="lead">${signedIn()?JOBS.filter(qualifies).length+' internships fit you,':JOBS.length+' internships,'}</span><br>${open} open now.</h1></div>
+ return shell('Internships',`<div class="phead"><div><span class="mono">Internships · ${LIVE_N?`${LIVE_N} found by GetIN · checked ${fmtD(CHECKED_AT||LIVE_CHECKED||Date.now())}`:CHECKED_AT?'checked '+fmtD(CHECKED_AT):'checked every few hours'}</span><h1 class="two"><span class="lead">${signedIn()?JOBS.filter(qualifies).length+' internships fit you,':JOBS.length+' internships,'}</span><br>${open} open now.</h1></div>
  <div style="display:flex;gap:8px;align-items:center"><label class="search" style="width:320px">${ms('search')}<input id="q" placeholder="Search companies or roles" value="${esc(state.q)}"><span class="kbd">⌘K</span></label>${WA_CHANNEL?`<a class="btn secondary wabtn" href="${WA_CHANNEL}" target="_blank" rel="noopener">${ms('notifications')}Alerts on WhatsApp</a>`:(LIVE&&AU?ntBell('ib'):`<button class="ib" data-toast="You’re all caught up">${ms('notifications')}</button>`)}</div></div>
  <div class="chips">${F.map(([k,l,n])=>`<button class="chip ${state.filter===k?'on':''}" data-filter="${k}">${l}<sup>${n}</sup></button>`).join('')}</div>
  <div class="split"><div><div class="tray" style="border-radius:26px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Company and role</span><span class="mono" style="color:var(--text-2)">Status</span></div>
@@ -2130,7 +2130,7 @@ const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'shor
 /* ---------------- Live openings from the career-page checker ---------------- */
 const ALL_COURSES=['Mechanical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering','Chemical Engineering','Civil Engineering','Computer Engineering','Biomedical Engineering','Agricultural Engineering'];
 const KIND_L={siwes:'SIWES',internship:'Internship',graduate:'Graduate programme',programme:'Programme'};
-let LIVE_N=0,LIVE_LOADED=false,LIVE_CHECKED=null;
+let LIVE_N=0,LIVE_LOADED=false,LIVE_CHECKED=null,CHECKED_AT=null;
 const dotFor=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return ['#0B5394','#7B2CBF','#0B6E4F','#B45309','#1F4E99','#9D174D','#0F766E','#4338CA'][h%8];};
 const cgClass=x=>x==null?0:x>=4.5?3:x>=3.5?2:x>=2.4?1:0;
 const fmtD=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
@@ -2143,6 +2143,7 @@ function liveJob(o){const co=o.company||{},lv=(o.levels||[]).map(Number).filter(
   note:[soon?`Applications open on ${fmtLong(o.opens)}${o.closes?' and close on '+fmtLong(o.closes):''}.`:o.notes||`Found on ${co.name||'the company'}’s careers page and checked by GetIN.`,'Always confirm on the official site'],how:'On the company’s site',
   steps:[...(o.opens||o.closes?[`Dates: ${o.opens?'opens '+fmtLong(o.opens):''}${o.opens&&o.closes?', ':''}${o.closes?'closes '+fmtLong(o.closes):''}`]:[]),'Read the full advert on the company’s site','Get your CV and SIWES or department letter ready',o.closes?'Apply before the closing date':'Apply early: there’s no closing date'],cta:['Apply on '+(co.domain||'the company site'),'north_east'],checked:o.last_seen};}
 async function loadLiveJobs(){if(LIVE_LOADED||!LIVE)return;if(!sb){setTimeout(loadLiveJobs,600);return;}LIVE_LOADED=true;if(AU)admIsAdmin().then(ok=>{if(ok&&document.querySelector('.pop'))render();});
+ sb.rpc('listings_checked_at').then(({data})=>{if(data){CHECKED_AT=data;const h=location.hash||'#/';if(h==='#/'||h.startsWith('#/internships'))render();}},()=>{});
  try{const {data,error}=await sb.from('openings').select('id,title,url,location,status,last_seen,courses,levels,min_cgpa,opens,closes,paid,kind,notes,company:companies(name,domain)').in('status',['approved','closed']).order('first_seen',{ascending:false}).limit(300);
   if(error||!data)return;const have=new Set(JOBS.map(j=>j.url));const add=data.filter(o=>!have.has(o.url)).map(liveJob);
   JOBS.unshift(...add);LIVE_N=add.length;LIVE_CHECKED=data.reduce((m,o)=>o.last_seen>m?o.last_seen:m,'')||null;
