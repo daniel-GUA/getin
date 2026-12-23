@@ -1321,7 +1321,7 @@ function internships(){const open=JOBS.filter(j=>j.status==='open').length;
   <div class="list" id="jlist">${jobRows()}</div>
   <details class="tray-foot srcs"><summary>${ms('verified')}<span>Real openings, checked every few hours. <u>Where these come from</u></span></summary>
   <div class="srcl"><p><b>Company careers pages.</b> GetIN checks over 1,000 company careers pages, including oil and gas, power, manufacturing and engineering firms in Nigeria.</p>
-  <p><b>Nigerian opportunity sites.</b> Opportunities for Africans, Dixcover Hub, ICAN Student, JobNow, MSME Africa and After School Africa.</p>
+  <p><b>Nigerian opportunity sites.</b> Opportunities for Africans, Dixcover Hub, ICAN Student, JobNow and MSME Africa.</p>
   <p><b>People.</b> Past interns and SIWES offices send in openings through <a href="#/share">Share an internship</a>.</p>
   <p>A person at GetIN reads each one before it appears here, and marks it closed when applications close. Dates and rules can still change, so always confirm on the company’s own page.</p></div></details></div>
   <div class="probanner">${guil(800,90,10,.13)}<span class="ic">${ms('apartment')}</span><div class="t"><b>500+ placement companies</b><span>Search by state and course with Pro.</span></div><span class="cstack">${['shell','chevron','siemensenergy','schneider'].map(c=>coin({coin:c},'s32')).join('')}</span><a class="btn secondary" href="#/directory">Open directory</a></div></div>
@@ -3740,7 +3740,7 @@ const TG_TASKS=[
  ['save','Save an opening and track one','Save an internship you like, then mark one as applied. Check it shows on Applied.','#/internships','bookmark'],
  ['offline','Open GetIN with mobile data off','After one visit, turn off data or Wi-Fi and open GetIN again. Does it still open?','#/','wifi_off'],
  ['bell','Check your notifications','Tap the bell next to your name. Did anything arrive?','#/','notifications']];
-const WHATS_NEW=[['23 Dec','GetIN now also checks JobNow, MSME Africa and After School Africa for openings. Tap “Where these come from” under the internship list to see every source.','#/internships'],
+const WHATS_NEW=[['23 Dec','GetIN now also checks JobNow and MSME Africa for openings. Tap “Where these come from” under the internship list to see every source.','#/internships'],
  ['23 Dec','Sign-up now asks you to choose your course, class and level instead of pre-filling them, so your matches are right. 100L students can sign up too.','#/signup'],
  ['23 Dec','Mentor profiles now use sample names and initials while we set up real mentor accounts.','#/mentors'],
  ['23 Dec','Internships now show a “New” badge for a week and “days left” when a deadline is close. New filters: “New this week” and “Closing in 14 days”. Press / to search on a laptop.','#/internships'],
