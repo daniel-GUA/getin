@@ -1735,7 +1735,7 @@ function aRight(q,v){if(v===undefined||v===null)return false;if(q.t==='se')retur
 AKIND.match={n:'Department match',cat:'Full',q:12,min:12,hide:1,secs:[['Numerical','num',3],['Verbal','verb',3],['Abstract','abs',3],['Technical','mech',3]],d:'12 questions in 12 minutes: numerical, verbal, abstract and technical. Your opponent gets exactly the same questions.',tip:'About a minute a question. Ties go to whoever finished faster.'};
 function seeded(seed,fn){let a=seed>>>0;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};const keep=Math.random;Math.random=rnd;try{return fn();}finally{Math.random=keep;}}
 /*QBANK-END*/
-const QBANK_V='e87c3215d03d';
+const QBANK_V='f985f84a91bc';
 state.apt=state.apt||{view:'home'};
 const aFoot=`<div class="tray-foot">${ms('verified')}Written by GetIN in the formats common in Nigerian graduate and internship tests. Not copied from any company’s test or prep book.</div>`;
 function aBest(k){const h=(S.apt||state.aptH||{})[k];return h||null;}
@@ -3745,7 +3745,8 @@ const TG_TASKS=[
  ['save','Save an opening and track one','Save an internship you like, then mark one as applied. Check it shows on Applied.','#/internships','bookmark'],
  ['offline','Open GetIN with mobile data off','After one visit, turn off data or Wi-Fi and open GetIN again. Does it still open?','#/','wifi_off'],
  ['bell','Check your notifications','Tap the bell next to your name. Did anything arrive?','#/','notifications']];
-const WHATS_NEW=[['23 Dec','Mock interviews for four more companies: Egbin, Seplat, NNPC and Nestlé, with 13 new questions based on what candidates report (the Rankine cycle, boilers, separators, gas flaring, OEE, stop-work situations and more).','#/prep'],
+const WHATS_NEW=[['23 Dec','More variety in the Chevron-style test: two new kinds of table (output against target, courier charges) and four new verbal passages, so retakes repeat less.','#/prep'],
+ ['23 Dec','Mock interviews for four more companies: Egbin, Seplat, NNPC and Nestlé, with 13 new questions based on what candidates report (the Rankine cycle, boilers, separators, gas flaring, OEE, stop-work situations and more).','#/prep'],
  ['23 Dec','GetIN now also checks JobNow and MSME Africa for openings. Tap “Where these come from” under the internship list to see every source.','#/internships'],
  ['23 Dec','Sign-up now asks you to choose your course, class and level instead of pre-filling them, so your matches are right. 100L students can sign up too.','#/signup'],
  ['23 Dec','Mentor profiles now use sample names and initials while we set up real mentor accounts.','#/mentors'],
@@ -3825,7 +3826,7 @@ function guidesBlock(){const sel=TESTDAY.find(g=>g.id===state.guide),gs=TESTDAY.
 document.addEventListener('click',e=>{const t=e.target.closest('[data-guide]');if(!t)return;state.guide=t.dataset.guide||null;if(location.hash!=='#/prep'){state.prepTab='test';state.apt={view:'home'};location.hash='#/prep';setTimeout(()=>{const el=document.getElementById('g-'+state.guide);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},250);return;}rerenderPrep();setTimeout(()=>{const el=document.getElementById(state.guide?'g-'+state.guide:'guides');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},50);});
 const tguide=j=>{const g=guideFor(j.co);return g?`<button class="tguide" data-guide="${g.id}">${ms('quiz')}<span><b>${esc(j.co)}’s test: ${esc(g.fmt)}</b>${esc(g.where)} · run by ${esc(g.run)}. See the test-day guide and practise.</span>${ms('chevron_right')}</button>`:'';};
 
-const PREP_SRC='assets/prep-fb60cadb8e.js';let PREPP=null;
+const PREP_SRC='assets/prep-0c4ae8a34e.js';let PREPP=null;
 function loadPrep(){if(window.PREP_OK)return Promise.resolve();return PREPP||(PREPP=new Promise((ok,ko)=>{const t=document.createElement('script');t.src=PREP_SRC;t.async=true;t.onload=()=>window.PREP_OK?ok():(PREPP=null,ko());t.onerror=()=>{PREPP=null;t.remove();ko();};document.head.appendChild(t);}));}
 addEventListener('load',()=>setTimeout(()=>loadPrep().catch(()=>{}),2500));
 function render(){persist();if(AU)logVisit();const r=location.hash.replace('#','')||'/';document.title=({'/internships':'Internships','/directory':'Company directory','/universities':'For universities','/prep':'Prep','/mentors':'Mentors','/cv':'CV builder','/applied':'My applications','/signin':'Log in','/signup':'Create an account','/privacy':'Privacy notice','/share':'Share your internship','/admin':'Review openings',[r.startsWith('/cert/')?r:'-']:'Certificate','/rankings':'Rankings','/match':'Department match','/exinterns':'Practise with ex-interns','/requests':'Mock interview requests','/profile':'Your profile','/mentor':'Mentor dashboard','/check':'Test-day check','/testing':'Testing GetIN',[r.startsWith('/u/')?r:'--']:'Student profile','/terms':'Terms of use'}[r]||'Paid internships for Nigerian students')+' · GetIN';window.scrollTo(0,0);$('#pop').classList.remove('open');$('#scrim').classList.remove('open');
