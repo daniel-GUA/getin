@@ -1611,3 +1611,14 @@ create index if not exists openings_link_checked_idx on public.openings (link_ch
 -- Applications stored in profiles.data.apps now carry at (ISO time), co and role.
 
 -- admin_pilot_stats(p_school text) (22 Dec 2026): admin-only aggregate counts for university pilot reports; no personal data returned.
+
+-- ===== CV builder: saved to the account, mentor reviews, AI tailoring (migrations cv_builder_account_review_ai, cv_functions_logged_in_only) =====
+-- cvs(user_id pk, data jsonb, updated_at): each student's CV (main + tailored copies in data.ver). RLS: own row only.
+-- session_requests.cv / cv_review / cv_reviewed_at: a snapshot of the CV shared with one booked session, and the mentor's notes.
+-- share_cv(p_id, p_cv): student shares a CV with their own requested/confirmed session; notifies the mentor (or admins for founding mentors).
+-- session_cv(p_id): the student, the session's mentor, or an admin (founding mentors) reads the shared CV and notes.
+-- save_cv_review(p_id, p_review): the mentor (or admin) saves notes per section; notifies the student.
+-- my_cv_reviews(): the student's latest notes.  session_json() now includes cv/reviewed flags.
+-- activity kind 'cv_built': 20 points once, only if a CV is saved to the account.
+-- ai_usage + ai_take(p_limit): daily cap for the cv-tailor edge function (5 a day).
+-- Edge function cv-tailor (supabase/cv-tailor/index.ts) needs the ANTHROPIC_API_KEY secret; without it the site uses its keyword matcher.
