@@ -2052,7 +2052,7 @@ function signin(){return `<div class="auth"><div class="fside"><div class="top">
  <div class="ferr" id="si-err"></div>
  <button class="btn primary l block" type="submit">Sign in ${ms('arrow_forward')}</button>
  <p class="flink"><button type="button" data-forgot>Forgot password?</button></p>
- ${LIVE?'<p class="demo">We’ll send you an email to confirm your address.</p>':'<p class="demo">Test mode: your account is saved on this device only.</p>'}</form></div>${authAside(false)}</div>`;}
+ ${LIVE?'':'<p class="demo">Test mode: your account is saved on this device only.</p>'}</form></div>${authAside(false)}</div>`;}
 function signup(){const sel=(id,o,v)=>`<label class="select f"><select id="${id}">${o.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>${ms('expand_more','r')}</label>`;
  return `<div class="auth"><div class="fside"><div class="top">${lockup()}<a class="sw" href="#/signin">Already have an account? <b>Sign in</b></a></div>
  <form id="fsu" novalidate><span class="mono">Create your account · 1 minute</span><h1 class="two"><span class="lead">Find the internship.</span><br>Get in.</h1>
@@ -2066,7 +2066,7 @@ function signup(){const sel=(id,o,v)=>`<label class="select f"><select id="${id}
  <label class="agree"><input type="checkbox" id="su-a">I agree to the <a href="#/terms" target="_blank">terms</a> and to GetIN using my details as the <a href="#/privacy" target="_blank">privacy notice</a> explains.</label>
  <div class="ferr" id="su-err"></div>
  <button class="btn primary l block" type="submit">Create account ${ms('arrow_forward')}</button>
- ${LIVE?'<p class="demo">We’ll send you an email to confirm your address.</p>':'<p class="demo">Test mode: your account is saved on this device only.</p>'}</form></div>${authAside(true)}</div>`;}
+ ${LIVE?'':'<p class="demo">Test mode: your account is saved on this device only.</p>'}</form></div>${authAside(true)}</div>`;}
 
 function checkout(){const M=[['Card','credit_card','Visa, Mastercard or Verve','sky'],['Bank transfer','account_balance','From any Nigerian bank app','apricot'],['USSD','dialpad','*737#, *894# and others','lilac']];
  if(state.paid)return `<div class="paid"><span class="stamp">${ros(160,'left:-20px;top:-20px',.25)}${ms('check')}</span><h2 class="two"><span class="lead">You’re on Pro.</span><br>Go get in.</h2><p>Past questions, mentors, mock interviews and all 505 companies are unlocked until 31 Jul 2027.</p>
