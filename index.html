@@ -2295,7 +2295,8 @@ function cvKeywords(ad){const L=ad.toLowerCase(),out=new Set();
  CVSKILLWF().forEach(w=>{const re=new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)','i');if(re.test(L))out.add(w);});
  (ad.match(/\b[A-Z][A-Za-z0-9+#&/.-]*[A-Z0-9+#][A-Za-z0-9+#]*\b|\b[A-Z]{2,}[a-z]*\b/g)||[]).forEach(w=>{const x=w.toLowerCase().replace(/[.]+$/,'');if(x.length>=2&&!CVSTOP.test(x)&&!/^(i|ii|iii|nysc|siwes|it|cv|pdf|cgpa|hnd|ond|bsc|beng|msc|uk|usa|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)$/.test(x))out.add(x);});
  return [...out].slice(0,30);}
-function cvJobAdvert(j){if(!j)return '';return [`${j.role} at ${j.co} (${j.place})`,`Who can apply: ${j.elig}`,(j.checks||[]).length?`Checks: ${j.checks.join('; ')}`:'',(j.note||[])[0]||'',`How to apply: ${(j.steps||[]).join('; ')}`,`Tags: ${(j.tags||[]).join(', ')}`].filter(Boolean).join('\n');}
+const unent=x=>String(x||'').replace(/&amp;/g,'&');
+function cvJobAdvert(j){if(!j)return '';return [`${unent(j.role)} at ${unent(j.co)} (${unent(j.place)})`,`Who can apply: ${j.elig}`,(j.checks||[]).length?`Checks: ${j.checks.join('; ')}`:'',(j.note||[])[0]||'',`How to apply: ${(j.steps||[]).join('; ')}`,`Tags: ${(j.tags||[]).join(', ')}`].filter(Boolean).join('\n');}
 function cvTailorLocal(C,ad,j){const kw=cvKeywords(ad),txt=cvText(C).toLowerCase(),hit=kw.filter(k=>txt.includes(k)),miss=kw.filter(k=>!txt.includes(k));
  const has=s=>kw.filter(k=>s.toLowerCase().includes(k)).length,sug={};
  const sortList=v=>{const a=(v||'').split(',').map(x=>x.trim()).filter(Boolean);const b=[...a].map((x,i)=>[x,i]).sort((p,q)=>(has(q[0])>0)-(has(p[0])>0)||p[1]-q[1]).map(x=>x[0]);return b.join(', ')!==a.join(', ')?b.join(', '):null;};
@@ -2303,16 +2304,16 @@ function cvTailorLocal(C,ad,j){const kw=cvKeywords(ad),txt=cvText(C).toLowerCase
  sug.order=[];['exp','proj','lead'].forEach(sec=>C[sec].forEach((e,i)=>{const L=CVLINES(e.b);if(L.length<2)return;const s=L.map((l,k)=>[l,k]).sort((p,q)=>has(q[0])-has(p[0])||p[1]-q[1]).map(x=>x[0]);if(s.join('\n')!==L.join('\n'))sug.order.push({sec,i,b:s.join('\n'),title:e.role||e.name||''});}));
  const ed=C.edu.find(e=>(e.school||'').trim())||{},top=hit.filter(k=>(C.sk.tech+','+C.sk.sw).toLowerCase().includes(k)).slice(0,2);
  const nice=k=>((C.sk.tech+', '+C.sk.sw).split(',').map(x=>x.trim()).find(x=>x.toLowerCase()===k)||k);
- if(ed.degree||ed.school){const role=j?`the ${j.role} at ${j.co}`:'this role';sug.summary=`${ed.degree?ed.degree+' student':'Engineering student'}${ed.school?' at '+ed.school:''}${ed.grade?' ('+ed.grade+')':''}${top.length?', skilled in '+top.map(nice).join(' and '):''}. Applying for ${role}.`;}
+ if(ed.degree||ed.school){const role=j?`the ${unent(j.role)} at ${unent(j.co)}`:'this role';sug.summary=`${ed.degree?ed.degree+' student':'Engineering student'}${ed.school?' at '+ed.school:''}${ed.grade?' ('+ed.grade+')':''}${top.length?', skilled in '+top.map(nice).join(' and '):''}. Applying for ${role}.`;}
  return {kw,hit,miss,score:kw.length?Math.round(100*hit.length/kw.length):null,sug};}
 function cvVer(){return state.cvtr&&CV.ver.find(v=>v.id===state.cvtr.vid);}
 async function cvTailorRun(btn){cvLoad();const C=CV;
  if(!cvHas(C)||!(C.exp.length||C.proj.length||(C.sk.tech||'').trim()||(C.sk.sw||'').trim())){toast('Fill in your experience, projects or skills first');return;}
  const ad=($('#cvtad')?.value||'').trim(),jid=$('#cvtj')?.value||'',j=JOBS.find(x=>x.id===jid);state.cvtad=ad;state.cvtj=jid;
  if(ad.length<40){toast('Paste the advert, or pick an internship');return;}
- const first=(ad.split('\n')[0]||'').trim().slice(0,40),label=j?`For ${j.co}`:`For ${first||'an application'}`;
+ const first=(ad.split('\n')[0]||'').trim().slice(0,40),label=j?`For ${unent(j.co)}`:`For ${first||'an application'}`;
  const old=CV.ver.find(v=>j?(v.job&&v.job.id===j.id):v.label===label),base=old?old.data:C;
- const role=j?`${j.role} at ${j.co}`:'',loc=cvTailorLocal(base,ad,j);let ai=null,note='';
+ const role=j?`${unent(j.role)} at ${unent(j.co)}`:'',loc=cvTailorLocal(base,ad,j);let ai=null,note='';
  if(btn){btn.disabled=true;btn.innerHTML=`${ms('refresh')}Tailoring…`;}
  if(live()){try{const {data,error}=await sb.functions.invoke('cv-tailor',{body:{cv:(({p,refs,...r})=>r)(cvShare(base)),advert:ad,role}});
    if(data&&data.error==='not_configured')note='AI suggestions aren’t switched on yet, so these come from GetIN’s keyword matcher.';
@@ -2320,7 +2321,7 @@ async function cvTailorRun(btn){cvLoad();const C=CV;
    else if(error){let m='';try{const b=await error.context?.json?.();m=b&&(b.message||b.error)||'';}catch(e){}note=(m||'The AI couldn’t be reached.')+' These come from GetIN’s keyword matcher instead.';}
    else if(data&&data.ai)ai=data;}catch(e){note='The AI couldn’t be reached. These come from GetIN’s keyword matcher instead.';}}
  else note='Log in to get AI suggestions. These come from GetIN’s keyword matcher.';
- let id;if(old){id=old.id;old.at=Date.now();CV.ver=[old,...CV.ver.filter(v=>v!==old)];}else{id='v'+Date.now().toString(36);CV.ver.unshift({id,label,job:j?{id:j.id,co:j.co,role:j.role}:null,data:cvShare(C),at:Date.now()});}
+ let id;if(old){id=old.id;old.at=Date.now();CV.ver=[old,...CV.ver.filter(v=>v!==old)];}else{id='v'+Date.now().toString(36);CV.ver.unshift({id,label,job:j?{id:j.id,co:unent(j.co),role:unent(j.role)}:null,data:cvShare(C),at:Date.now()});}
  if(CV.ver.length>8)CV.ver.length=8;state.cvv=id;state.cvtr={vid:id,loc,ai,note,used:{},label};cvSave();render();
  setTimeout(()=>document.querySelector('.cvtres')?.scrollIntoView({block:'start',behavior:'smooth'}),50);}
 function cvSugList(R){const V=cvVer();if(!V)return [];const D=V.data,L=[],A=R.ai;
@@ -2345,7 +2346,7 @@ function cvTailorResult(R){const V=cvVer();if(!V||state.cvv!==R.vid)return '';co
 function cvTailorView(){const C=CV,J=JOBS.filter(j=>j.co&&j.role);
  return `<h3>Tailor your CV for a role</h3><div class="cvguide"><p>Each company looks for different things. GetIN makes a copy of your CV for one application and suggests what to bring forward, so your main CV stays as it is.</p><div class="cvdd"><div><b>${ms('check')}What it does</b><span>Rewords and reorders what you’ve written</span><span>Puts the skills the advert asks for first</span><span>Shows which skills the advert wants that your CV doesn’t mention</span></div><div><b>${ms('close')}What it never does</b><span>Add experience, skills or numbers you didn’t write</span><span>Send your name, phone, email or referees to the AI</span></div></div></div>
  ${cvNote('tailor')}
- <div class="fld2"><label for="cvtj">Internship on GetIN</label><label class="select f"><select id="cvtj"><option value="">Choose one, or paste any advert below</option>${J.map(j=>`<option value="${esc(j.id)}" ${state.cvtj===j.id?'selected':''}>${esc(j.co)} · ${esc(j.role)}</option>`).join('')}</select>${ms('expand_more','r')}</label></div>
+ <div class="fld2"><label for="cvtj">Internship on GetIN</label><label class="select f"><select id="cvtj"><option value="">Choose one, or paste any advert below</option>${J.map(j=>`<option value="${esc(j.id)}" ${state.cvtj===j.id?'selected':''}>${esc(unent(j.co))} · ${esc(unent(j.role))}</option>`).join('')}</select>${ms('expand_more','r')}</label></div>
  <div class="fld2"><label for="cvtad">The advert <span class="cvopt">paste the full advert for the best result</span></label><textarea class="cvta cvta2" id="cvtad" rows="6" placeholder="Paste the job advert: what they’re looking for, requirements and skills">${esc(state.cvtad||'')}</textarea>${(()=>{const j=JOBS.find(x=>x.id===state.cvtj);return j&&j.url&&!/^mailto:/.test(j.url)?`<small class="cvsmall"><a href="${esc(j.url)}" target="_blank" rel="noopener">Open the full advert</a> and paste it here for better suggestions.</small>`:'';})()}</div>
  <button class="btn primary" data-cvtailor ${cvHas(C)?'':'disabled'}>${ms('bolt')}Tailor my CV</button>${cvHas(C)?'':'<p class="cvsmall">Fill in your CV first.</p>'}
  ${state.cvtr?cvTailorResult(state.cvtr):''}
