@@ -2866,9 +2866,10 @@ function triage(o,today){
  if((o.cl&&o.cl<today)||o.ls==='closed'||o.ls==='gone'||o.g)return {g:'closed',why:o.cl&&o.cl<today?'Closing date passed':o.g?'No longer on the company’s site':'Company page says it’s closed'};
  if(mention)return {g:'notad',why:'A line on a careers page, not an advert'};
  if(page&&TRI_JUNK.test(t))return {g:'notad',why:'Looks like an article or page link'};
- const abroad=TRI_ABROAD.test(blob)&&!TRI_NG.test(blob);
+ const ub=blob+' '+(o.u||'').replace(/^https?:\/\/[^/]+/,'').replace(/[-_/.?=&%+]+/g,' ');
+ const abroad=TRI_ABROAD.test(ub)&&!TRI_NG.test(ub);
  if(intl)return {g:'intl',why:'International programme: check Nigerians can apply'};
- if(abroad)return {g:'abroad',why:'Only for '+(blob.match(TRI_ABROAD)[0])};
+ if(abroad)return {g:'abroad',why:'Only for '+(ub.match(TRI_ABROAD)[0])};
  if(page&&TRI_SECTION.test(t))return {g:'section',why:'A careers page section: open it to find the programme'};
  const eng=o.e||TRI_ENG.test(t);
  if(TRI_NONENG.test(t)&&!/\bengineer/i.test(t))return {g:'noneng',why:'Not an engineering role ('+t.match(TRI_NONENG)[0].toLowerCase()+')'};
