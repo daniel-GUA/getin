@@ -8,7 +8,7 @@ src = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'index.html').read_text
 i = src.index('const JOBS=['); j = src.index('\n];', i)
 q = lambda s: "'" + s.replace("'", "''") + "'"
 rows = []
-for m in re.finditer(r"\{id:'(\w+)',(?:(?:added|closes|opens):'[^']*',)*url:'[^']*'.*?co:'([^']*)',role:'([^']*)'.*?status:'(\w+)',label:'([^']*)'", src[i:j]):
+for m in re.finditer(r"\{id:'(\w+)',(?:(?:added|closes|opens):'[^']*',|pro:(?:true|false),)*url:'[^']*'.*?co:'([^']*)',role:'([^']*)'.*?status:'(\w+)',label:'([^']*)'", src[i:j]):
     jid, co, role, st, label = (html.unescape(x) for x in m.groups())
     st = 'open' if st == 'open' else 'closed'
     rows.append(f"({q(jid)},{q(co)},{q(role)},{q(st)},{q(label)})")
