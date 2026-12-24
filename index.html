@@ -3378,6 +3378,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-alert],[da
  if(t.dataset.followup){openFollow(t.dataset.followup);return;}
  if(t.dataset.markapp){const id=t.dataset.markapp;if(S.apps.some(a=>a.id===id)){location.hash='#/applied';return;}markApplied(id);}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-applyclick]');if(t){logUse('apply_click',t.dataset.applyclick);applyAskSet(t.dataset.applyclick);}},true);
+
+/* ---- Report unexpected errors once, so the team can fix what testers hit (no personal data) ---- */
+const ERR_SEEN=new Set();
+function errReport(msg,src,line){try{if(!LIVE||ERR_SEEN.size>=2)return;msg=String(msg||'').slice(0,300);if(!msg||/ResizeObserver|Script error|extension|chrome-extension|moz-extension|NetworkError|Failed to fetch|Load failed|AbortError/i.test(msg+' '+(src||'')))return;const k=msg+'|'+line;if(ERR_SEEN.has(k))return;ERR_SEEN.add(k);
+ fbSend({kind:'bug',message:`[Automatic error report] ${msg}${src?`\n${String(src).split('/').pop().slice(0,80)}:${line||''}`:''}`,page:(location.hash||'#/').slice(0,120),device:fbDevice(),contact:''}).catch?.(()=>{});}catch(e){}}
+window.addEventListener('error',e=>errReport(e.message,e.filename,e.lineno));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;errReport(r&&(r.message||String(r)),'promise','');});
 /* ---- After opening an application link, ask once on return whether they applied ---- */
 function markApplied(id){if(S.apps.some(a=>a.id===id))return;const j=JOBS.find(x=>x.id===id)||{};cvLoad();const cvv=CV.ver.find(v=>v.job&&v.job.id===id);S.apps.push({id,d:today(),at:new Date().toISOString(),co:(j.co||'').slice(0,80),role:(j.role||'').slice(0,120),cv:cvv?{id:cvv.id,label:cvv.label}:cvHas(CV)?{id:null,label:'Main CV'}:null});S.stage[id]=0;logAct('application',id);hydrate();store();if($('#jlist'))refreshJobs();toast('Added to your tracker');}
 const APK='getin-applyask';
