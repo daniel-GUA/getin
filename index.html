@@ -1390,7 +1390,7 @@ async function loadDir(){if(DIRLOAD)return;DIRLOAD=true;try{const rs=await Promi
  DIR.length=0;DIR.push(...ALLDIR);ctMerge();if(location.hash==='#/directory')render();ctLoad();}catch(e){DIRLOAD=false;}}
 const FREE_DIR=3;
 const CHEM_RX=/refin|petrol|\boil\b|\bgas\b|chemic|cement|brew|flour|\bfoods?\b|pharm|plastic|paint|fertili|beverage|bottling|\blng\b|dangote|indorama|nestl|guinness|lafarge|\bbua\b|sugar|soap|detergent|glass|steel|dairy|unilever|cadbury|seplat|totalenergies|total energies|chevron|shell|agip|nnpc|\bnetco\b|exxon|process|\bgas\b|lpg|lubricant|tank farm|terminal|depot/i;
-const AGRO_RX=/agro|agric|farm|\bfoods?\b|flour|feed|fertili|poultry|dairy|tractor|irrigat|livestock|olam|sugar|cocoa|\bpalm\b|rice|grain|seed|fishery|beverage|bottling|nestl|cadbury/i;
+const AGRO_RX=/agro|agric|farm|\bfoods?\b|flour|feed|fertili|poultry|dairy|\btractors?\b|irrigat|livestock|olam|sugar|cocoa|\bpalm\b|rice|grain|seed|fishery|beverage|bottling|nestl|cadbury/i;
 const dirCourseOk=d=>state.course==='All courses'||d.sector===state.course||d.extra||(state.course==='Chemical Engineering'&&CHEM_RX.test(d.co+' '+(d.sector||'')))||(state.course==='Agricultural Engineering'&&AGRO_RX.test(d.co+' '+(d.sector||'')));
 function visibleDir(){const q=state.dq.trim().toLowerCase();return DIR.filter(d=>(state.area==='All states'||d.st===state.area)&&dirCourseOk(d)&&(!state.dmail||(d.ct&&d.ct.length))&&(!q||(d.co+' '+d.area+' '+d.sector+' '+(d.addr||'')).toLowerCase().includes(q)));}
 function directory(){const sel=(o,v,icon)=>`<label class="select">${ms(icon,'l')}<select data-sel="${v}">${o.map(x=>`<option ${x===state[v]?'selected':''}>${x}</option>`).join('')}</select>${ms('expand_more','r')}</label>`;
