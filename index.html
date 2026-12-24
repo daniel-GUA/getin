@@ -3210,7 +3210,7 @@ function guidesBlock(){const sel=TESTDAY.find(g=>g.id===state.guide),gs=TESTDAY.
 document.addEventListener('click',e=>{const t=e.target.closest('[data-guide]');if(!t)return;state.guide=t.dataset.guide||null;if(location.hash!=='#/prep'){state.prepTab='test';state.apt={view:'home'};location.hash='#/prep';setTimeout(()=>{const el=document.getElementById('g-'+state.guide);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},250);return;}rerenderPrep();setTimeout(()=>{const el=document.getElementById(state.guide?'g-'+state.guide:'guides');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},50);});
 const tguide=j=>{const g=guideFor(j.co);return g?`<button class="tguide" data-guide="${g.id}">${ms('quiz')}<span><b>${esc(j.co)}’s test: ${esc(g.fmt)}</b>${esc(g.where)} · run by ${esc(g.run)}. See the test-day guide and practise.</span>${ms('chevron_right')}</button>`:'';};
 
-const ADM_SRC='assets/admin-c49eddfe5e.js';let ADMP=null;
+const ADM_SRC='assets/admin-f0e79ac2c9.js';let ADMP=null;
 function loadAdm(){if(window.ADM_OK)return Promise.resolve();return ADMP||(ADMP=new Promise((ok,ko)=>{const x=document.createElement('script');x.src=ADM_SRC;x.async=true;x.onload=()=>window.ADM_OK?ok():(ADMP=null,ko());x.onerror=()=>{ADMP=null;x.remove();ko();};document.head.appendChild(x);}));}
 const CV_SRC='assets/cv-f34a9e1114.js';let CVP=null;
 function loadCv(){if(window.CV_OK)return Promise.resolve();return CVP||(CVP=new Promise((ok,ko)=>{const x=document.createElement('script');x.src=CV_SRC;x.async=true;x.onload=()=>window.CV_OK?ok():(CVP=null,ko());x.onerror=()=>{CVP=null;x.remove();ko();};document.head.appendChild(x);}));}
