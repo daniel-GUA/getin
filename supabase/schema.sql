@@ -1663,7 +1663,7 @@ returns void language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); d date := (now() at time zone 'Africa/Lagos')::date; n int;
 begin
   if uid is null then return; end if;
-  if p_kind not in ('page','save','alert_on','test_start','test_done','apply_click','cv_open','mock_start','profile_done','gs_hide','search','filter','pulse') then return; end if;
+  if p_kind not in ('page','save','alert_on','test_start','test_done','apply_click','cv_open','mock_start','profile_done','gs_hide','search','filter','pulse','apply_yes','apply_notyet') then return; end if;
   select count(*) into n from public.usage_events where user_id = uid and day = d;
   if n >= 200 then return; end if;
   insert into public.usage_events (user_id, kind, ref, day)
