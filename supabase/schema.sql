@@ -1643,3 +1643,65 @@ revoke all on function public.openings_keep_feed_alive() from public, anon, auth
 -- RLS on, no API access. Trigger listing_reopened: when a curated listing goes closed -> open, every profile whose
 -- data.alerts contains that job_id gets a 'reopened' notification. Keep it in sync with index.html by running
 -- tools/sync_listings.py and pasting its SQL into the SQL editor after changing a curated listing.
+-- 23. Usage events: which pages and features signed-in students use, so the team can see what helps.
+--     No message contents. Kept 90 days. Deleted with the account. Only admins can read totals.
+create table if not exists public.usage_events (
+  id bigserial primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind text not null,
+  ref text not null default '',
+  day date not null default ((now() at time zone 'Africa/Lagos')::date),
+  created_at timestamptz not null default now(),
+  unique (user_id, kind, ref, day)
+);
+alter table public.usage_events enable row level security;
+revoke all on public.usage_events from anon, authenticated;
+create index if not exists usage_events_day on public.usage_events (day);
+
+create or replace function public.log_usage(p_kind text, p_ref text default '')
+returns void language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); d date := (now() at time zone 'Africa/Lagos')::date; n int;
+begin
+  if uid is null then return; end if;
+  if p_kind not in ('page','save','alert_on','test_start','test_done','apply_click','cv_open','mock_start','profile_done','gs_hide','search','filter') then return; end if;
+  select count(*) into n from public.usage_events where user_id = uid and day = d;
+  if n >= 200 then return; end if;
+  insert into public.usage_events (user_id, kind, ref, day)
+  values (uid, p_kind, left(regexp_replace(coalesce(p_ref, ''), '[^a-zA-Z0-9_/:-]', '', 'g'), 60), d)
+  on conflict do nothing;
+end $$;
+revoke execute on function public.log_usage(text, text) from public, anon;
+grant execute on function public.log_usage(text, text) to authenticated;
+
+create or replace function public.admin_usage(p_days int default 7)
+returns json language plpgsql stable security definer set search_path = public as $$
+declare since date := (now() at time zone 'Africa/Lagos')::date - greatest(1, least(p_days, 90)) + 1; r json;
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  with ev as (select * from public.usage_events e where e.day >= since
+                and not exists (select 1 from public.admins a where a.user_id = e.user_id)),
+  su as (select id from auth.users u where (u.created_at at time zone 'Africa/Lagos')::date >= since
+           and not exists (select 1 from public.admins a where a.user_id = u.id))
+  select json_build_object(
+    'since', since,
+    'signups', (select count(*) from su),
+    'active', (select count(distinct user_id) from ev),
+    'returned', (select count(*) from (select user_id from ev group by 1 having count(distinct day) > 1) x),
+    'funnel', json_build_object(
+      'internships', (select count(distinct user_id) from ev where kind = 'page' and ref = 'internships'),
+      'save', (select count(distinct user_id) from ev where kind = 'save'),
+      'alert_on', (select count(distinct user_id) from ev where kind = 'alert_on'),
+      'apply_click', (select count(distinct user_id) from ev where kind = 'apply_click'),
+      'test_start', (select count(distinct user_id) from ev where kind = 'test_start'),
+      'test_done', (select count(distinct user_id) from ev where kind = 'test_done'),
+      'cv_open', (select count(distinct user_id) from ev where kind = 'cv_open')),
+    'pages', coalesce((select json_agg(x order by x.users desc) from (select ref, count(distinct user_id) users, count(*) times from ev where kind = 'page' group by 1) x), '[]'),
+    'features', coalesce((select json_agg(x order by x.users desc) from (select kind, ref, count(distinct user_id) users, count(*) times from ev where kind <> 'page' group by 1, 2 order by 3 desc limit 40) x), '[]'),
+    'days', coalesce((select json_agg(x order by x.day) from (select day, count(distinct user_id) users from ev group by 1) x), '[]')
+  ) into r;
+  return r;
+end $$;
+revoke execute on function public.admin_usage(int) from public, anon;
+grant execute on function public.admin_usage(int) to authenticated;
+
+select cron.schedule('usage-events-purge', '17 3 * * *', $$delete from public.usage_events where day < (now() at time zone 'Africa/Lagos')::date - 90$$);
