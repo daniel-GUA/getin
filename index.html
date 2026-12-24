@@ -1157,7 +1157,7 @@ const DIR=[
  {co:'Nigerian Breweries',sector:'Manufacturing',area:'Iganmu',dot:'#862E9C'},
  {co:'Coca-Cola HBC',sector:'Manufacturing',area:'Ikeja',coin:'cocacola'}
 ];
-const state={filter:'all',q:'',sel:'shell',saved:new Set(['shell']),dq:'',dsel:-1,area:'Lagos',course:'Mechanical Engineering',calc:{s:4000,p:10,u:30}};
+const state={filter:'all',q:'',sel:(JOBS.find(j=>j.status==='open')||JOBS[0]).id,saved:new Set(['shell']),dq:'',dsel:-1,area:'Lagos',course:'Mechanical Engineering',calc:{s:4000,p:10,u:30}};
 
 /* ---------------- Helpers ---------------- */
 const $=s=>document.querySelector(s);
@@ -1365,7 +1365,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dback]');i
 function jobRows(){const L=visibleJobs();if(!L.length)return `<div class="empty"><b>Nothing here yet</b>${state.filter==='saved'?'Save a role with the bookmark and it shows up here.':'Try a different search.'}</div>`;
  return L.map(j=>`<button class="lrow ${j.id===state.sel?'on':''}" data-job="${j.id}">${coin(j)}<span class="t"><b>${j.co}${j.pro?' <em class="protag">Pro</em>':''}</b><span>${j.role} · ${j.place}</span>${jMeta(j)}</span><span class="st">${pillFor(j)}</span>${ms('chevron_right')}</button>`).join('');}
 function detail(){return `<button class="btn secondary sm dback" data-dback>${ms('arrow_upward')}Back to the list</button>`+detailBody();}
-function detailBody(){const j=JOBS.find(x=>x.id===state.sel);const saved=state.saved.has(j.id);const locked=j.pro&&!state.pro;
+function detailBody(){let j=JOBS.find(x=>x.id===state.sel);if(!j){j=JOBS.find(x=>x.status==='open')||JOBS[0];if(!j)return '<div class="empty"><b>Pick an internship</b>Its details show here.</div>';state.sel=j.id;}const saved=state.saved.has(j.id);const locked=j.pro&&!state.pro;
  const QC=qualChecks(j),ok=QC.filter(c=>c[0]).length;
  const qual=signedIn()?`<div class="qual ${ok<3?'no':''}"><div class="in"><div class="h">${ms(ok===3?'check_circle':'close')}${ok===3?'You qualify':'You may not qualify'}<span class="mono plain">${ok}/3</span></div>${QC.map(c=>`<div class="c">${ms(c[0]?'check':'close')}${c[1]}</div>`).join('')}</div>`
  :`<div class="qual"><div class="in"><div class="h">${ms('school')}Who can apply</div><div class="c">${ms('check')}${j.elig}</div><a class="c" href="#/signup" style="text-decoration:underline">Create an account to check if you qualify</a></div>`;
