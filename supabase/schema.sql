@@ -1705,3 +1705,7 @@ revoke execute on function public.admin_usage(int) from public, anon;
 grant execute on function public.admin_usage(int) to authenticated;
 
 select cron.schedule('usage-events-purge', '17 3 * * *', $$delete from public.usage_events where day < (now() at time zone 'Africa/Lagos')::date - 90$$);
+
+-- 25 Dec 2026: fixed search_path on xp helpers (Supabase advisor)
+alter function public.xp_key(jsonb) set search_path = public, pg_temp;
+alter function public.xp_with_ticks(jsonb, jsonb) set search_path = public, pg_temp;
