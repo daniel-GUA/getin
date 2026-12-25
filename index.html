@@ -3392,7 +3392,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-applyclick
 
 /* ---- Report unexpected errors once, so the team can fix what testers hit (no personal data) ---- */
 const ERR_SEEN=new Set();
-function errReport(msg,src,line){try{if(!LIVE||ERR_SEEN.size>=2)return;msg=String(msg||'').slice(0,300);if(!msg||/ResizeObserver|Script error|extension|chrome-extension|moz-extension|NetworkError|Failed to fetch|Load failed|AbortError/i.test(msg+' '+(src||'')))return;const k=msg+'|'+line;if(ERR_SEEN.has(k))return;ERR_SEEN.add(k);
+function errReport(msg,src,line){try{if(!LIVE||ERR_SEEN.size>=2)return;msg=String(msg||'').slice(0,300);if(!msg||/ResizeObserver|Script error|extension|chrome-extension|moz-extension|NetworkError|Failed to fetch|Load failed|AbortError|Can't find variable: (CONFIG|currentInset|__gCrWeb|webkit)|WeixinJSBridge|instantSearchSDKJSBridge/i.test(msg+' '+(src||'')))return;const k=msg+'|'+line;if(ERR_SEEN.has(k))return;ERR_SEEN.add(k);
  fbSend({kind:'bug',message:`[Automatic error report] ${msg}${src?`\n${String(src).split('/').pop().slice(0,80)}:${line||''}`:''}`,page:(location.hash||'#/').slice(0,120),device:fbDevice(),contact:''}).catch?.(()=>{});}catch(e){}}
 window.addEventListener('error',e=>errReport(e.message,e.filename,e.lineno));
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;errReport(r&&(r.message||String(r)),'promise','');});
