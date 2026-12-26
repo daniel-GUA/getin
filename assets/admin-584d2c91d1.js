@@ -4,6 +4,7 @@ async function admLoad(){const A=state.adm;A.loading=true;admPaint();
  try{if(A.tab==='verify'){const {data,error}=await sb.rpc('admin_experience_queue');A.xp=error?[]:data||[];}
   else if(A.tab==='mentors'){const {data,error}=await sb.rpc('admin_mentors');A.mt=error?{mentors:[],founding:[]}:data;}
   else if(A.tab==='partners'){const {data,error}=await sb.rpc('admin_partner_requests');A.pt=error?[]:data||[];}
+  else if(A.tab==='videos'){const {data,error}=await sb.from('test_videos').select('id,guide,query,title,channel,published_at,url,thumb,status,found_at').order('found_at',{ascending:false}).limit(400);A.tv=error?[]:data||[];}
   else if(A.tab==='feedback'){const {data,error}=await sb.rpc('admin_feedback');A.fb=error?[]:data||[];}
   else if(A.tab==='usage'){const {data,error}=await sb.rpc('admin_usage',{p_days:A.udays||7});A.use=error?{err:error.message}:data;}
   else if(A.tab==='pilot'){const {data,error}=await sb.rpc('admin_pilot_stats',{p_school:A.pschool||null});A.pilot=error?{err:error.message}:data;}
@@ -13,9 +14,9 @@ async function admLoad(){const A=state.adm;A.loading=true;admPaint();
    const {data}=await sb.from('openings').select('id,title,url,location,source,engineering,in_nigeria,status,first_seen,last_seen,gone_at,courses,levels,min_cgpa,opens,closes,auto_opens,auto_closes,date_hint,dates_checked,auto_url,link_status,link_title,link_location,link_checked,paid,kind,notes,company:companies(name,domain,sector)').in('status',st).order('first_seen',{ascending:false}).limit(500);A.rows=data||[];if(A.tab==='approved')A.rows.sort((a,b)=>(LINK_BAD.has(b.link_status)?1:0)-(LINK_BAD.has(a.link_status)?1:0));
    if(A.tab==='new'){const {data:lv}=await sb.from('openings').select('id,title,company:companies(name)').in('status',['approved']).limit(500);A.liveT=lv||[];A.pick=A.pick||new Set();}}
   const [{data:cs},{data:runs},{count:nNew}]=await Promise.all([sb.from('companies').select('status'),sb.from('checker_runs').select('started_at,finished_at,checked,found,new_openings,errors,note').order('started_at',{ascending:false}).limit(5),sb.from('openings').select('id',{count:'exact',head:true}).eq('status','new')]);
-  const by={};(cs||[]).forEach(c=>by[c.status]=(by[c.status]||0)+1);A.stats={by,total:(cs||[]).length,runs:runs||[],nNew:nNew||0,nXp:A.xp?A.xp.reduce((n,p)=>n+p.experience.filter(x=>!x.verified).length,0):(A.stats&&A.stats.nXp)||0};}
+  const by={};(cs||[]).forEach(c=>by[c.status]=(by[c.status]||0)+1);A.stats={by,total:(cs||[]).length,runs:runs||[],nNew:nNew||0,nXp:A.xp?A.xp.reduce((n,p)=>n+p.experience.filter(x=>!x.verified).length,0):(A.stats&&A.stats.nXp)||0};try{const {count:nv}=await sb.from('test_videos').select('id',{count:'exact',head:true}).eq('status','new');A.stats.nVid=nv||0;}catch(e){}}
  catch(e){toast('Couldn’t load the review data');}A.loading=false;admPaint();}
-function admPaint(){const el=document.getElementById('admmain');if(el)el.innerHTML=admPost()+admBody();}
+function admPaint(){const el=document.getElementById('admmain');if(el){el.innerHTML=admPost()+admBody();const on=el.querySelector('.admseg .on'),sg=el.querySelector('.admseg');if(on&&sg&&sg.scrollWidth>sg.clientWidth)sg.scrollLeft=on.offsetLeft-(sg.clientWidth-on.offsetWidth)/2;}}
 function admin(){setTimeout(async()=>{const ok=await admIsAdmin();if(!ok){const el=document.getElementById('admmain');if(el)el.innerHTML=admGate();return;}if(state.adm.loading)return;if(state.adm.stats)admPaint();else admLoad();},0);
  return shell('Admin',`<div class="phead"><div><span class="mono">Admin · GetIN team</span><h1 class="two"><span class="lead">Check it,</span><br>then students see it.</h1></div></div><div id="admmain"><div class="empty"><b>Loading…</b></div></div>`);}
 function admGate(){if(!LIVE)return `<div class="empty"><b>The admin area needs the GetIN database</b>It works on the live site.</div>`;
@@ -45,7 +46,7 @@ function admUsage(){const A=state.adm,U=A.use;const per=`<div class="chips" role
  <div class="box"><h3>Pages opened</h3><div class="ufun">${pages.length?pages.map(x=>`<div class="urow"><span>${esc(USE_PAGE[x.ref]||x.ref)}</span>${bar(x.users,pmax)}<b>${x.users}</b></div>`).join(''):'<p class="muted">Nothing yet.</p>'}</div></div>
  <div class="box"><h3>Most used</h3><div class="ufun">${(U.features||[]).length?(U.features||[]).slice(0,20).map(x=>`<div class="urow"><span>${esc(USE_KIND[x.kind]||x.kind)}${x.ref?` · <span class="mono">${esc(x.ref)}</span>`:''}</span><b>${x.users}</b></div>`).join(''):'<p class="muted">Nothing yet.</p>'}</div></div>`;}
 function admBody(){const A=state.adm,S2=A.stats;
- const tabs=[['new',`To review${S2?` · ${S2.nNew}`:''}`],['approved','Live on GetIN'],['done','Rejected or closed'],['companies','Companies'],['verify',`Verify ex-interns${S2&&S2.nXp?` · ${S2.nXp}`:''}`],['mentors','Mentors'],['partners','Partners'],['contacts','Contacts'],['feedback','Feedback'],['usage','What students do'],['pilot','Pilot report']].map(([k,l])=>`<button class="${A.tab===k?'on':''}" data-admtab="${k}">${l}</button>`).join('');
+ const tabs=[['new',`To review${S2?` · ${S2.nNew}`:''}`],['approved','Live on GetIN'],['done','Rejected or closed'],['companies','Companies'],['verify',`Verify ex-interns${S2&&S2.nXp?` · ${S2.nXp}`:''}`],['mentors','Mentors'],['partners','Partners'],['videos',`Videos to check${S2&&S2.nVid?` · ${S2.nVid}`:''}`],['contacts','Contacts'],['feedback','Feedback'],['usage','What students do'],['pilot','Pilot report']].map(([k,l])=>`<button class="${A.tab===k?'on':''}" data-admtab="${k}">${l}</button>`).join('');
  const stat=S2?`<div class="admstats">${['ok','new','needs_browser','no_careers_page','unreachable','blocked','error'].filter(k=>S2.by[k]).map(k=>`<span><b>${S2.by[k]}</b>${ST_L[k]}</span>`).join('')}<span><b>${S2.total}</b>Companies watched</span></div>
   <p class="admrun">${S2.runs[0]?`Last check ${new Date(S2.runs[0].started_at).toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}: ${S2.runs[0].checked} companies, ${S2.runs[0].new_openings} new openings. Runs every 5 minutes; each company about every 3 hours.`:'The checker hasn’t run yet.'}</p>`:'';
  let body='';
@@ -56,6 +57,7 @@ function admBody(){const A=state.adm,S2=A.stats;
  else if(A.tab==='partners')body=admPartners();
  else if(A.tab==='contacts')body=admContacts();
  else if(A.tab==='feedback')body=admFeedback();
+ else if(A.tab==='videos')body=admVideos();
  else if(A.tab==='pilot')body=admPilot();
  else if(A.tab==='usage')body=admUsage();
  else{let R=A.rows;const TC={};if(A.tab==='new'){A.rows.filter(o=>o.status==='new').forEach(o=>{const g=triOf(o).g;TC[g]=(TC[g]||0)+1;});if(A.tri&&A.tri!=='*'&&!TC[A.tri])A.tri=TC.fit?'fit':'*';R=admQueue(A);}
@@ -302,4 +304,23 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-fbst]');if
 document.addEventListener('submit',async e=>{const f=e.target.closest('[data-fbset]');if(!f)return;e.preventDefault();
  const {error}=await sb.rpc('admin_set_feedback',{p_id:+f.dataset.fbset,p_status:f.status.value,p_note:f.note.value});toast(error?error.message:'Saved');
  if(!error){const r=(state.adm.fb||[]).find(x=>x.id===+f.dataset.fbset);if(r){r.status=f.status.value;r.admin_note=f.note.value;}admPaint();}});
+
+/* Admin: videos found by the weekly YouTube search */
+const TV_ST=[['new','To check'],['approved','Shown to students'],['hidden','Hidden']];
+function tvGuide(g){try{const x=(typeof TESTDAY!=='undefined'?TESTDAY:[]).find(t=>t.id===g);return x?(x.co+(x.intern?' · internship':'')):g;}catch(e){return g;}}
+function admVideos(){const st=state.adm.tvst||'new',all=state.adm.tv||[],L=all.filter(v=>v.status===st),cnt=k=>all.filter(v=>v.status===k).length;
+ return `<div class="admfil">${TV_ST.map(([k,l])=>`<button class="chip ${st===k?'on':''}" data-tvst="${k}">${l} · ${cnt(k)}</button>`).join('')}</div>
+ <p class="trihelp">Found every Monday by searching YouTube for each company’s test. Approve a video only if a past applicant explains the real process. Hide adverts, “buy past questions” offers, and unrelated videos. Approved videos show on the matching test guide and job pages.</p>
+ ${L.length?L.map(v=>`<div class="admrow tvrow"><div class="admh">${v.thumb?`<a href="${esc(v.url)}" target="_blank" rel="noopener" class="tvthumb"><img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></a>`:''}<div class="t"><b><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a></b>
+  <span class="m">${esc(v.channel||'YouTube')}${v.published_at?' · posted '+fmtD(v.published_at):''} · for ${esc(tvGuide(v.guide))}</span><span class="m">Search: “${esc(v.query||'')}” · found ${fmtD(v.found_at)}</span></div></div>
+  <div class="admact">${v.status!=='approved'?`<button class="btn primary sm" data-tvset="${esc(v.id)}" data-to="approved">Show to students</button>`:''}${v.status!=='hidden'?`<button class="btn secondary sm" data-tvset="${esc(v.id)}" data-to="hidden">Hide</button>`:''}${v.status!=='new'?`<button class="btn ghost sm" data-tvset="${esc(v.id)}" data-to="new">Move back to check</button>`:''}</div></div>`).join('')
+ :`<div class="empty"><b>Nothing here</b>${st==='new'?'All caught up. New videos arrive every Monday morning.':'No videos in this list yet.'}</div>`}`;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tvst]');if(t){state.adm.tvst=t.dataset.tvst;admPaint();}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-tvset]');if(!t)return;t.disabled=true;
+ const {error}=await sb.from('test_videos').update({status:t.dataset.to}).eq('id',t.dataset.tvset);
+ if(error){t.disabled=false;toast(error.message);return;}
+ const v=(state.adm.tv||[]).find(x=>String(x.id)===t.dataset.tvset);if(v)v.status=t.dataset.to;
+ if(state.adm.stats)state.adm.stats.nVid=(state.adm.tv||[]).filter(x=>x.status==='new').length;
+ if(typeof TVIDS!=='undefined')TVIDS=null;
+ toast({approved:'Shown to students',hidden:'Hidden',new:'Moved back to check'}[t.dataset.to]);admPaint();});
 window.ADM_OK=true;
