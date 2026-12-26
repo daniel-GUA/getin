@@ -1383,7 +1383,7 @@ const ENG_RE=/engineer|technical|technician|mechanical|electrical|electronic|che
 const OFF_RE=/pharmac|\bhr\b|human resources|marketing|finance|accounting|\bsales\b|customer service|admin(?!istration engineer)|\blaw\b|legal|graphic design|advertis|corporate affairs|poultry|microfinance|\bbank\b|journalis|language/i;
 function srcName(c){return String(c||'').replace(/\s*\([^)]*\)\s*$/,'').trim()||'a job site';}
 function jIsAgg(j){return !!(j.live&&AGG_RE.test(j.co||''));}
-function jRank(j){const txt=(j.role||'')+' '+(j.co||''),out=/outside nigeria/i.test(j.place||''),eng=ENG_RE.test(txt)&&!OFF_RE.test(j.role||''),open=j.status==='open';
+function jRank(j){const txt=(j.role||'')+' '+(j.co||''),out=j.ng===false||/outside nigeria|see advert for location/i.test(j.place||''),eng=ENG_RE.test(txt)&&!OFF_RE.test(j.role||''),open=j.status==='open';
  if(!j.live)return open?0:3;
  if(!open)return 6;
  const off=OFF_RE.test(j.role||'')&&!ENG_RE.test(j.role||'');
@@ -1448,7 +1448,7 @@ function internships(){const open=JOBS.filter(j=>j.status==='open').length;
   <div id="detail">${detail()}</div></div>`);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dback]');if(!b)return;const r=document.querySelector(`[data-job="${state.sel}"]`)||document.getElementById('jlist');if(r)r.scrollIntoView({behavior:'smooth',block:'center'});});
 function jobRows(){const L=visibleJobs();if(!L.length)return `<div class="empty"><b>Nothing here yet</b>${state.filter==='saved'?'Save a role with the bookmark and it shows up here.':'Try a different search.'}</div>`;
- let seen=0;const heads=state.filter==='all'&&!(state.q||'').trim();const HD={4:['Also found on blogs and job sites','Not checked on the company’s own page yet. Confirm there before you apply.'],5:['Outside Nigeria or other fields','Roles abroad, or not in engineering. Shown in case they suit you.'],6:['Closed','Found by GetIN, now closed.']};
+ let seen=0;const heads=state.filter==='all'&&!(state.q||'').trim();const HD={4:['Also found on blogs and job sites','Not checked on the company’s own page yet. Confirm there before you apply.'],5:['Outside Nigeria, location not given, or other fields','Roles abroad, adverts that don’t say where, or jobs outside engineering. Shown in case they suit you.'],6:['Closed','Found by GetIN, now closed.']};
  return L.map(j=>{let h='';const r=jRank(j);if(heads&&HD[r]&&r>seen){seen=r;h=`<div class="lhead">${ms('info')}<span><b>${HD[r][0]}</b>${HD[r][1]}</span></div>`;}const ag=jIsAgg(j);return h+`<button class="lrow ${j.id===state.sel?'on':''}" data-job="${j.id}">${coin(j)}<span class="t"><b>${ag?j.role:j.co}${j.pro?' <em class="protag">Pro</em>':''}</b><span>${ag?'via '+srcName(j.co):j.role} · ${j.place}</span>${jMeta(j)}</span><span class="st">${pillFor(j)}</span>${ms('chevron_right')}</button>`;}).join('');}
 function detail(){return `<button class="btn secondary sm dback" data-dback>${ms('arrow_upward')}Back to the list</button>`+detailBody();}
 function detailBody(){let j=JOBS.find(x=>x.id===state.sel);if(!j){j=JOBS.find(x=>x.status==='open')||JOBS[0];if(!j)return '<div class="empty"><b>Pick an internship</b>Its details show here.</div>';state.sel=j.id;}const saved=state.saved.has(j.id);const locked=j.pro&&!state.pro;
@@ -2582,7 +2582,7 @@ const GRAD_RE=/\b(graduate (trainee|program|programme|internship|interns?|scheme
 function liveJob(o){const co=o.company||{},lv=(o.levels||[]).map(Number).filter(Boolean),today=new Date().toISOString().slice(0,10),grad=GRAD_RE.test(o.title||'')&&!/undergraduate/i.test(o.title||'');
  const closed=o.status==='closed'||(o.closes&&o.closes<today),soon=!closed&&o.opens&&o.opens>today;
  const elig=grad?'Graduates and NYSC corps members, not current students':([o.courses?.length?o.courses.join(', '):'See the advert for who can apply',lv.length?lv.map(l=>l+'L').join(', '):'',o.min_cgpa?`CGPA ${o.min_cgpa}+`:''].filter(Boolean).join(' · '));
- return {id:'o_'+o.id,live:true,grad,url:o.url,rule:{levels:grad?[0]:lv.length?lv:[100,200,300,400,500],cg:cgClass(o.min_cgpa),courses:o.courses?.length?o.courses:null},elig,
+ return {id:'o_'+o.id,live:true,ng:o.in_nigeria,grad,url:o.url,rule:{levels:grad?[0]:lv.length?lv:[100,200,300,400,500],cg:cgClass(o.min_cgpa),courses:o.courses?.length?o.courses:null},elig,
   co:co.name||'Company',role:o.title,place:o.location||(o.in_nigeria===false?(/^Based outside Nigeria/.test(o.notes||'')?'Outside Nigeria':'See advert for location'):'Nigeria'),dot:dotFor(co.domain||o.title),tags:[grad?'Graduates / NYSC':null,o.paid==='paid'?'Paid':null,grad?null:(KIND_L[o.kind]||'Internship')].filter(Boolean),paid:o.paid==='paid',
   status:closed||soon?'closed':'open',label:soon?'Opens '+fmtD(o.opens):closed?(o.closes?'Closed '+fmtD(o.closes):'Closed'):o.closes?'Closes '+fmtD(o.closes):'Open · no closing date',checks:[],
   note:[soon?`Applications open on ${fmtLong(o.opens)}${o.closes?' and close on '+fmtLong(o.closes):''}.`:o.notes||`Found on ${co.name||'the company'}’s careers page and checked by GetIN.`,'Always confirm on the official site'],how:'On the company’s site',
