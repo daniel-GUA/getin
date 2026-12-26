@@ -2480,7 +2480,7 @@ setTimeout(()=>loadLiveJobs(),0); async function loadLiveJobs(){if(LIVE_LOADED||
  try{const {data,error}=await sb.from('openings').select('id,title,url,location,in_nigeria,status,last_seen,first_seen,courses,levels,min_cgpa,opens,closes,paid,kind,notes,company:companies(name,domain)').in('status',['approved','closed']).order('first_seen',{ascending:false}).limit(300);
   if(error||!data)return;const have=new Set(JOBS.map(j=>j.url));const add=data.filter(o=>!have.has(o.url)).map(liveJob);
   JOBS.unshift(...add);LIVE_N=add.length;LIVE_CHECKED=data.reduce((m,o)=>o.last_seen>m?o.last_seen:m,'')||null;
-  if(location.hash.startsWith('#/internships'))render();}catch(e){}}
+  {const h=location.hash||'#/';if(h.startsWith('#/internships')||h==='#/'||h==='#')render();}}catch(e){}}
 
 /* ---------------- Admin: review queue for found openings ---------------- */
 state.adm=state.adm||{tab:'new',eng:true,ng:false,hideMention:false,open:null,rows:[],stats:null,loading:false,isAdmin:null};
