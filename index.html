@@ -1070,6 +1070,9 @@ html,body{overflow-x:clip}
 
 <script src="supabase-config.js"></script>
 <script>
+/* Sign-in and password-reset links come back with the session in the address (#access_token=…).
+   Save it before the page router rewrites the address, then hand it to Supabase in ACC.init. */
+const AUTH_RET=(()=>{const h=location.hash||'';if(!/access_token=|error_description=/.test(h))return null;const q=new URLSearchParams(h.replace(/^#\/?/,''));try{history.replaceState(null,'',location.pathname+location.search+'#/');}catch(e){}return {at:q.get('access_token'),rt:q.get('refresh_token'),type:q.get('type'),err:q.get('error_description')};})();
 /* ---------------- Data ---------------- */
 // Pilot: every signed-in student gets Pro free. Set to false when payments start (₦5,000 a session).
 const PILOT_FREE=true;const PRO_CTA=PILOT_FREE?'Create a free account':'Upgrade · ₦5,000';const PRO_WHY=PILOT_FREE?'free for everyone while we test. Create an account to use it.':'for ₦5,000 a session.';
@@ -1103,7 +1106,12 @@ const AUTH_CFG={codeDefault:false,pwPrompt:false,codeInEmail:false};
 const ACC={
  async init(){if(!LIVE)return;try{
   const m=await import('./assets/vendor/supabase-2.121.0.mjs');sb=m.createClient(SBC.url,SBC.anonKey);
-  const {data:{session}}=await sb.auth.getSession();AU=session?.user||null;if(AU)await loadProfile(AU);hydrate();render();
+  if(AUTH_RET&&AUTH_RET.at&&AUTH_RET.rt){try{await sb.auth.setSession({access_token:AUTH_RET.at,refresh_token:AUTH_RET.rt});}catch(e){}}
+  const {data:{session}}=await sb.auth.getSession();AU=session?.user||null;if(AU)await loadProfile(AU);hydrate();
+  if(AUTH_RET){const R=AUTH_RET;if(R.err)setTimeout(()=>toast('That link has expired or was already used. Ask for a new one.'),300);
+   else if(AU&&R.type==='recovery')location.hash='#/newpass';
+   else if(AU){state.sisent=null;location.hash=takeBack()||'#/internships';setTimeout(()=>toast(`Welcome${ME&&ME.name?', '+ME.name.split(' ')[0]:''}. You’re signed in.`),300);}}
+  render();
   sb.auth.onAuthStateChange(async(ev,ses)=>{
    if(ev==='PASSWORD_RECOVERY'){AU=ses?.user||null;location.hash='#/newpass';return;}
    const u=ses?.user||null;if((u&&u.id)===(AU&&AU.id))return;AU=u;CV=null;if(u)await loadProfile(u);else S=blank();hydrate();store();render();});
