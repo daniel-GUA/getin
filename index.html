@@ -197,6 +197,7 @@
 .hot{margin:4px 0 18px;padding:18px;border-radius:26px;background:linear-gradient(135deg,#0B2545,#1D6FD6);color:#fff}.hoth{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:12px}.hoth h2{display:flex;align-items:center;gap:6px;font-size:20px;margin:0;color:#fff}.hoth h2 .ms{fill:#FFB547;width:22px;height:22px}.hoth>span{font-size:14px;opacity:.8}
 .hotl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.hotc{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;color:#0A0A0A;border:0;border-radius:18px;padding:12px;cursor:pointer;min-height:72px;font:inherit}.hotc:hover,.hotc.on{outline:2px solid #FFB547}.hotc .n{font-weight:700;font-size:13px;color:#1D6FD6;min-width:14px}.hotc .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.hotc .t b{font-size:15px}.hotc .t>span{font-size:13px;color:rgba(10,10,10,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hotc .tg{display:flex;gap:6px}.hotc em{font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:#EEF4FD;color:#1D6FD6}.hotc em.ok{background:#E7F6EE;color:#137A43}.hotc em.no{background:#FFF4E0;color:#9A5B00}.hotf{display:flex;align-items:center;gap:6px;margin:12px 0 0;font-size:13px;opacity:.85}
 .hot[hidden]{display:none}
+.lhead{display:flex;gap:10px;align-items:flex-start;padding:14px 16px 10px;margin-top:6px;border-top:1px solid rgba(10,10,10,.08);font-size:13px;color:rgba(10,10,10,.6)}.lhead b{display:block;color:#0A0A0A;font-size:14px}.lhead .ms{flex:none;width:18px;height:18px;margin-top:1px}
 </style>
 <style>
 :root{
@@ -1373,7 +1374,19 @@ function shell(active,inner){
  <div class="mewrap"><div class="me" data-me>${avatar()}<div style="flex:1;min-width:0"><b>${signedIn()?esc(ME.name):'Sample profile'}</b><span>${signedIn()?shortCourse(ME.course)+' · '+ME.level:'Sign in to use yours'}</span></div>${ms('expand_more','grey')}</div>${ntBell()}</div></aside>
  <main class="panel">${inner}</main></div>`;}
 
-function visibleJobs(){const q=state.q.trim().toLowerCase();return JOBS.filter(j=>{
+/* Order for the full list: our checked programmes and real company pages first; blog and job-site reposts lower; off-topic and outside Nigeria last. */
+const AGG_RE=/\((?:[^)]*\b(?:posts?|internships|programmes))\)|scholars world|jobnow|dixcover|opportunities for africans|msme africa|ican student|jobberman|myjobmag|hotnigerianjobs/i;
+const ENG_RE=/engineer|technical|technician|mechanical|electrical|electronic|chemical|civil|petroleum|\boil\b|\bgas\b|energy|power|manufactur|maintenance|\bplant\b|process|siwes|industrial training|\bit\b|\bstem\b|automation|mechatronic|production|operations|field|pipeline|drilling|refin|instrument|hse|safety|geolog|mining|telecom|software|data/i;
+const OFF_RE=/pharmac|\bhr\b|human resources|marketing|finance|accounting|\bsales\b|customer service|admin(?!istration engineer)|\blaw\b|legal|graphic design|advertis|corporate affairs|poultry|microfinance|\bbank\b|journalis|language/i;
+function jIsAgg(j){return !!(j.live&&AGG_RE.test(j.co||''));}
+function jRank(j){const txt=(j.role||'')+' '+(j.co||''),out=/outside nigeria/i.test(j.place||''),eng=ENG_RE.test(txt)&&!OFF_RE.test(j.role||''),open=j.status==='open';
+ if(!j.live)return open?0:3;
+ if(!open)return 6;
+ const off=OFF_RE.test(j.role||'')&&!ENG_RE.test(j.role||'');
+ if(out||off)return 5;
+ if(jIsAgg(j))return 4;
+ return eng?1:2;}
+function visibleJobs(){const q=state.q.trim().toLowerCase();return JOBS.map((j,i)=>[j,i]).sort((a,b)=>jRank(a[0])-jRank(b[0])||a[1]-b[1]).map(x=>x[0]).filter(j=>{
  if(state.filter==='open'&&j.status!=='open')return false;if(state.filter==='saved'&&!state.saved.has(j.id))return false;if(state.filter==='paid'&&!j.paid)return false;if(state.filter==='students'&&j.grad)return false;if(state.filter==='grad'&&!j.grad)return false;if(state.filter==='new'&&!jNew(j))return false;if(state.filter==='soon'&&jLeft(j)===null)return false;if(state.filter==='qualify'&&signedIn()&&!qualifies(j))return false;
  if(q&&!(j.co+' '+j.role+' '+j.place).toLowerCase().includes(q))return false;return true;});}
 /* ---- Getting started: four first steps for a new student, shown where they land after signing up ---- */
@@ -1431,7 +1444,8 @@ function internships(){const open=JOBS.filter(j=>j.status==='open').length;
   <div id="detail">${detail()}</div></div>`);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dback]');if(!b)return;const r=document.querySelector(`[data-job="${state.sel}"]`)||document.getElementById('jlist');if(r)r.scrollIntoView({behavior:'smooth',block:'center'});});
 function jobRows(){const L=visibleJobs();if(!L.length)return `<div class="empty"><b>Nothing here yet</b>${state.filter==='saved'?'Save a role with the bookmark and it shows up here.':'Try a different search.'}</div>`;
- return L.map(j=>`<button class="lrow ${j.id===state.sel?'on':''}" data-job="${j.id}">${coin(j)}<span class="t"><b>${j.co}${j.pro?' <em class="protag">Pro</em>':''}</b><span>${j.role} · ${j.place}</span>${jMeta(j)}</span><span class="st">${pillFor(j)}</span>${ms('chevron_right')}</button>`).join('');}
+ let seen=0;const heads=state.filter==='all'&&!(state.q||'').trim();const HD={4:['Also found on blogs and job sites','Not checked on the company’s own page yet. Confirm there before you apply.'],5:['Outside Nigeria or other fields','Roles abroad, or not in engineering. Shown in case they suit you.'],6:['Closed','Found by GetIN, now closed.']};
+ return L.map(j=>{let h='';const r=jRank(j);if(heads&&HD[r]&&r>seen){seen=r;h=`<div class="lhead">${ms('info')}<span><b>${HD[r][0]}</b>${HD[r][1]}</span></div>`;}return h+`<button class="lrow ${j.id===state.sel?'on':''}" data-job="${j.id}">${coin(j)}<span class="t"><b>${j.co}${j.pro?' <em class="protag">Pro</em>':''}</b><span>${j.role} · ${j.place}</span>${jMeta(j)}</span><span class="st">${pillFor(j)}</span>${ms('chevron_right')}</button>`;}).join('');}
 function detail(){return `<button class="btn secondary sm dback" data-dback>${ms('arrow_upward')}Back to the list</button>`+detailBody();}
 function detailBody(){let j=JOBS.find(x=>x.id===state.sel);if(!j){j=JOBS.find(x=>x.status==='open')||JOBS[0];if(!j)return '<div class="empty"><b>Pick an internship</b>Its details show here.</div>';state.sel=j.id;}const saved=state.saved.has(j.id);const locked=j.pro&&!state.pro;
  const QC=qualChecks(j),ok=QC.filter(c=>c[0]).length;
