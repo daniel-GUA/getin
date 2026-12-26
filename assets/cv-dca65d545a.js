@@ -33,6 +33,7 @@ function cvChecks(C){const has=o=>Object.values(o).some(v=>String(v||'').trim())
  const ed=C.edu.filter(has),roles=[...C.exp.filter(has).map(e=>['exp',e]),...C.lead.filter(has).map(e=>['lead',e])];
  const noDate=roles.find(([,e])=>!T(e.start)&&!T(e.end)),noOrg=C.exp.filter(has).find(e=>!T(e.org)),noPts=ent.find(([,e])=>!CVLINES(e.b).length);
  const has1=cvHas(C);return [
+  {skip:!pts.some(l=>/\[[^\]]{1,24}\]/.test(l)),ok:false,t:'No [gaps] left',fix:'Replace the [gaps] the AI left with your real numbers, or remove them',go:(ent.find(([,e])=>/\[[^\]]{1,24}\]/.test(e.b||''))||['exp'])[0]},
   {ok:!!(T(C.p.name)&&T(C.p.email)&&T(C.p.phone)),t:'Name, email and phone',fix:'Add your name, email and phone number',go:'p'},
   {ok:!!ed.length&&ed.every(e=>T(e.school)&&T(e.degree)&&T(e.end)),t:'School, course and graduation year',fix:'Add your school, course and graduation year (e.g. Expected 2028)',go:'edu'},
   {ok:ed.some(e=>T(e.grade)),t:'CGPA or class of degree',fix:'Add your CGPA (e.g. 4.12/5.00). Many companies filter on it',go:'edu'},
@@ -55,6 +56,70 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cvfull],[d
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#cvfull.open'))cvFullClose();});
 window.addEventListener('hashchange',()=>{if($('#cvfull.open'))cvFullClose();});
 const CVVERBS={exp:['Inspected','Maintained','Installed','Tested','Reduced','Prepared'],proj:['Designed','Built','Programmed','Tested','Modelled','Presented'],lead:['Led','Organised','Coordinated','Trained','Raised','Grew']};
+
+/* AI: improve the points of one entry (never adds facts; leaves [gaps] for numbers) */
+const CVIMP={};
+const cvPh=t=>esc(t).replace(/\[([^\]]{1,24})\]/g,'<mark>[$1]</mark>');
+function cvImpView(path){const R=CVIMP[path];if(!R)return '';if(R.busy)return `<p class="cvsmall">${ms('auto_awesome')}Reading your points…</p>`;
+ if(R.err)return `<p class="cvsmall cvimperr">${esc(R.err)}</p>`;
+ const ch=R.pts.filter(x=>x.changed),same=R.pts.length-ch.length,open=ch.filter(x=>!R.used[x.line]);
+ if(!ch.length)return `<p class="cvsmall">${ms('check_circle')}These points already read well. Nothing to change.</p>`;
+ return `<div class="cvimpl">${ch.map(x=>`<div class="cvimpi ${R.used[x.line]?'used':''}"><s>${esc(x.old)}</s><p>${cvPh(x.text)}</p>${x.why?`<small>${esc(x.why)}</small>`:''}${R.used[x.line]?`<span class="cvsmall">${ms('check')}Used</span>`:`<button type="button" class="btn primary sm" data-cvimpuse="${path}" data-l="${x.line}">Use this</button>`}</div>`).join('')}
+ ${open.length>1?`<button type="button" class="btn secondary sm" data-cvimpall="${path}">Use all ${open.length}</button>`:''}${ch.some(x=>/\[[^\]]+\]/.test(x.text))?`<p class="cvsmall">Replace each <mark>[gap]</mark> with your real number. If you don’t know it, remove that part. Never guess.</p>`:''}${same?`<p class="cvsmall">${same} point${same>1?'s':''} already read${same>1?'':'s'} well.</p>`:''}</div>`;}
+function cvImpPaint(path){const el=document.getElementById('cvimp-'+path.replace(/\./g,'-'));if(el)el.innerHTML=cvImpView(path);}
+function cvImpApply(path,lines){const [sec,i]=path.split('.'),E=cvEdit(),e=E[sec]&&E[sec][+i];if(!e)return;const R=CVIMP[path];
+ const raw=(e.b||'').split('\n');let k=-1;const idx=raw.map(l=>l.replace(/^\s*[-•*▪●◦]\s*/,'').trim()?++k:-1);
+ lines.forEach(n=>{const x=R.pts.find(p=>p.line===n);const at=idx.indexOf(n);if(x&&at>=0){raw[at]=x.text;R.used[n]=1;}});
+ e.b=raw.join('\n');cvSave();const ta=document.getElementById('cvf-'+path.replace(/\./g,'-'));if(ta)ta.value=e.b;cvImpPaint(path);cvRefresh();}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-cvimp],[data-cvimpuse],[data-cvimpall]');if(!t)return;cvLoad();
+ if(t.dataset.cvimpuse){cvImpApply(t.dataset.cvimpuse,[+t.dataset.l]);return;}
+ if(t.dataset.cvimpall){const R=CVIMP[t.dataset.cvimpall];if(R)cvImpApply(t.dataset.cvimpall,R.pts.filter(x=>x.changed&&!R.used[x.line]).map(x=>x.line));return;}
+ const path=t.dataset.cvimp,[sec,i]=path.split('.'),en=cvEdit()[sec]?.[+i];if(!en)return;const lines=CVLINES(en.b).slice(0,8);
+ if(!lines.length){toast('Write a point or two first, then tap Improve');return;}
+ if(!live()){toast('Log in to use AI improvements');return;}
+ CVIMP[path]={busy:1};cvImpPaint(path);t.disabled=true;
+ try{const {data,error}=await sb.functions.invoke('cv-improve',{body:{sec,lines,entry:{role:en.role,org:en.org,start:en.start,end:en.end,name:en.name,tools:en.tools,date:en.date}}});
+  let err='';if(error){try{const b=await error.context?.json?.();err=b&&(b.message||b.error)||'';}catch(x){}err=err||'The AI couldn’t be reached. Try again in a minute.';}
+  else if(data&&data.error)err=data.error==='not_configured'?'AI improvements aren’t switched on yet.':(data.message||data.error);
+  CVIMP[path]=err?{err}:{pts:(data.points||[]).map(x=>({...x,old:lines[x.line]})),used:{}};if(!err&&typeof logUse==='function')logUse('cv_improve');
+ }catch(x){CVIMP[path]={err:'The AI couldn’t be reached. Try again in a minute.'};}
+ t.disabled=false;cvImpPaint(path);});
+
+/* Word (.docx) download, built in the browser */
+let JSZIPL=null;
+async function cvDocx(C){if(!window.JSZip){if(!JSZIPL)JSZIPL=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s);});await JSZIPL;}
+ const X=v=>String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),T=v=>String(v||'').trim(),has=o=>Object.values(o).some(v=>T(v));
+ const r=(t,o={})=>t?`<w:r><w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.sz?`<w:sz w:val="${o.sz}"/>`:''}${o.c?`<w:color w:val="${o.c}"/>`:''}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`:'';
+ const tab='<w:r><w:tab/></w:r>',RT='<w:tabs><w:tab w:val="right" w:pos="10204"/></w:tabs>';
+ const p=(runs,o={})=>`<w:p><w:pPr>${o.style?`<w:pStyle w:val="${o.style}"/>`:''}${o.tabs?RT:''}${o.num?'<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>':''}<w:spacing w:before="${o.bf||0}" w:after="${o.af??0}"/>${o.c?'<w:jc w:val="center"/>':''}</w:pPr>${runs}</w:p>`;
+ const two=(l,rr,o={})=>p(l+(rr?tab+rr:''),{tabs:1,bf:o.bf??80});
+ const bul=b=>CVLINES(b).map(CVTIDY).map(l=>p(r(l),{num:1,af:20})).join('');
+ const dates=(a,b)=>[T(a),T(b)].filter(Boolean).join(' – ');
+ const P=C.p,B=[];
+ B.push(p(r(T(P.name)||'Your Name',{b:1,sz:36}),{c:1,af:40}));
+ const ct=[P.city,P.phone,P.email,P.linkedin,P.web].map(T).filter(Boolean).join('  |  ');if(ct)B.push(p(r(ct,{sz:19}),{c:1,af:120}));
+ const H=t=>B.push(p(r(t.toUpperCase(),{b:1,sz:21}),{style:'CVHead',bf:160,af:60}));
+ if(T(C.sum)){H('Profile');B.push(p(r(T(C.sum)),{af:40}));}
+ const ed=C.edu.filter(has);if(ed.length){H('Education');ed.forEach(e=>{B.push(two(r(T(e.school),{b:1}),r(dates(e.start,e.end))));B.push(two(r(T(e.degree),{i:1}),r(T(e.grade),{i:1}),{bf:0}));if(T(e.extra))B.push(p(r(T(e.extra)),{af:20}));});}
+ const ex=C.exp.filter(has);if(ex.length){H('Experience');ex.forEach(e=>{B.push(two(r(T(e.role),{b:1}),r(dates(e.start,e.end))));B.push(two(r(T(e.org),{i:1}),r(T(e.place),{i:1}),{bf:0}));B.push(bul(e.b));});}
+ const pr=C.proj.filter(has);if(pr.length){H('Projects');pr.forEach(e=>{B.push(two(r(T(e.name),{b:1})+(T(e.tools)?r('  |  '+T(e.tools),{i:1}):''),r(T(e.date))));B.push(bul(e.b));});}
+ const ld=C.lead.filter(has);if(ld.length){H('Leadership and activities');ld.forEach(e=>{B.push(two(r(T(e.role),{b:1})+(T(e.org)?r(', '+T(e.org)):''),r(dates(e.start,e.end))));B.push(bul(e.b));});}
+ const sk=[['Technical',C.sk.tech],['Software',C.sk.sw],['Other',C.sk.soft],['Languages',C.sk.lang]].filter(x=>T(x[1]));if(sk.length){H('Skills');sk.forEach(([k,v])=>B.push(p(r(k+': ',{b:1})+r(T(v)),{af:20})));}
+ const ce=C.cert.filter(has);if(ce.length){H('Certificates and awards');ce.forEach(e=>B.push(two(r(T(e.name))+(T(e.by)?r(', '+T(e.by),{i:1}):''),r(T(e.year)),{bf:20})));}
+ const rf=C.refs.filter(has);if(rf.length){H('Referees');rf.forEach(x=>{B.push(p(r(T(x.name),{b:1}),{bf:60}));const a=[x.title,x.org].map(T).filter(Boolean).join(', ');if(a)B.push(p(r(a)));const b=[x.email,x.phone].map(T).filter(Boolean).join('  |  ');if(b)B.push(p(r(b)));});}
+ const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${B.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="851" w:right="851" w:bottom="851" w:left="851" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+ const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="21"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="252" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="CVHead"><w:name w:val="CV heading"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr><w:outlineLvl w:val="0"/></w:pPr></w:style></w:styles>`;
+ const numbering=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:numbering ${W}><w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="360" w:hanging="240"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>`;
+ const z=new JSZip();
+ z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>');
+ z.file('word/document.xml',doc);z.file('word/styles.xml',styles);z.file('word/numbering.xml',numbering);
+ const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=cvFileName(C)+'.docx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);return blob;}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-cvdocx]');if(!t)return;cvLoad();const C=cvEdit();if(!cvHas(C)){toast('Fill in your CV first');return;}
+ t.disabled=true;try{await cvDocx(C);if(typeof logUse==='function')logUse('cv_docx');}catch(x){toast('Couldn’t make the Word file. Check your connection and try again.');}t.disabled=false;});
 /* preview */
 const cvA=(...x)=>x.filter(s=>s&&String(s).trim()).map(s=>esc(String(s).trim()));
 function cvDates(a,b){a=(a||'').trim();b=(b||'').trim();return a&&b?esc(a)+' – '+esc(b):esc(a||b);}
@@ -126,7 +191,7 @@ function cvDownloadTex(C){const b=new Blob([cvTex(C)],{type:'application/x-tex'}
 function cvPrint(C){return printDoc(cvHtml(C),cvFileName(C));}
 /* form */
 function cvF(path,label,ph='',o={}){const v=path.split('.').reduce((a,k)=>a?.[k],cvEdit())??'';const id='cvf-'+path.replace(/\./g,'-');
- return `<div class="fld2 ${o.wide?'w':''}"><label for="${id}">${label}${o.opt?' <span class="cvopt">optional</span>':''}</label>${o.area?`<textarea class="cvta cvta2" id="${id}" data-cvf="${path}" rows="${o.rows||4}" placeholder="${esc(ph)}">${esc(v)}</textarea>`:`<div class="inp"><input id="${id}" data-cvf="${path}" value="${esc(v)}" placeholder="${esc(ph)}" ${o.type?`type="${o.type}"`:''} autocomplete="${o.ac||'off'}"></div>`}${o.hint?`<small class="cvsmall">${o.hint}</small>`:''}${/^(exp|proj|lead)\.\d+\.b$/.test(path)?`<div class="cvverbs"><span>Start a point with</span>${CVVERBS[path.split('.')[0]].map(v=>`<button type="button" class="chip" data-cvverb="${path}" data-v="${v}">${v}</button>`).join('')}</div>`:''}</div>`;}
+ return `<div class="fld2 ${o.wide?'w':''}"><label for="${id}">${label}${o.opt?' <span class="cvopt">optional</span>':''}</label>${o.area?`<textarea class="cvta cvta2" id="${id}" data-cvf="${path}" rows="${o.rows||4}" placeholder="${esc(ph)}">${esc(v)}</textarea>`:`<div class="inp"><input id="${id}" data-cvf="${path}" value="${esc(v)}" placeholder="${esc(ph)}" ${o.type?`type="${o.type}"`:''} autocomplete="${o.ac||'off'}"></div>`}${o.hint?`<small class="cvsmall">${o.hint}</small>`:''}${/^(exp|proj|lead)\.\d+\.b$/.test(path)?`<div class="cvverbs"><span>Start a point with</span>${CVVERBS[path.split('.')[0]].map(v=>`<button type="button" class="chip" data-cvverb="${path}" data-v="${v}">${v}</button>`).join('')}</div><button type="button" class="btn secondary sm cvimpbtn" data-cvimp="${path}">${ms('auto_awesome')}Improve these points with AI</button><div class="cvimpres" id="cvimp-${path.replace(/\./g,'-')}">${cvImpView(path)}</div>`:''}</div>`;}
 const CVFORM={
  edu:(i)=>cvF(`edu.${i}.school`,'University or polytechnic','Your university')+cvF(`edu.${i}.degree`,'Degree and course','B.Eng. Mechanical Engineering')+cvF(`edu.${i}.start`,'Start','2022')+cvF(`edu.${i}.end`,'End','Expected 2027')+cvF(`edu.${i}.grade`,'CGPA or class','CGPA 4.21/5.00')+cvF(`edu.${i}.extra`,'Courses, project or scholarship','Courses: Thermodynamics, Machine Design',{opt:1,wide:1}),
  exp:(i)=>cvF(`exp.${i}.role`,'Role','SIWES Trainee, Maintenance')+cvF(`exp.${i}.org`,'Company or place','Company name')+cvF(`exp.${i}.place`,'City','Lagos')+cvF(`exp.${i}.start`,'Start','Jan 2025')+cvF(`exp.${i}.end`,'End','Jun 2025 or Present')+cvF(`exp.${i}.b`,'What you did (one point per line)','Inspected 14 pumps weekly and logged faults…',{area:1,wide:1,hint:'Verb + what you did + the result, with a number.'}),
@@ -145,6 +210,7 @@ function cvSection(k){const C=cvEdit();
  <div class="cvbtns"><button class="btn primary" data-cvgo2="p">${C.p.name?'Continue my CV':'Start my CV'} ${ms('arrow_forward')}</button><button class="btn secondary" data-cvex>${state.cvx?'Hide the example':'See an example CV'}</button></div></div>${state.cvv?'':cvImportBox()}`;
  if(k==='done'){const t=cvText(C),w=wc(t),V=state.cvv&&CV.ver.find(v=>v.id===state.cvv);return `<div class="cvstart"><h3>Download your CV${V?': '+esc(V.label):''}</h3><p class="cvsmall">Check the preview, then save it as a PDF. Send that PDF with your applications.${V?' This is your tailored copy. Switch to your main CV at the top of the preview.':''}</p>
  <div class="cvdl"><button class="btn primary l block" data-cvpdf>${ms('download')}Download PDF</button><p class="cvsmall">Your browser’s print screen opens. Choose <b>Save as PDF</b>, then Save.</p>
+ <button class="btn secondary l block" data-cvdocx>${ms('description')}Download Word (.docx)</button><p class="cvsmall">For companies that ask for a Word file. Check the layout in Word before you send it.</p>
  <button class="btn secondary l block" data-cvol>${ms('north_east')}Open in Overleaf</button><p class="cvsmall">Opens your CV as a LaTeX file in Overleaf (free account) to fine-tune and compile.</p>
  <button class="btn secondary l block" data-cvtex>${ms('description')}Download LaTeX (.tex)</button>
  <button class="btn secondary l block" data-cvchk>${ms('check_circle')}Check this CV</button><p class="cvsmall">Score it against the CV review checklist${w<120?' once you’ve added more':''}.</p></div>
