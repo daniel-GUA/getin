@@ -47,3 +47,21 @@ self.addEventListener('fetch', e => {
   if (same && /\/(assets|qbank)\/|\.(png|svg|jpg|webp|woff2|mjs|js)$/.test(u.pathname)) { e.respondWith(staleWhileRevalidate(e)); return; }
   if (u.hostname === 'cdn.jsdelivr.net' && /@(mediapipe|\d)|pdfjs-dist@/.test(u.pathname)) { e.respondWith(staleWhileRevalidate(e)); return; }
 });
+
+// Push notifications: reminders and alerts from GetIN (sent by the push-send function).
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'GetIN', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'GetIN', {
+    body: d.body || '', tag: d.tag || 'getin', data: { url: d.url || './' },
+    icon: 'icon-192.png', badge: 'icon-192.png'
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
+    for (const w of ws) { if (w.url.split('#')[0] === url.split('#')[0] && 'focus' in w) { w.navigate(url).catch(() => {}); return w.focus(); } }
+    return self.clients.openWindow(url);
+  }));
+});
