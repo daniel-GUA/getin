@@ -204,7 +204,7 @@
 @media(max-width:560px){.atbl table{font-size:13px}.atbl th,.atbl td{padding:6px 5px!important}.atbl td:first-child,.atbl th:first-child{white-space:normal;min-width:72px}}
 .atbl.more{position:relative}.atbl.more::after{content:'Swipe to see all columns →';display:block;font-size:12px;color:rgba(10,10,10,.55);padding:6px 2px 0}
 .aused{display:flex;flex-direction:column;gap:6px;margin:14px 0;padding:14px;border-radius:16px;background:var(--canvas)}.aused b{display:flex;align-items:center;gap:6px}.aused b .ms{width:18px;height:18px}.aused>span{font-size:13px;color:rgba(10,10,10,.6)}.aul{display:flex;flex-wrap:wrap;gap:6px}
-.darow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 8px;border-top:1px solid var(--line,rgba(0,0,0,.08))}.darow b{display:block;font-size:16px}.darow span{font-size:13px;color:var(--text-2)}.darow .pbtns{display:flex;gap:8px;flex-wrap:wrap}.dahint{color:var(--text-2);font-size:14px;margin:0 8px 8px}.dahint .ms{font-size:16px;vertical-align:-3px}@media (max-width:600px){.darow{flex-direction:column;align-items:stretch}.darow .pbtns .btn{flex:1}}.invbox h3{display:flex;align-items:center;gap:8px}.invbox h3 .ms{font-size:20px}.invn{font-size:14px;margin-top:6px}.invn:empty{display:none}.whyc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.whyc .chip{white-space:normal;text-align:left}.dawhy{background:var(--surface,#fff);border-radius:20px;padding:14px;margin:0 0 12px}.dawhy .q{display:block;margin-top:4px}</style>
+.darow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 8px;border-top:1px solid var(--line,rgba(0,0,0,.08))}.darow b{display:block;font-size:16px}.darow span{font-size:13px;color:var(--text-2)}.darow .pbtns{display:flex;gap:8px;flex-wrap:wrap}.dahint{color:var(--text-2);font-size:14px;margin:0 8px 8px}.dahint .ms{font-size:16px;vertical-align:-3px}@media (max-width:600px){.darow{flex-direction:column;align-items:stretch}.darow .pbtns .btn{flex:1}}.invbox h3{display:flex;align-items:center;gap:8px}.invbox h3 .ms{font-size:20px}.invn{font-size:14px;margin-top:6px}.invn:empty{display:none}.whyc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.whyc .chip{white-space:normal;text-align:left}.dawhy{background:var(--surface,#fff);border-radius:20px;padding:14px;margin:0 0 12px}.dawhy .q{display:block;margin-top:4px}.hhome{padding-top:8px}.hhome .hot{margin:0}a.hotc{text-decoration:none;color:#0A0A0A}.hhome .hoth h2{font-size:24px;margin:0;max-width:none;line-height:1.2}.hhome .hotc b{color:#0A0A0A}.hhome .hotf a{color:#fff}@media (min-width:1000px){.hhome .hotl{grid-template-columns:repeat(5,1fr)}}</style>
 <style>
 :root{
   --canvas:#F5F5F5; --tray:#EBEBEB; --surface:#FFFFFF; --subtle:#F0F0F0;
@@ -1275,6 +1275,12 @@ async function loadSurvey(){try{const t=await (await fetch(SHEET,{cache:'no-stor
  const rt=rows.map(r=>parseFloat(r[1])).filter(x=>x>=1&&x<=5);const avg=rt.reduce((a,b)=>a+b,0)/(rt.length||1);
  const nv={n,never:Math.round(never/n*100),conn:why.length?Math.round(conn/why.length*100):0,rate:(Math.round(avg*100)/100).toString()};
  const ch=JSON.stringify(nv)!==JSON.stringify(SV);SV=nv;if(ch&&(location.hash||'#/')==='#/')render();}catch(e){}}
+/* ---- Landing: the same Top 5 students see on Internships, so visitors from posts see it straight away ---- */
+function homeHot(){const L=hotJobs();if(!L.length)return '';
+ return `<section class="block hhome"><section class="hot" aria-labelledby="hhoth"><div class="hoth"><h2 id="hhoth">${ms('local_fire_department')}Top ${L.length} to apply for now</h2><span>Big programmes, open today. Tap one to see how to apply.</span></div>
+ <div class="hotl">${L.map((j,k)=>`<a class="hotc" href="#/internships" data-hotgo="${j.id}"><span class="n">${k+1}</span>${coin(j)}<span class="t"><b>${j.co}</b><span>${j.role}</span><span class="tg">${j.paid?'<em class="pd">Paid</em>':''}${signedIn()?(qualChecks(j).filter(c=>c[0]).length===3?'<em class="ok">You qualify</em>':'<em class="no">Check eligibility</em>'):''}</span></span>${ms('chevron_right')}</a>`).join('')}</div>
+ <p class="hotf">${ms('list')}${signedIn()?`See all ${JOBS.length} internships`:`<a href="#/signup" style="color:inherit;text-decoration:underline">Sign up free</a>&nbsp;to see which ones you qualify for`}</p></section></section>`;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-hotgo]');if(!t)return;e.preventDefault();const id=t.dataset.hotgo;logUse('page','home/top5');location.hash='#/internships';setTimeout(()=>{const b=document.querySelector(`#jlist [data-job="${id}"]`)||document.querySelector(`[data-job="${id}"]`);if(b)b.click();},250);});
 function home(){return `<div class="site">${topnav()}
 <section class="hero">
  <div>
@@ -1298,6 +1304,7 @@ function home(){return `<div class="site">${topnav()}
   <div class="float q"><div class="h">${ms('check_circle')} You qualify <span class="mono plain" style="color:var(--green-dark)">3/3</span></div><span style="font-size:13px;color:var(--text-2)">Example: Aradel Holdings · Internship · Paid</span></div>
  </div>
 </section>
+${homeHot()}
 <section class="block">
  <span class="mono">From our survey of ${SV.n} students · live</span>
  <h2 class="two"><span class="lead">Most students never get</span><br>a high-paying internship.</h2>
