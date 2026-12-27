@@ -1111,10 +1111,10 @@ const SITE=()=>location.origin+location.pathname;
    codeInEmail: the email carries a 6-digit code as well as the link (custom templates need a custom sender) */
 const AUTH_CFG={codeDefault:false,pwPrompt:false,codeInEmail:false,picture:true};
 const ACC={
- async init(){if(!LIVE)return;try{
+ async init(){if(!LIVE)return;setTimeout(()=>{if(!window.ACC_DONE){window.ACC_DONE=true;render();}},8000);try{
   const m=await import('./assets/vendor/supabase-2.121.0.mjs');sb=m.createClient(SBC.url,SBC.anonKey);
   if(AUTH_RET&&AUTH_RET.at&&AUTH_RET.rt){try{await sb.auth.setSession({access_token:AUTH_RET.at,refresh_token:AUTH_RET.rt});}catch(e){}}
-  const {data:{session}}=await sb.auth.getSession();AU=session?.user||null;if(AU)await loadProfile(AU);hydrate();
+  const {data:{session}}=await sb.auth.getSession();AU=session?.user||null;if(AU)await loadProfile(AU);hydrate();window.ACC_DONE=true;
   if(AUTH_RET){const R=AUTH_RET;if(R.err)setTimeout(()=>toast('That link has expired or was already used. Ask for a new one.'),300);
    else if(AU&&R.type==='recovery')location.hash='#/newpass';
    else if(AU){state.sisent=null;location.hash=takeBack()||'#/internships';setTimeout(()=>toast(`Welcome${ME&&ME.name?', '+ME.name.split(' ')[0]:''}. You’re signed in.`),300);}}
@@ -3590,6 +3590,7 @@ function markApplied(id){if(S.apps.some(a=>a.id===id))return;const j=JOBS.find(x
 /* ---- "Did you apply?" page, opened from the next-day reminder ---- */
 let DA_TRY=0,DA_DONE=null;
 function didApply(list){
+ if(LIVE&&!window.ACC_DONE)return shell('Applied',`<div class="empty"><b>Loading…</b></div>`);
  if(!signedIn()){setBack(location.hash);return shell('Applied',`<div class="empty"><b>Log in to update your tracker</b><a class="btn primary" href="#/signin" style="margin-top:12px">Log in</a></div>`);}
  const ids=[...new Set(String(list||'').split(',').map(x=>x.trim()).filter(x=>/^[\w-]{1,60}$/.test(x)))].slice(0,6);
  const miss=ids.filter(id=>/^o_/.test(id)&&!JOBS.some(j=>j.id===id));
