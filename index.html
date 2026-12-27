@@ -3643,6 +3643,7 @@ let DA_TRY=0,DA_DONE=null;
 function didApply(list){
  if(LIVE&&!window.ACC_DONE)return shell('Applied',`<div class="empty"><b>Loading…</b></div>`);
  if(!signedIn()){setBack(location.hash);return shell('Applied',`<div class="empty"><b>Log in to update your tracker</b><a class="btn primary" href="#/signin" style="margin-top:12px">Log in</a></div>`);}
+ if(list==='me'){if(state.daMe===undefined){state.daMe=null;sb.rpc('my_apply_checks').then(({data})=>{state.daMe=Array.isArray(data)?data.join(','):'';if(location.hash.startsWith('#/didapply/'))render();},()=>{state.daMe='';render();});}if(state.daMe===null)return shell('Applied',`<div class="empty"><b>Loading your applications…</b></div>`);list=state.daMe;}
  const ids=[...new Set(String(list||'').split(',').map(x=>x.trim()).filter(x=>/^[\w-]{1,60}$/.test(x)))].slice(0,6);
  const miss=ids.filter(id=>/^o_/.test(id)&&!JOBS.some(j=>j.id===id));
  if(miss.length&&DA_TRY<8&&DA_DONE!==list){DA_TRY++;setTimeout(()=>{if(location.hash.startsWith('#/didapply/'))render();},700);return shell('Applied',`<div class="empty"><b>Loading your applications…</b></div>`);}
