@@ -1463,7 +1463,7 @@ document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList
 const HOT_IDS=['totalsiwes','ngicaow','shell','shellsiwes','nnpcep','seplat','aradel','renaissance','mtnint'];
 function hotJobs(){if(signedIn()&&ME.level==='Graduate')return JOBS.filter(j=>j.grad&&j.status==='open').slice(0,5);return HOT_IDS.map(id=>JOBS.find(j=>j.id===id)).filter(j=>j&&j.status==='open').slice(0,5);}
 function hotBox(){const L=hotJobs();if(!L.length)return '';
- return `<section class="hot" aria-labelledby="hoth" ${state.filter!=='all'||(state.q||'').trim()?'hidden':''}><div class="hoth"><h2 id="hoth">${ms('local_fire_department')}Top ${L.length} to apply for now</h2><span>Big programmes, open today. Start here.</span></div>
+ return `<section class="hot" aria-labelledby="hoth" ${hotHide()?'hidden':''}><div class="hoth"><h2 id="hoth">${ms('local_fire_department')}Top ${L.length} to apply for now</h2><span>Big programmes, open today. Start here.</span></div>
  <div class="hotl">${L.map((j,k)=>{const q=signedIn()?qualChecks(j).filter(c=>c[0]).length:null;
   return `<button class="hotc ${j.id===state.sel?'on':''}" data-job="${j.id}"><span class="n">${k+1}</span>${coin(j)}<span class="t"><b>${j.co}</b><span>${j.role}</span><span class="tg">${j.paid?'<em class="pd">Paid</em>':''}${q===null?'':q===3?'<em class="ok">You qualify</em>':'<em class="no">Check eligibility</em>'}</span></span>${ms('chevron_right')}</button>`;}).join('')}</div>
  <p class="hotf">${ms('list')}All ${JOBS.length} internships are below.</p></section>`;}
@@ -3524,7 +3524,9 @@ function initHome(){
  const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target,to=+el.dataset.count,t0=performance.now();io.unobserve(el);setTimeout(()=>el.textContent=to+el.dataset.suf,1000);
   const step=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e)+el.dataset.suf;if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}),{threshold:.6});
  document.querySelectorAll('[data-count]').forEach(el=>io.observe(el));}
-function hotSync(){const h=document.querySelector('.hot');if(h)h.hidden=state.filter!=='all'||!!(state.q||'').trim();}
+/* Top 5 stays visible with the filter chips; it only steps aside while searching or looking at saved roles */
+function hotHide(){return !!(state.q||'').trim()||state.filter==='saved';}
+function hotSync(){const h=document.querySelector('.hot');if(h)h.hidden=hotHide();}
 function refreshJobs(){persist();$('#jlist').innerHTML=jobRows();hotSync();$('#detail').innerHTML=detail();{const g=document.querySelector('section.gst'),h=gsPanel();if(g){if(h)g.outerHTML=h;else g.remove();}}document.querySelectorAll('[data-filter]').forEach(c=>c.classList.toggle('on',c.dataset.filter===state.filter));
  const sv=document.querySelector('[data-filter="saved"] sup');if(sv)sv.textContent=state.saved.size;}
 
