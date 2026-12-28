@@ -3012,7 +3012,7 @@ function pushPaint(){document.querySelectorAll('.pushc').forEach(c=>{if(!pushAva
 document.addEventListener('click',e=>{const on=e.target.closest('[data-pushon]');if(on){pushOn(false);return;}
  const x=e.target.closest('[data-pushx]');if(x){const c=x.closest('.pushc');let h={};try{h=JSON.parse(localStorage.getItem(PUSH_HIDE)||'{}')}catch(_){}h[c.dataset.pushwhere]=Date.now();try{localStorage.setItem(PUSH_HIDE,JSON.stringify(h))}catch(_){}c.remove();logUse('push_later',c.dataset.pushwhere);}});
 /* ---- Newest unread reminder, shown on the page itself so students don't have to find the bell ---- */
-const NTOP_KINDS=['apply_check','deadline','opens_today','follow_up','courses','new_opening','cv_review','peer_accepted','session_confirmed'];
+const NTOP_KINDS=['apply_check','session_declined','session_confirmed','deadline','opens_today','follow_up','courses','new_opening','cv_review','peer_accepted','session_confirmed'];
 function ntTopHTML(){if(!live()||!AU)return '';const n=(NT.items||[]).find(x=>!x.read&&NTOP_KINDS.includes(x.kind)&&(Date.now()-new Date(x.at||Date.now()))<7*864e5);
  if(!n)return '';return `<div class="ntop"><a href="${esc(n.link&&n.link.startsWith('#/')?n.link:'#/')}" data-ntid="${n.id}">${ms(NTI[n.kind]||'notifications')}<span><b>${esc(n.title)}</b><span>${esc(n.body||'')}</span></span>${ms('chevron_right')}</a><button class="ib sm" data-ntx="${n.id}" aria-label="Dismiss">${ms('close')}</button></div>`;}
 function ntTopPaint(){document.querySelectorAll('[data-ntop]').forEach(el=>{el.innerHTML=ntTopHTML();});}
