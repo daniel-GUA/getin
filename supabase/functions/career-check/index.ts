@@ -371,25 +371,25 @@ function emailsIn(html: string, domain: string) {
 async function findContacts(c: any) {
   const dom = String(c.domain || '').replace(/^www\./, '');
   if (!dom || /\.(jobs)$/.test(dom)) return [];
-  const pages = [...new Set([c.ats === 'page' || !c.ats ? c.careers_url : null, `https://${dom}/careers`, `https://${dom}/contact-us`, `https://${dom}/contact`, `https://${dom}/`].filter(Boolean))] as string[];
+  const pages = [...new Set([c.ats === 'page' || !c.ats ? c.careers_url : null, `https://${dom}/careers`, `https://${dom}/contact-us`, `https://${dom}/contact`, `https://${dom}/`, `https://${dom}/career`, `https://${dom}/join-us`, `https://${dom}/careers/internships`].filter(Boolean))] as string[];
   const found: { email: string; kind: string; url: string }[] = [];
-  for (const u of pages.slice(0, 5)) {
+  for (const u of pages.slice(0, 8)) {
     try {
       if (!(await allowed(u))) continue;
       if (Date.now() - DEADLINE > -30_000) break;
-      const r = await get1(u, {}, 8_000); if (!r.ok) continue;
+      const r = await get1(u, {}, 7_000); if (!r.ok) continue;
       for (const [email, kind] of emailsIn(r.text, dom)) if (!found.some((f) => f.email === email)) found.push({ email, kind, url: r.url || u });
       if (found.some((f) => f.kind !== 'hr')) break;
     } catch { /* next page */ }
   }
   return found.slice(0, 3);
 }
-async function contactPass(t0: number) {
+async function contactPass(t0: number, limit = 8, startBy = 80_000, stopAt = 92_000) {
   let n = 0, saved = 0;
-  if (Date.now() - t0 > 80_000) return { n, saved };
-  const due = await rest(`companies?active=eq.true&domain=not.is.null&contact_checked=is.null&select=id,name,domain,careers_url,ats&order=contact_priority.desc,id.asc&limit=8`);
+  if (Date.now() - t0 > startBy) return { n, saved };
+  const due = await rest(`companies?active=eq.true&domain=not.is.null&contact_checked=is.null&select=id,name,domain,careers_url,ats&order=contact_priority.desc,id.asc&limit=${limit}`);
   await Promise.all(due.map(async (c: any) => {
-    if (Date.now() - t0 > 92_000) return;
+    if (Date.now() - t0 > stopAt) return;
     const list = await findContacts(c); n++;
     for (const f of list) {
       const day = new Date().toISOString().slice(0, 10);
@@ -407,6 +407,7 @@ Deno.serve(async (req) => {
   if (!(await allowedCaller(req, rest))) return new Response('Forbidden', { status: 403 });
   const t0 = Date.now(), body = await req.json().catch(() => ({}));
   DEADLINE = t0 + 120_000;
+  if (body.action === 'contacts') { const r = await contactPass(t0, 24, 5_000, 100_000); console.log('GETIN_CONTACTS ' + JSON.stringify(r)); return Response.json(r); }
   // one run at a time
   const recent = await rest(`checker_runs?finished_at=is.null&started_at=gt.${q(new Date(Date.now() - 4 * 60e3).toISOString())}&select=id`);
   if (recent?.length) return Response.json({ skipped: 'another run is in progress' });
