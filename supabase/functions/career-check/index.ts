@@ -3,7 +3,9 @@ import { UA, INTERN_RX, NG_RX, COMMON_PATHS, findAts, findCareerLink, pageOpenin
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const LIST_URL = 'https://daniel-gua.github.io/getin/data/companies.json';
-const BATCH = 30, PARALLEL = 6, BUDGET_MS = 115_000;
+const BATCH = 30, PARALLEL = 6, BUDGET_MS = 110_000, MAIN_MS = 60_000;
+// Hard stop for every web request in a run, so the run always finishes before the server's 150-second limit.
+let DEADLINE = Date.now() + 120_000;
 import { H, allowedCaller } from './env.ts';
 
 async function rest(path: string, init: RequestInit = {}) {
@@ -16,6 +18,8 @@ const q = encodeURIComponent;
 
 type GetOpts = { method?: string; body?: string; json?: boolean; accept?: string };
 async function get1(url: string, opts: GetOpts, ms: number) {
+  const left = DEADLINE - Date.now(); if (left < 1500) throw new Error('run time used up');
+  ms = Math.min(ms, left);
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
   try {
     const r = await fetch(url, { method: opts.method || 'GET', body: opts.body, redirect: 'follow', signal: ac.signal,
@@ -26,14 +30,15 @@ async function get1(url: string, opts: GetOpts, ms: number) {
 }
 // Slow sites get a second, longer try. Sites whose security certificate the checker can't verify get the plain http page.
 async function get(url: string, opts: GetOpts = {}) {
-  try { return await get1(url, opts, 20_000); }
+  try { return await get1(url, opts, 15_000); }
   catch (e) {
     const m = String((e as Error)?.message || e);
     if (!/abort|timed out|connect|tls|certificate|error sending request|reset|closed/i.test(m)) throw e;
-    await new Promise((res) => setTimeout(res, 1500));
-    try { return await get1(url, opts, 25_000); }
+    if (DEADLINE - Date.now() < 20_000) throw e;
+    await new Promise((res) => setTimeout(res, 1000));
+    try { return await get1(url, opts, 15_000); }
     catch (e2) {
-      if (url.startsWith('https://') && !opts.body) { try { return await get1('http://' + url.slice(8), opts, 20_000); } catch { /* keep the first error */ } }
+      if (url.startsWith('https://') && !opts.body && DEADLINE - Date.now() > 15_000) { try { return await get1('http://' + url.slice(8), opts, 10_000); } catch { /* keep the first error */ } }
       throw e2;
     }
   }
@@ -371,7 +376,8 @@ async function findContacts(c: any) {
   for (const u of pages.slice(0, 5)) {
     try {
       if (!(await allowed(u))) continue;
-      const r = await get1(u, {}, 12_000); if (!r.ok) continue;
+      if (Date.now() - DEADLINE > -30_000) break;
+      const r = await get1(u, {}, 8_000); if (!r.ok) continue;
       for (const [email, kind] of emailsIn(r.text, dom)) if (!found.some((f) => f.email === email)) found.push({ email, kind, url: r.url || u });
       if (found.some((f) => f.kind !== 'hr')) break;
     } catch { /* next page */ }
@@ -380,10 +386,10 @@ async function findContacts(c: any) {
 }
 async function contactPass(t0: number) {
   let n = 0, saved = 0;
-  if (Date.now() - t0 > BUDGET_MS - 15_000) return { n, saved };
+  if (Date.now() - t0 > 80_000) return { n, saved };
   const due = await rest(`companies?active=eq.true&domain=not.is.null&contact_checked=is.null&select=id,name,domain,careers_url,ats&order=id.asc&limit=6`);
   await Promise.all(due.map(async (c: any) => {
-    if (Date.now() - t0 > BUDGET_MS - 5_000) return;
+    if (Date.now() - t0 > 92_000) return;
     const list = await findContacts(c); n++;
     for (const f of list) {
       const day = new Date().toISOString().slice(0, 10);
@@ -400,6 +406,7 @@ async function contactPass(t0: number) {
 Deno.serve(async (req) => {
   if (!(await allowedCaller(req, rest))) return new Response('Forbidden', { status: 403 });
   const t0 = Date.now(), body = await req.json().catch(() => ({}));
+  DEADLINE = t0 + 120_000;
   // one run at a time
   const recent = await rest(`checker_runs?finished_at=is.null&started_at=gt.${q(new Date(Date.now() - 4 * 60e3).toISOString())}&select=id`);
   if (recent?.length) return Response.json({ skipped: 'another run is in progress' });
@@ -410,7 +417,7 @@ Deno.serve(async (req) => {
     const due = await rest(`companies?active=eq.true&select=id,name,domain,sector,careers_url,ats,status&order=last_checked.asc.nullsfirst&limit=${BATCH}`);
     let i = 0;
     const worker = async () => {
-      while (i < due.length && Date.now() - t0 < BUDGET_MS) {
+      while (i < due.length && Date.now() - t0 < MAIN_MS) {
         const c = due[i++];
         const res = await checkCompany(c);
         try { summary.new_openings += await save(res); } catch (e) { summary.errors++; console.error('save', c.domain, String(e)); }
@@ -419,9 +426,9 @@ Deno.serve(async (req) => {
       }
     };
     await Promise.all(Array.from({ length: PARALLEL }, worker));
+    summary.contacts = await contactPass(t0);
     summary.dated = await datePass(t0);
     summary.rechecked = await recheckPass(t0);
-    summary.contacts = await contactPass(t0);
   } catch (e) { summary.fatal = String(e); }
   await rest(`checker_runs?id=eq.${run.id}`, { method: 'PATCH', body: JSON.stringify({ finished_at: new Date().toISOString(), checked: summary.checked, found: summary.found, new_openings: summary.new_openings, errors: summary.errors, note: JSON.stringify(summary.statuses).slice(0, 300) }) });
   console.log('GETIN_RUN ' + JSON.stringify({ ...summary, ms: Date.now() - t0 }));
