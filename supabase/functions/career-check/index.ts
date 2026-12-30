@@ -340,6 +340,63 @@ async function recheckPass(t0: number) {
   return n;
 }
 
+
+// ---- Published HR / recruitment emails ----
+// Only addresses a company publishes on its own website, on its own domain, and only role addresses
+// (careers@, recruitment@, hr@ ...). Never named staff, never guessed. Saved hidden for a team member to check.
+const ROLE = /^(hr|hrm|hrd|humanresources?|human[._-]?resources?|careers?|career[._-]?opportunities|recruit(ment|ing|er|ers)?|talent([._-]?acquisition)?|jobs?|vacanc(y|ies)|siwes|it[._-]?students?|industrial[._-]?training|interns?(hips?)?|graduates?|graduate[._-]?trainees?|resourcing|hiring|employment|people([._-]?team)?|cv|apply|applications?)([._-][a-z0-9]+)?$/i;
+function rootLabel(host: string) {
+  const parts = host.toLowerCase().replace(/^www\./, '').split('.');
+  // drop public suffixes like com.ng, co.uk, gov.ng, org.ng
+  while (parts.length > 2 && /^(com|co|org|gov|edu|net|ac|ltd|plc)$/.test(parts[parts.length - 2])) parts.splice(parts.length - 2, 1);
+  return parts.length >= 2 ? parts[parts.length - 2] : parts[0];
+}
+function emailsIn(html: string, domain: string) {
+  const t = html.replace(/&#64;|&#x40;|%40/gi, '@').replace(/\s*[\[(]\s*at\s*[\])]\s*/gi, '@').replace(/\s*[\[(]\s*dot\s*[\])]\s*/gi, '.');
+  const want = rootLabel(domain), out = new Map<string, string>();
+  for (const m of t.matchAll(/[A-Za-z0-9._%+-]{2,40}@[A-Za-z0-9.-]+\.[A-Za-z]{2,10}/g)) {
+    const e = m[0].toLowerCase().replace(/\.+$/, ''); const [local, host] = e.split('@');
+    if (/\.(png|jpe?g|gif|svg|webp)$/.test(host)) continue;
+    if (rootLabel(host) !== want) continue;          // must be the company's own domain
+    if (!ROLE.test(local)) continue;                  // role address only
+    out.set(e, /siwes|intern|industrial|it[._-]?stud|graduate/.test(local) ? 'siwes' : /recruit|career|talent|job|vacanc|hiring|apply|application|cv|resourcing|employment/.test(local) ? 'careers' : 'hr');
+  }
+  return out;
+}
+async function findContacts(c: any) {
+  const dom = String(c.domain || '').replace(/^www\./, '');
+  if (!dom || /\.(jobs)$/.test(dom)) return [];
+  const pages = [...new Set([c.ats === 'page' || !c.ats ? c.careers_url : null, `https://${dom}/careers`, `https://${dom}/contact-us`, `https://${dom}/contact`, `https://${dom}/`].filter(Boolean))] as string[];
+  const found: { email: string; kind: string; url: string }[] = [];
+  for (const u of pages.slice(0, 5)) {
+    try {
+      if (!(await allowed(u))) continue;
+      const r = await get1(u, {}, 12_000); if (!r.ok) continue;
+      for (const [email, kind] of emailsIn(r.text, dom)) if (!found.some((f) => f.email === email)) found.push({ email, kind, url: r.url || u });
+      if (found.some((f) => f.kind !== 'hr')) break;
+    } catch { /* next page */ }
+  }
+  return found.slice(0, 3);
+}
+async function contactPass(t0: number) {
+  let n = 0, saved = 0;
+  if (Date.now() - t0 > BUDGET_MS - 15_000) return { n, saved };
+  const due = await rest(`companies?active=eq.true&domain=not.is.null&contact_checked=is.null&select=id,name,domain,careers_url,ats&order=id.asc&limit=6`);
+  await Promise.all(due.map(async (c: any) => {
+    if (Date.now() - t0 > BUDGET_MS - 5_000) return;
+    const list = await findContacts(c); n++;
+    for (const f of list) {
+      const day = new Date().toISOString().slice(0, 10);
+      try {
+        await rest('company_contacts', { method: 'POST', body: JSON.stringify([{ company: c.name, company_id: c.id, email: f.email, url: f.url, kind: f.kind === 'siwes' ? 'careers' : f.kind, is_public: false, source: 'Auto: company website', note: `Found on ${f.url} on ${day}${f.kind === 'siwes' ? ' (SIWES / internship address)' : ''}. Check the page, then publish.` }]) });
+        saved++;
+      } catch (e) { console.error('contact save', c.domain, String(e)); }
+    }
+    await rest(`companies?id=eq.${c.id}`, { method: 'PATCH', body: JSON.stringify({ contact_checked: new Date().toISOString() }) });
+  }));
+  return { n, saved };
+}
+
 Deno.serve(async (req) => {
   if (!(await allowedCaller(req, rest))) return new Response('Forbidden', { status: 403 });
   const t0 = Date.now(), body = await req.json().catch(() => ({}));
@@ -364,6 +421,7 @@ Deno.serve(async (req) => {
     await Promise.all(Array.from({ length: PARALLEL }, worker));
     summary.dated = await datePass(t0);
     summary.rechecked = await recheckPass(t0);
+    summary.contacts = await contactPass(t0);
   } catch (e) { summary.fatal = String(e); }
   await rest(`checker_runs?id=eq.${run.id}`, { method: 'PATCH', body: JSON.stringify({ finished_at: new Date().toISOString(), checked: summary.checked, found: summary.found, new_openings: summary.new_openings, errors: summary.errors, note: JSON.stringify(summary.statuses).slice(0, 300) }) });
   console.log('GETIN_RUN ' + JSON.stringify({ ...summary, ms: Date.now() - t0 }));
