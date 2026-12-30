@@ -349,6 +349,7 @@ async function recheckPass(t0: number) {
 // ---- Published HR / recruitment emails ----
 // Only addresses a company publishes on its own website, on its own domain, and only role addresses
 // (careers@, recruitment@, hr@ ...). Never named staff, never guessed. Saved hidden for a team member to check.
+const GEN = /^(info|contact|contactus|enquir(y|ies)|inquir(y|ies)|hello|mail|office|admin)([._-][a-z0-9]+)?$/i;
 const ROLE = /^(hr|hrm|hrd|humanresources?|human[._-]?resources?|careers?|career[._-]?opportunities|recruit(ment|ing|er|ers)?|talent([._-]?acquisition)?|jobs?|vacanc(y|ies)|siwes|it[._-]?students?|industrial[._-]?training|interns?(hips?)?|graduates?|graduate[._-]?trainees?|resourcing|hiring|employment|people([._-]?team)?|cv|apply|applications?)([._-][a-z0-9]+)?$/i;
 function rootLabel(host: string) {
   const parts = host.toLowerCase().replace(/^www\./, '').split('.');
@@ -363,7 +364,7 @@ function emailsIn(html: string, domain: string) {
     const e = m[0].toLowerCase().replace(/\.+$/, ''); const [local, host] = e.split('@');
     if (/\.(png|jpe?g|gif|svg|webp)$/.test(host)) continue;
     if (rootLabel(host) !== want) continue;          // must be the company's own domain
-    if (!ROLE.test(local)) continue;                  // role address only
+    if (!ROLE.test(local)) { if (GEN.test(local) && !out.has(e)) out.set(e, 'general'); continue; } // role address only; general inbox kept as a fallback
     out.set(e, /siwes|intern|industrial|it[._-]?stud|graduate/.test(local) ? 'siwes' : /recruit|career|talent|job|vacanc|hiring|apply|application|cv|resourcing|employment/.test(local) ? 'careers' : 'hr');
   }
   return out;
@@ -379,10 +380,11 @@ async function findContacts(c: any) {
       if (Date.now() - DEADLINE > -30_000) break;
       const r = await get1(u, {}, 7_000); if (!r.ok) continue;
       for (const [email, kind] of emailsIn(r.text, dom)) if (!found.some((f) => f.email === email)) found.push({ email, kind, url: r.url || u });
-      if (found.some((f) => f.kind !== 'hr')) break;
+      if (found.some((f) => f.kind === 'careers' || f.kind === 'siwes')) break;
     } catch { /* next page */ }
   }
-  return found.slice(0, 3);
+  const best = found.filter((f) => f.kind !== 'general');
+  return (best.length ? best : found.filter((f) => f.kind === 'general').slice(0, 1)).slice(0, 3);
 }
 async function contactPass(t0: number, limit = 8, startBy = 80_000, stopAt = 92_000) {
   let n = 0, saved = 0;
@@ -394,7 +396,7 @@ async function contactPass(t0: number, limit = 8, startBy = 80_000, stopAt = 92_
     for (const f of list) {
       const day = new Date().toISOString().slice(0, 10);
       try {
-        await rest('company_contacts', { method: 'POST', body: JSON.stringify([{ company: c.name, company_id: c.id, email: f.email, url: f.url, kind: f.kind === 'siwes' ? 'careers' : f.kind, is_public: false, source: 'Auto: company website', note: `Found on ${f.url} on ${day}${f.kind === 'siwes' ? ' (SIWES / internship address)' : ''}. Check the page, then publish.` }]) });
+        await rest('company_contacts', { method: 'POST', body: JSON.stringify([{ company: c.name, company_id: c.id, email: f.email, url: f.url, kind: f.kind === 'siwes' ? 'careers' : f.kind, is_public: false, source: 'Auto: company website', note: `Found on ${f.url} on ${day}${f.kind === 'siwes' ? ' (SIWES / internship address)' : f.kind === 'general' ? ' (general inbox: no HR address published; ask them to forward to HR)' : ''}. Check the page, then publish.` }]) });
         saved++;
       } catch (e) { console.error('contact save', c.domain, String(e)); }
     }
