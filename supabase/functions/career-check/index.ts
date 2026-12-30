@@ -372,15 +372,27 @@ function emailsIn(html: string, domain: string) {
 async function findContacts(c: any) {
   const dom = String(c.domain || '').replace(/^www\./, '');
   if (!dom || /\.(jobs)$/.test(dom)) return [];
-  const pages = [...new Set([c.ats === 'page' || !c.ats ? c.careers_url : null, `https://${dom}/careers`, `https://${dom}/contact-us`, `https://${dom}/contact`, `https://${dom}/`, `https://${dom}/career`, `https://${dom}/join-us`, `https://${dom}/careers/internships`].filter(Boolean))] as string[];
-  const found: { email: string; kind: string; url: string }[] = [];
-  for (const u of pages.slice(0, 8)) {
+  const want = rootLabel(dom);
+  const queue: string[] = [...new Set([c.ats === 'page' || !c.ats ? c.careers_url : null, `https://${dom}/careers`, `https://${dom}/`, `https://${dom}/contact-us`, `https://${dom}/contact`].filter(Boolean))] as string[];
+  const seen = new Set<string>(), found: { email: string; kind: string; url: string }[] = [];
+  let fetches = 0;
+  while (queue.length && fetches < 11) {
+    const u = queue.shift()!; if (seen.has(u)) continue; seen.add(u);
+    if (Date.now() - DEADLINE > -25_000) break;
     try {
       if (!(await allowed(u))) continue;
-      if (Date.now() - DEADLINE > -30_000) break;
+      fetches++;
       const r = await get1(u, {}, 7_000); if (!r.ok) continue;
       for (const [email, kind] of emailsIn(r.text, dom)) if (!found.some((f) => f.email === email)) found.push({ email, kind, url: r.url || u });
-      if (found.some((f) => f.kind === 'careers' || f.kind === 'siwes')) break;
+      if (found.some((f) => f.kind === 'careers' || f.kind === 'siwes' || f.kind === 'hr')) break;
+      // follow links on the company's own site that look like job, vacancy, SIWES or HR pages
+      const base = r.url || u, links: string[] = [];
+      for (const m of r.text.matchAll(/href\s*=\s*["']([^"'#]+)["'][^>]*>([\s\S]{0,120}?)<\/a>/gi)) {
+        const label = m[2].replace(/<[^>]+>/g, ' '), href = m[1];
+        if (!/career|vacanc|recruit|job|siwes|intern|industrial|join[-_ ]?us|work[-_ ]?with[-_ ]?us|human[-_ ]?resource|\bhr\b|graduate|opportunit/i.test(href + ' ' + label)) continue;
+        try { const abs = new URL(href, base); if (!/^https?:$/.test(abs.protocol) || rootLabel(abs.hostname) !== want || /\.(pdf|docx?|jpe?g|png)$/i.test(abs.pathname)) continue; links.push(abs.href.replace(/#.*$/, '')); } catch { /* bad link */ }
+      }
+      for (const l of links.slice(0, 6)) if (!seen.has(l) && !queue.includes(l)) queue.splice(0, 0, l);
     } catch { /* next page */ }
   }
   const best = found.filter((f) => f.kind !== 'general');
