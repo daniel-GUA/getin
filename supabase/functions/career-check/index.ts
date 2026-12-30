@@ -387,7 +387,7 @@ async function findContacts(c: any) {
 async function contactPass(t0: number) {
   let n = 0, saved = 0;
   if (Date.now() - t0 > 80_000) return { n, saved };
-  const due = await rest(`companies?active=eq.true&domain=not.is.null&contact_checked=is.null&select=id,name,domain,careers_url,ats&order=id.asc&limit=6`);
+  const due = await rest(`companies?active=eq.true&domain=not.is.null&contact_checked=is.null&select=id,name,domain,careers_url,ats&order=contact_priority.desc,id.asc&limit=8`);
   await Promise.all(due.map(async (c: any) => {
     if (Date.now() - t0 > 92_000) return;
     const list = await findContacts(c); n++;
@@ -414,7 +414,7 @@ Deno.serve(async (req) => {
   const summary: any = { run: run.id, checked: 0, found: 0, new_openings: 0, errors: 0, statuses: {} };
   try {
     if (body.action === 'sync' || (await rest('companies?select=id&limit=1')).length === 0) summary.synced = await syncList();
-    const due = await rest(`companies?active=eq.true&select=id,name,domain,sector,careers_url,ats,status&order=last_checked.asc.nullsfirst&limit=${BATCH}`);
+    const due = await rest(`companies?active=eq.true&contact_only=is.false&select=id,name,domain,sector,careers_url,ats,status&order=last_checked.asc.nullsfirst&limit=${BATCH}`);
     let i = 0;
     const worker = async () => {
       while (i < due.length && Date.now() - t0 < MAIN_MS) {

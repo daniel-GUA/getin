@@ -1510,7 +1510,7 @@ function detailBody(){let j=JOBS.find(x=>x.id===state.sel);if(!j){j=JOBS.find(x=
 
 let ALLDIR=[],DIRSTATES=[],DIRLOAD=false;const DOTS=['#1C7ED6','#C2410C','#0B7285','#862E9C','#2B8A3E','#E8590C','#5F3DC4','#A61E4D'];
 async function loadDir(){if(DIRLOAD)return;DIRLOAD=true;try{const rs=await Promise.all(['directory-1.json','directory-2.json'].map(f=>fetch(f).then(r=>r.json())));
- ALLDIR=rs.flat().map((d,i)=>({co:d.n,sector:d.k,area:d.c+(d.s&&d.s!==d.c?', '+d.s:''),st:d.s,addr:d.a,dot:DOTS[i%DOTS.length]}));
+ ALLDIR=rs.flat().map((d,i)=>({co:d.n,sector:d.k,area:d.c+(d.s&&d.s!==d.c?', '+d.s:''),st:d.s,addr:d.a,w:d.w||'',dot:DOTS[i%DOTS.length]}));
  const c={};ALLDIR.forEach(d=>c[d.st]=(c[d.st]||0)+1);DIRSTATES=Object.keys(c).filter(Boolean).sort((a,b)=>a.localeCompare(b));
  DIR.length=0;DIR.push(...ALLDIR);ctMerge();if(location.hash==='#/directory')render();ctLoad();}catch(e){DIRLOAD=false;}}
 const FREE_DIR=3;
@@ -3316,8 +3316,12 @@ async function ctLoad(force){if(!live()){if(CT.for){CT.rows=null;CT.for=null;ctM
  if(CT.loading||(!force&&CT.for===AU.id&&CT.rows))return;CT.loading=true;
  try{const {data,error}=await sb.from('company_contacts').select('id,company,email,url,kind,person,role,location,note,is_public').eq('is_public',true).order('company');if(!error){CT.rows=data||[];CT.for=AU.id;}}catch(e){}
  CT.loading=false;ctMerge();if(location.hash==='#/directory'&&DIR.length&&DIR[0].st)dirRender();}
-function ctMerge(){if(!ALLDIR.length)return;const by={};(CT.rows||[]).forEach(c=>{const k=ctKey(c.company);(by[k]=by[k]||[]).push(c);});
- const used=new Set(),out=ALLDIR.map(d=>{const k=ctKey(d.co),ct=by[k]||null;if(ct)used.add(k);return {...d,ct};});
+function ctRoot(h){const p=String(h||'').toLowerCase().replace(/^www\./,'').split('.');while(p.length>2&&/^(com|co|org|gov|edu|net|ac|ltd|plc)$/.test(p[p.length-2]))p.splice(p.length-2,1);return p.length>=2?p[p.length-2]:p[0]||'';}
+function ctMerge(){if(!ALLDIR.length)return;const by={},byDom={};(CT.rows||[]).forEach(c=>{const k=ctKey(c.company);(by[k]=by[k]||[]).push(c);if(c.email){const r=ctRoot(c.email.split('@')[1]);(byDom[r]=byDom[r]||[]).push(c);}});
+ const used=new Set(),usedId=new Set(),out=ALLDIR.map(d=>{const k=ctKey(d.co);let ct=by[k]||null;if(ct)used.add(k);
+  if(d.w){const dm=byDom[ctRoot(d.w)];if(dm){ct=[...(ct||[]),...dm.filter(c=>!(ct||[]).includes(c))];dm.forEach(c=>usedId.add(c.id));}}
+  return {...d,ct};});
+ Object.keys(by).forEach(k=>{if(!used.has(k)&&by[k].every(c=>usedId.has(c.id)))used.add(k);});
  Object.entries(by).forEach(([k,ct],i)=>{if(used.has(k))return;const loc=(ct.find(c=>c.location)||{}).location||'';out.push({co:ct[0].company,sector:'From GetIN’s contact list',area:loc||'Location not stated',st:ctState(loc),addr:null,dot:DOTS[(ALLDIR.length+i)%DOTS.length],ct,extra:true});});
  out.sort((a,b)=>(b.ct?1:0)-(a.ct?1:0));
  const sel=DIR[state.dsel];DIR.length=0;DIR.push(...out);state.dsel=sel?DIR.findIndex(d=>d.co===sel.co):-1;
