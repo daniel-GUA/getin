@@ -1097,6 +1097,11 @@ const signedIn=()=>LIVE?!!AU:!!S.session;
 const accts=()=>{try{return JSON.parse(localStorage.getItem('getin-accounts')||'{}')}catch(e){return{}}};
 const putAccts=a=>{try{localStorage.setItem('getin-accounts',JSON.stringify(a))}catch(e){}};
 async function hash(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('getin:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(t)}}
+/* Free leaked-password check: only the first 5 characters of the password's SHA-1 hash leave the browser (k-anonymity, haveibeenpwned.com). If the check can't run, sign-up carries on. */
+async function pwBreached(pw){try{if(!pw||!crypto.subtle||!LIVE)return;const h=[...new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(pw)))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),4000);const res=await fetch('https://api.pwnedpasswords.com/range/'+h.slice(0,5),{signal:ac.signal,headers:{'Add-Padding':'true'}});clearTimeout(tm);if(!res.ok)return;
+ const t=await res.text(),suf=h.slice(5);const hit=t.split('\n').some(l=>{const [x,c]=l.trim().split(':');return x===suf&&+c>0;});
+ if(hit)throw {message:'This password has appeared in a data leak on another website, so it is easy to guess. Please choose a different one.',leaked:true};}catch(e){if(e&&e.leaked)throw e;}}
 const ERR={invalid_credentials:'Email or password is wrong.',email_not_confirmed:'Confirm your email first: open the link we sent you, then log in.',user_already_exists:'An account already uses this email. Log in instead.',weak_password:'Use at least 8 characters.',email_address_invalid:'That email address doesn’t look right.',validation_failed:'That email address doesn’t look right.',over_email_send_rate_limit:'Too many emails sent. Wait a few minutes and try again.',over_request_rate_limit:'Too many tries. Wait a few minutes and try again.',same_password:'Choose a password you haven’t used before.',network:'No internet connection. Check your data and try again.',email_address_not_authorized:'We can’t send a sign-up email to this address yet. GetIN is in testing: ask the GetIN team to add you.',unexpected_failure:'We couldn’t send the confirmation email. Try again in a few minutes.'};
 const errMsg=e=>ERR[e?.code]||(/fetch|network/i.test(e?.message||'')?ERR.network:e?.message)||'Something went wrong. Try again.';
 const sbErr=e=>{throw {code:e.code||(e.status===400&&/credential/i.test(e.message)?'invalid_credentials':''),message:e.message}};
@@ -1127,7 +1132,7 @@ const ACC={
    if(ev==='PASSWORD_RECOVERY'){AU=ses?.user||null;location.hash='#/newpass';return;}
    const u=ses?.user||null;if((u&&u.id)===(AU&&AU.id))return;AU=u;CV=null;if(u)await loadProfile(u);else S=blank();hydrate();store();render();});
  }catch(e){toast('Couldn’t reach the sign-in service')}},
- async signUp(email,pw,user,meta){email=email.trim().toLowerCase();
+ async signUp(email,pw,user,meta){email=email.trim().toLowerCase();if(!meta||meta.pw_kind!=='picture')await pwBreached(pw);
   if(LIVE){const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:SITE(),data:{getin:user,...refMeta(),...(meta||{})}}});if(error)sbErr(error);
    if(data.user&&data.user.identities&&data.user.identities.length===0)throw{code:'user_already_exists'};
    if(!data.session)return {confirm:true};AU=data.user;S={...blank(),user};store();return {}}
@@ -1141,7 +1146,7 @@ const ACC={
   if(error){if(/signups not allowed|not found|otp_disabled/i.test(error.message||'')&&!create)throw{message:'No GetIN account uses that email. Create an account first.'};sbErr(error);}},
  async verifyCode(email,code){email=email.trim().toLowerCase();const {data,error}=await sb.auth.verifyOtp({email,token:code.trim(),type:'email'});if(error)sbErr(error);AU=data.user;CV=null;await loadProfile(AU);},
  async dropPassword(){const a=new Uint8Array(24);crypto.getRandomValues(a);const pw=btoa(String.fromCharCode(...a))+'!a1';const {error}=await sb.auth.updateUser({password:pw,data:{pw_off:true}});if(error)sbErr(error);},
- async setPassword(pw){const {error}=await sb.auth.updateUser({password:pw});if(error)sbErr(error)},
+ async setPassword(pw){await pwBreached(pw);const {error}=await sb.auth.updateUser({password:pw});if(error)sbErr(error)},
  async resend(email){if(!LIVE)return;const {error}=await sb.auth.resend({type:'signup',email:email.trim(),options:{emailRedirectTo:SITE()}});if(error)sbErr(error)},
  async signOut(){if(LIVE){await sb.auth.signOut();AU=null;CV=null}else store();S=blank();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},
  async remove(){if(LIVE){const {error}=await sb.rpc('delete_my_account');if(error)sbErr(error);await sb.auth.signOut();AU=null}
@@ -1288,7 +1293,7 @@ function topnav(active){
  const L=[['Internships','#/internships'],['Directory','#/directory'],['Prep','#/prep'],['Mentors','#/mentors'],['Universities','#/universities']];
  return `<nav class="topnav">${lockup()}<div class="links">${L.map(([l,h])=>`<a href="${h}" class="${l===active?'on':''}">${l}</a>`).join('')}</div>
  <div class="navr">${signedIn()?`<a class="btn primary" href="#/internships">Open GetIN ${ms('arrow_forward')}</a>`:`<a class="btn ghost" href="#/signin">Log in</a><a class="btn primary" href="#/signup">Get started</a>`}</div></nav>`;}
-const foot=()=>`<footer class="foot"><div class="l">${lockup()}<span>© 2026 GetIN · Putting you on, every step of the way.</span></div><div class="fl"><a href="#/share">Interned before? Share your experience</a><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a><a href="#/admin">GetIN team</a><span class="mono">Listings checked ${CHECKED_AT?fmtD(CHECKED_AT):'every few hours'}</span></div></footer>`;
+const foot=()=>`<footer class="foot"><div class="l">${lockup()}<span>© 2026 GetIN by Team Eclipse. All rights reserved. · Putting you on, every step of the way.</span></div><div class="fl"><a href="#/share">Interned before? Share your experience</a><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a><a href="#/admin">GetIN team</a><span class="mono">Listings checked ${CHECKED_AT?fmtD(CHECKED_AT):'every few hours'}</span></div></footer>`;
 
 /* Survey figures, read live from the Google Sheet (answer columns only, no emails) */
 let SV={n:67,never:82,conn:71,rate:'2.75'};
