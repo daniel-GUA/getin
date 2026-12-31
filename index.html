@@ -1521,7 +1521,7 @@ async function loadDir(){if(DIRLOAD)return;DIRLOAD=true;try{const rs=await Promi
 const FREE_DIR=3;
 const DIR_RULES=[
  [/refin|petrol|\boil\b|\bgas\b|\blng\b|lpg|nnpc|\bnetco\b|seplat|chevron|shell|totalenergies|total energies|agip|exxon|drill|offshore|lubricant|tank farm|depot|terminal/i,['Mechanical Engineering','Chemical Engineering','Electrical/Electronics Engineering']],
- [/manufactur|industr|\bfoods?\b|flour|brew|bottling|cement|steel|plastic|pharm|paint|sugar|beverage|nestl|cadbury|unilever|dangote|lafarge|\bbua\b|chemic|fertili|glass|soap|detergent|dairy|process|packag|textile/i,['Mechanical Engineering','Chemical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering']],
+ [/manufactur|industr|\bfoods?\b|flour|brew|bottling|cement|steel|plastic|pharm|paint|sugar|beverage|nestl|cadbury|unilever|dangote|lafarge|\bhbm\b|\bbua\b|chemic|fertili|glass|soap|detergent|dairy|process|packag|textile/i,['Mechanical Engineering','Chemical Engineering','Electrical/Electronics Engineering','Mechatronics Engineering']],
  [/power|energy|electric|solar|\bdisco\b|genco|transmission|egbin|siemens|schneider|\babb\b|generator|inverter/i,['Electrical/Electronics Engineering','Mechanical Engineering']],
  [/telecom|\bmtn\b|airtel|globacom|\bglo\b|9mobile|\bict\b|software|technolog|digital|computer|\bdata\b|network|\bihs\b|systems/i,['Computer Engineering','Electrical/Electronics Engineering']],
  [/construct|julius berger|cccc|structur|civil|\broads?\b|consult|estate|propert|survey|architect|bridge/i,['Civil Engineering','Mechanical Engineering']],
