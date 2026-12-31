@@ -22,6 +22,7 @@ Hard rules:
 - Strictly formal British English, as in a formal letter. First person ("I", "my").
 - No contractions of any kind: write "I am", "I would", "do not", "it is".
 - No abbreviations or acronyms except SIWES and names exactly as given (company names, tool names such as AutoCAD or MATLAB). Write "curriculum vitae", "for example", "and so on" in full; never "CV", "e.g.", "etc.", "approx.".
+- When the student's own answers are given, they come first: "why" must reflect their area of interest and their career aim; "fit" must describe the project or achievement they are proud of (in formal terms) and what they want to learn. Use curriculum vitae facts only to add detail.
 - Use only facts given. Never invent projects, grades, tools, employers, awards, numbers or dates. Never claim experience the facts do not show.
 - Never write "I would like"; use "I wish to", "I hope to" or "I am keen to".
 - No flattery clichés: avoid "esteemed", "reputable", "prestigious", "world-class", "I am writing to", "I trust", "dynamic", "passionate".
@@ -65,6 +66,7 @@ Deno.serve(async (req) => {
   const company = s("company", 120);
   if (!company) return j({ error: "No company" }, 400);
   const facts = String(b.facts ?? "").slice(0, 1800);
+  const answers = String(b.answers ?? "").slice(0, 1400);
   const input = {
     company, site: s("site", 80), line_of_work: s("field", 120), what_to_learn_there: s("work", 160),
     course: s("course", 80), level: s("level", 40), course_subjects: s("subjects", 200), practical_skills_hoped_for: s("skills", 200),
@@ -75,8 +77,8 @@ Deno.serve(async (req) => {
     if (left < 0) return j({ error: "limit" }, 429);
   }
 
-  const prompt = `Company and student:\n${JSON.stringify(input, null, 1)}\n\nStudent facts (from their own curriculum vitae; use only these):\n${facts || "(none given)"}\n\nVariation seed: ${s("seed", 40)}`;
-  const allowNums = (company + " " + facts + " " + input.level + " " + input.site).match(/\d+/g) || [];
+  const prompt = `Company and student:\n${JSON.stringify(input, null, 1)}\n\nStudent's own answers to our fixed questions (may be informal; use their meaning, rewrite in formal English, never copy slang):\n${answers || "(none given)"}\n\nStudent facts (from their own curriculum vitae; use only these):\n${facts || "(none given)"}\n\nVariation seed: ${s("seed", 40)}`;
+  const allowNums = (company + " " + facts + " " + answers + " " + input.level + " " + input.site).match(/\d+/g) || [];
   let out: { why: string; fit: string } | null = null, via = "";
   for (let attempt = 0; attempt < 2 && !out; attempt++) {
     if (key) { try { out = check(await viaClaude(key, prompt), allowNums); via = "claude"; } catch (err) { console.error("claude:", String(err).slice(0, 300)); } }
