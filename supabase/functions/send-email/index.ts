@@ -10,28 +10,66 @@ const json = (b: unknown, status = 200) =>
 const esc = (s: string) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
+const CHIP: Record<string, [string, string, string]> = {
+  deadline: ["Test & interview", "#FDEBDC", "#A64D0D"],
+  follow_up: ["Follow-up", "#E3EEFB", "#1D5BB5"],
+  identity: ["Profile check", "#E2F2EA", "#006A47"],
+  verified: ["Verified", "#E2F2EA", "#006A47"],
+  cv_review: ["CV review", "#E3EEFB", "#1D5BB5"],
+  cv_shared: ["CV shared", "#E3EEFB", "#1D5BB5"],
+  stats: ["Admin", "#EBEBEB", "#0A0A0A"],
+  health: ["Admin", "#FCE7EC", "#B4234A"],
+};
+const chip = (k: string) => {
+  const c = CHIP[k] || (/^(session|peer|match)/.test(k) ? ["Mentor session", "#ECE7FB", "#5B45B8"]
+    : /^mentor/.test(k) ? ["Mentor", "#ECE7FB", "#5B45B8"] : ["Update", "#EBEBEB", "#0A0A0A"]);
+  return `<span style="display:inline-block;background:${c[1]};color:${c[2]};font:600 11px/1 'Geist Mono',ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px">${esc(c[0])}</span>`;
+};
+const LEAD: Record<string, string> = { deadline: "Big day coming.", follow_up: "Still waiting?", identity: "Profile check.", verified: "Good news.", cv_review: "Feedback is in.", cv_shared: "CV shared.", stats: "Yesterday on GetIN.", health: "Heads up." };
+const NEXT: Record<string, string> = { deadline: "Let’s get you ready.", follow_up: "A nudge can help.", identity: "Here’s the result.", verified: "You’re verified.", cv_review: "Take a look.", cv_shared: "Here’s the update.", stats: "Your numbers.", health: "Something needs a look." };
+const F = `'Inter Tight',Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif`;
+
 function html(first: string | null, items: any[]) {
-  const rows = items.map((n) => {
+  const head = items.length > 1 ? `You have ${items.length} updates` : esc(items[0].title);
+  const cards = items.map((n) => {
     const url = SITE + (n.link && String(n.link).startsWith("#/") ? n.link : "#/");
-    return `<tr><td style="padding:14px 0;border-top:1px solid #e6eaf2">
-      <div style="font:600 16px/1.35 Arial,sans-serif;color:#0b1b3f">${esc(n.title)}</div>
-      <div style="font:14px/1.5 Arial,sans-serif;color:#3b4a66;margin:4px 0 8px">${esc(n.body || "")}</div>
-      <a href="${esc(url)}" style="font:600 14px Arial,sans-serif;color:#1d4ed8;text-decoration:none">Open in GetIN &rarr;</a></td></tr>`;
+    return `<tr><td style="padding:0 0 12px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border-radius:20px">
+      <tr><td style="padding:22px 22px 24px">
+        ${chip(n.kind)}
+        <div style="font:700 20px/1.25 ${F};color:#0A0A0A;margin:14px 0 6px">${esc(n.title)}</div>
+        <div style="font:400 15px/1.55 ${F};color:#666666;margin:0 0 18px">${esc(n.body || "")}</div>
+        <a href="${esc(url)}" style="display:inline-block;background:#0A0A0A;color:#FFFFFF;font:600 14px/1 ${F};text-decoration:none;padding:13px 20px;border-radius:999px">Open in GetIN&nbsp;&rarr;</a>
+      </td></tr></table></td></tr>`;
   }).join("");
-  return `<!doctype html><html><body style="margin:0;background:#f4f7fc;padding:24px 12px">
-  <table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#fff;border-radius:14px;padding:24px">
-  <tr><td style="font:700 20px Arial,sans-serif;color:#1d4ed8;padding-bottom:6px">GetIN</td></tr>
-  <tr><td style="font:15px/1.5 Arial,sans-serif;color:#0b1b3f;padding-bottom:6px">Hi ${esc(first || "there")},</td></tr>
-  ${rows}
-  <tr><td style="font:12px/1.5 Arial,sans-serif;color:#6b7891;padding-top:18px;border-top:1px solid #e6eaf2">
-  You get these emails because you have a GetIN account. To stop them, open
-  <a href="${SITE}#/profile" style="color:#6b7891">your profile</a> and turn off email updates.</td></tr>
-  </table></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light only"><title>${head}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet"></head>
+  <body style="margin:0;padding:0;background:#F5F5F5">
+  <div style="display:none;max-height:0;overflow:hidden">${esc((items[0].body || "").slice(0, 110))}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F5F5"><tr><td align="center" style="padding:28px 14px 36px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
+    <tr><td style="padding:0 4px 22px">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+        <td style="vertical-align:middle"><img src="${SITE}icon-192.png" width="36" height="36" alt="GetIN" style="display:block;border-radius:10px"></td>
+        <td style="vertical-align:middle;padding-left:10px;font:700 18px/1 ${F};color:#0A0A0A">GetIN</td>
+      </tr></table></td></tr>
+    <tr><td style="padding:0 4px 18px">
+      <div style="font:600 11px/1 'Geist Mono',ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:#707070;margin-bottom:10px">Hi ${esc(first || "there")}</div>
+      <div style="font:700 28px/1.12 ${F};color:#0A0A0A">${items.length > 1 ? `<span style="color:#8A8A8A">Here’s what’s new.</span><br>${head}` : `<span style="color:#8A8A8A">${esc(LEAD[items[0].kind] || (/^(session|peer|match|mentor)/.test(items[0].kind) ? "Mentor update." : "A quick update."))}</span><br>${esc(NEXT[items[0].kind] || "Here’s what to know.")}`}</div>
+    </td></tr>
+    ${cards}
+    <tr><td style="padding:14px 6px 0;font:400 12px/1.6 ${F};color:#707070">
+      GetIN by Team Eclipse · Putting you on, every step of the way.<br>
+      You get these emails because you have a GetIN account. To stop them, open
+      <a href="${SITE}#/" style="color:#707070">GetIN</a>, tap your profile picture and turn <b>Email updates</b> off.
+    </td></tr>
+  </table></td></tr></table></body></html>`;
 }
 function text(first: string | null, items: any[]) {
   return `Hi ${first || "there"},\n\n` + items.map((n) =>
     `${n.title}\n${n.body || ""}\n${SITE}${n.link && String(n.link).startsWith("#/") ? n.link : "#/"}`).join("\n\n") +
-    `\n\nTo stop these emails, turn off email updates in your GetIN profile.`;
+    `\n\nTo stop these emails, tap your profile picture in GetIN and turn Email updates off.`;
 }
 
 Deno.serve(async (req) => {
