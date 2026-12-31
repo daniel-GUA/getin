@@ -2621,6 +2621,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-pic],[data
  if(t.dataset.picundo){const id=t.dataset.picundo;(state.pic[id]||[]).pop();picPaint(id);picChanged(id);return;}
  const [id,k]=t.dataset.pic.split(':');const a=state.pic[id]=state.pic[id]||[];if(a.length>=PIC_N)return;a.push(k);picShuffle(id);picPaint(id);picChanged(id);});
 function picChanged(id){const n=(state.pic[id]||[]).length;
+ if((id==='su'||id==='pf')&&n===PIC_N&&new Set(state.pic[id]).size<3){picReset(id);picPaint(id);const er=document.getElementById(id==='su'?'su-err':'pf-err');const m='Use at least 3 different pictures. Repeating the same picture makes your password easy to guess.';if(er)er.textContent=m;else toast(m);return;}
  if(id==='su'&&n===PIC_N){const c=document.getElementById('su-pic2');if(c&&c.hidden){c.hidden=false;picReset('su2');picPaint('su2');}}
  if(id==='pf'&&n===PIC_N){const c=document.getElementById('pf-pic2');if(c&&c.hidden){c.hidden=false;picReset('pf2');picPaint('pf2');}}
  const err=document.querySelector('#si-err,#su-err,#pf-err');if(err&&/picture/i.test(err.textContent))err.textContent='';}
