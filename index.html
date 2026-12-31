@@ -930,7 +930,7 @@ html,body{overflow-x:clip}
 .mbio{font-size:13px;color:var(--text-2);line-height:1.5;margin:-4px 0 0}
 .bk.ses .t{gap:4px}.bk.ses .pill{align-self:flex-start;margin-top:2px}.bk .rep{font-size:12px;color:var(--text-2);overflow-wrap:anywhere}.bk .rep a{color:var(--green)}
 .mdintro .row,.mdform .row,.box .row{display:flex;gap:8px;flex-wrap:wrap}
-.mdform{gap:14px}.mdslots{border:0;padding:0;margin:0}.mdslots legend{font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:8px}
+.mdform{gap:14px}.mdslots{border:0;padding:0;margin:0}.mdown-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.mdown-chips:empty{display:none}.mdown-chip{display:inline-flex;align-items:center;gap:4px;background:var(--ink);color:#fff;padding:4px 4px 4px 10px;border-radius:999px;font-size:13px;font-weight:500}.mdown-chip button{display:inline-flex;background:none;border:0;color:#fff;cursor:pointer;padding:2px;border-radius:999px}.mdown-chip button .ms{font-size:16px}.mdslots legend{font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:8px}
 .mdgrid{display:grid;grid-template-columns:44px repeat(5,1fr);gap:6px;align-items:center;max-width:460px}.mdgrid .th{font-family:var(--mono);font-size:11px;color:var(--text-2);text-align:center}.mdgrid .td{font-size:13px;font-weight:500}
 .mdc{display:block;cursor:pointer;position:relative}.mdc input{position:absolute;inset:0;opacity:0;pointer-events:none}.mdc i{display:block;height:34px;border-radius:10px;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--hair);transition:background .15s}
 .mdc input:checked+i{background:var(--green);box-shadow:none}.mdc input:focus-visible+i{outline:2px solid var(--ink);outline-offset:2px}
@@ -1566,6 +1566,9 @@ const EM_COURSE={
  'Chemical Engineering':['heat and mass transfer, reaction engineering and process control','process operations, quality control and plant safety'],
  'Civil Engineering':['structural analysis, soil mechanics and construction materials','site supervision, structural works and materials testing'],
  'Computer Engineering':['digital systems, computer networks and programming','network administration, software systems and embedded hardware'],
+ 'Materials and Metallurgical Engineering':['heat treatment, corrosion and the mechanical testing of materials','materials testing, failure analysis and quality control'],
+ 'Metallurgical and Materials Engineering':['heat treatment, corrosion and the mechanical testing of materials','materials testing, failure analysis and quality control'],
+ 'Materials Science and Engineering':['heat treatment, corrosion and the mechanical testing of materials','materials testing, failure analysis and quality control'],
  'Mechatronics Engineering':['control systems, electronics and mechanical design','automation, control systems and the maintenance of automated equipment'],
  'Biomedical Engineering':['biomedical instrumentation, electronics and human physiology','the installation, calibration and maintenance of medical equipment'],
  'Agricultural Engineering':['farm power and machinery, soil and water engineering, and crop processing','farm machinery, processing equipment and post-harvest systems']};
@@ -1647,14 +1650,15 @@ const QS=[
  {q:'A plant’s output rose from 800 to 1,000 units. What is the increase?',o:['20%','25%','200%','80%'],a:1,t:'Numerical',e:'200 ÷ 800 = <b>25%</b>.'},
  {q:'Pressure in a still fluid increases with…',o:['Container width','Depth','Surface area','Temperature only'],a:1,t:'Mechanical',e:'Pressure = ρgh, so it rises with <b>depth</b>.'}];
 const FREE_Q=3;
-const MENTORS=[
+const OLD_MENTORS=[
  {id:'tunde',n:'Tunde Adeyemi',ini:'TA',dot:'#0B6E4F',co:null,r:'Ex-NNPC intern · Mechanical Eng. graduate',f:'Aptitude tests and interviews',fc:'apricot',cat:'int'},
  {id:'kelechi',n:'Chidi Nwosu',ini:'CN',dot:'#0033A0',co:null,r:'Ex-SLB',f:'Technical interviews',fc:'lilac',cat:'int'},
  {id:'femi',n:'Amina Bello',ini:'AB',dot:'#00739D',co:null,r:'Ex-Stac Marine',f:'Applications and SIWES letters',fc:'mint',cat:'siwes'},
  {id:'ada',n:'Ngozi Eze',ini:'NE',dot:'#DD1D21',co:'shell',r:'Ex-Shell intern',f:'CV and profile reviews',fc:'sky',cat:'cv'},
  {id:'kehinde',n:'Bola Ogunleye',ini:'BO',co:'shell',r:'Ex-Shell intern · Mechanical Eng.',f:'Shell applications and tests',fc:'apricot',cat:'int'}];
+const MENTORS=[];// sample mentors removed 31 Dec; OLD_MENTORS is only used to name past sessions
 const mface=(m,px=64)=>m.img?`<img loading="lazy" decoding="async" class="mface" src="assets/photos/${m.img}.jpg" alt="${m.n}" style="width:${px}px;height:${px}px;object-fit:cover">`:`<span class="mface" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.36)}px">${m.ini}</span>`;
-const LEAD=()=>MENTORS[0];
+const LEAD=()=>{const r=(MT&&MT.real||[])[0];return r?realMentor(r):{id:'getin',n:'GetIN mentor',ini:'GI',dot:'#0A0A0A'};};
 const SLOTS=[['Sat','19','10am'],['Sun','20','5pm'],['Mon','21','4pm'],['Wed','23','6pm'],['Thu','24','7pm'],['Sat','26','10am']];
 const SAMPLE_APPS=[
  {id:'chevron',co:'Chevron Nigeria',coin:'chevron',role:'Engineering internship',when:'Applied 14 Oct',dates:['14 Oct','Passed · 72%','Fri 12 Feb',''],place:'Lekki'},
@@ -2248,8 +2252,8 @@ function prepSide0(){
 /* ---------------- Mock interview ---------------- */
 const RX=(...w)=>new RegExp('\\b('+w.join('|')+')','i');
 
-const DISC={mech:['Mechanical',['pumpcomp','firstlaw','cavitation','maint']],elec:['Electrical',['acdc','breaker','pf','transformer']],chem:['Chemical',['distil','hx','pid','ptw']],civ:['Civil',['beam','rc','slump','fos']],ctrl:['Computer and Mechatronics',['plc','loop','mcu','acdc']]};
-const discOf=c=>(c=(COURSE_FAM[c]&&COURSE_FAM[c][0])||c||'',0)||/Mechanical/.test(c)?'mech':/Electric/.test(c)?'elec':/Chemical/.test(c)?'chem':/Civil/.test(c)?'civ':/Computer|Mechatronic/.test(c)?'ctrl':'mech';
+const DISC={mech:['Mechanical',['pumpcomp','firstlaw','cavitation','maint']],elec:['Electrical',['acdc','breaker','pf','transformer']],chem:['Chemical',['distil','hx','pid','ptw']],civ:['Civil',['beam','rc','slump','fos']],ctrl:['Computer and Mechatronics',['plc','loop','mcu','acdc']],mat:['Materials and Metallurgical',['heattreat','corrosion','castiron','ndt']]};
+const discOf=c=>/Metallurg|Materials|Corrosion|Welding/i.test(c||'')?'mat':(c=(COURSE_FAM[c]&&COURSE_FAM[c][0])||c||'',0)||/Mechanical/.test(c)?'mech':/Electric/.test(c)?'elec':/Chemical/.test(c)?'chem':/Civil/.test(c)?'civ':/Computer|Mechatronic/.test(c)?'ctrl':'mech';
 const MSETS={hr:{n:'Behavioural interview',d:'Tell us about yourself, teamwork, mistakes, pressure, why us',qs:()=>['intro','team','mistake','pressure','why'],free:3,lim:true},
  tech:{n:'Technical interview',d:'Questions on your course, with model answers',qs:()=>[...DISC[state.mk.disc][1],'project'],free:0},
  co:{n:'Company practice',d:'',qs:()=>COSETS[state.mk.co].qs,free:0},
@@ -2537,7 +2541,7 @@ function cvStatusHtml(){if(CVO==='guest'||!live())return `${ms('lock')}<span>Sav
 function cvStatus(){const el=$('#cvsave');if(el){el.innerHTML=cvStatusHtml();el.dataset.st=CVSYNC.st||'';}}
 function cvPoints(){const C=CV;if(!C.p.name||!C.edu.some(e=>(e.school||'').trim())||!(C.exp.length||C.proj.length))return;const k='getin-cvpts:'+CVO;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}logAct('cv_built');}
 async function cvReviewsLoad(){if(!live()||CVO==='guest')return;cvReviewsLoad.t=Date.now();try{const {data}=await sb.rpc('my_cv_reviews');const n=JSON.stringify(data||[]);if(n!==JSON.stringify(state.cvrevs||[])){state.cvrevs=data||[];if($('.cvb'))render();}}catch(e){}}
-const cvRevName=r=>r.mentor_name||(MENTORS.find(m=>m.id===r.mentor_key)||{}).n||'your mentor';
+const cvRevName=r=>r.mentor_name||(OLD_MENTORS.find(m=>m.id===r.mentor_key)||{}).n||'your mentor';
 function cvNote(k){const r=(state.cvrevs||[])[0],t=r&&r.review&&(r.review[k]||'').trim();if(!t)return '';return `<div class="cvnote">${ms('forum')}<div><b>Note from ${esc(cvRevName(r).split(' ')[0])}</b><span>${esc(t)}</span></div></div>`;}
 const CVNEW={edu:()=>({school:'',degree:'',start:'',end:'',grade:'',extra:''}),exp:()=>({role:'',org:'',place:'',start:'',end:'',b:''}),proj:()=>({name:'',tools:'',date:'',b:''}),lead:()=>({role:'',org:'',start:'',end:'',b:''}),cert:()=>({name:'',by:'',year:''}),refs:()=>({name:'',title:'',org:'',email:'',phone:''})};
 const CVS=[['start','Before you start','lightbulb'],['p','Contact details','person'],['sum','Profile','edit'],['edu','Education','school'],['exp','Experience','work'],['proj','Projects','bolt'],['lead','Leadership','groups'],['sk','Skills','check'],['cert','Certificates','workspace_premium'],['refs','Referees','group'],['tailor','Tailor for a role','bolt'],['done','Finish','download']];
@@ -3167,11 +3171,16 @@ const lagos=(ms,o)=>new Date(ms).toLocaleString('en-GB',{timeZone:'Africa/Lagos'
 const tLabel=ms=>{const h=+lagos(ms,{hour:'numeric',hour12:false})%24,m=+lagos(ms,{minute:'numeric'});return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?'am':'pm');};
 const dLabel=ms=>lagos(ms,{weekday:'short',day:'numeric'}).replace(',','');
 const fullSlot=ms=>`${lagos(ms,{weekday:'short',day:'numeric',month:'short'})}, ${tLabel(ms)}`;
-function nextSlots(codes,n){const out=[],now=Date.now(),L=new Date(now+3600e3);
+const isDated=c=>/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(c),isOff=c=>/^x\d{4}-\d{2}-\d{2}$/.test(c);
+const datedAt=c=>{const [dt,t]=c.split(' '),[Y,M,D]=dt.split('-').map(Number),[h,m]=t.split(':').map(Number);return Date.UTC(Y,M-1,D,h,m)-3600e3;};
+function nextSlots(codes,n){const out=[],now=Date.now(),L=new Date(now+3600e3),off=new Set((codes||[]).filter(isOff).map(c=>c.slice(1)));
+ (codes||[]).filter(isDated).forEach(c=>{const at=datedAt(c);if(at>now+2*3600e3&&at<now+21*86400e3)out.push(at);});
+ codes=(codes||[]).filter(c=>/^[0-6]-/.test(c));
  for(let k=0;k<22&&out.length<40;k++){const Y=L.getUTCFullYear(),M=L.getUTCMonth(),D=L.getUTCDate()+k,dow=new Date(Date.UTC(Y,M,D)).getUTCDay();
-  (codes||[]).forEach(c=>{const [d,t]=c.split('-'),[hh,mm]=t.split(':').map(Number);if(+d!==dow)return;const at=Date.UTC(Y,M,D,hh,mm)-3600e3;if(at>now+2*3600e3&&at<now+21*86400e3)out.push(at);});}
+  (codes||[]).forEach(c=>{const [d,t]=c.split('-'),[hh,mm]=t.split(':').map(Number);if(+d!==dow)return;const at=Date.UTC(Y,M,D,hh,mm)-3600e3;if(off.has(new Date(Date.UTC(Y,M,D)).toISOString().slice(0,10)))return;if(at>now+2*3600e3&&at<now+21*86400e3&&!out.includes(at))out.push(at);});}
  return out.sort((a,b)=>a-b).slice(0,n);}
-const slotText=c=>{const [d,t]=c.split('-'),[h,m]=t.split(':').map(Number);return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][+d]+' '+((h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?'am':'pm'));};
+const dateText=dt=>new Date(dt+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+const slotText=c=>{if(isOff(c))return 'Off '+dateText(c.slice(1));if(isDated(c)){const [dt,t]=c.split(' '),[h,m]=t.split(':').map(Number);return dateText(dt)+', '+((h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?'am':'pm'));}const [d,t]=c.split('-'),[h,m]=t.split(':').map(Number);return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][+d]+' '+((h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?'am':'pm'));};
 function realMentor(r){const cat=MCATF[r.cat]?r.cat:'int',ini=(r.name||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
  return {id:r.id,key:r.id,real:true,n:r.name,ini,img:null,dot:'#0B6E4F',r:`Ex-${r.company} intern${r.year?' ('+r.year+')':''}${r.course?' · '+shortCourse(r.course):''}${r.university?', '+uShort(r.university):''}`,
   f:r.focus||MCATF[cat][0],fc:MCATF[cat][1],cat,codes:r.slots||[],linkedin:r.linkedin,bio:r.bio};}
@@ -3200,10 +3209,10 @@ const linkify=t=>esc(t).replace(/(https:\/\/[^\s<]+)/g,'<a href="$1" target="_bl
 function bookings(){
  if(live()&&MT.sess){const L=(MT.sess.mine||[]).filter(s=>new Date(s.slot_at)>Date.now()-86400e3||s.status==='requested'||(s.status==='done'&&!s.paid&&new Date(s.slot_at)>Date.now()-35*86400e3)).slice(0,8);
   if(!L.length)return `<div class="empty" style="background:var(--surface);border-radius:20px;padding:28px 16px"><b>No sessions yet</b>Pick a time on any mentor to book one.</div>`;
-  return L.map(s=>{const at=+new Date(s.slot_at),fm=MENTORS.find(x=>x.id===s.mentor_key),nm=s.mentor_name||(fm&&fm.n)||'Mentor',st=SST[s.status]||[s.status,'grey'];
+  return L.map(s=>{const at=+new Date(s.slot_at),fm=OLD_MENTORS.find(x=>x.id===s.mentor_key),nm=s.mentor_name||(fm&&fm.n)||'Mentor',st=SST[s.status]||[s.status,'grey'];
    return `<div class="bk swap ses"><span class="cal"><span class="m">${lagos(at,{month:'short'})}</span><b>${lagos(at,{day:'numeric'})}</b><span class="w">${lagos(at,{weekday:'short'})}</span></span><div class="t"><b>${esc(nm)}</b><span>${tLabel(at)}${s.topic?' · '+esc(s.topic):''}</span><span class="pill ${st[1]}">${st[0]}</span>${s.reply&&s.status!=='cancelled'?`<span class="rep">${linkify(s.reply)}</span>`:''}${s.reviewed?`<span class="cvs">${ms('forum')}<a href="#/cvreview/${s.id}">Read the notes on your CV</a></span>`:s.cv?`<span class="cvs">${ms('check_circle')}CV shared</span>`:['requested','confirmed'].includes(s.status)&&at>Date.now()&&cvHas(cvLoad())?`<span class="cvs"><button data-sharecv="${s.id}">Share my CV</button></span>`:''}${sesCheck(s,nm)}</div>${['requested','confirmed'].includes(s.status)&&at>Date.now()?`<button class="x" data-scancel="${s.id}" aria-label="Cancel">${ms('close')}</button>`:''}</div>`;}).join('');}
  if(!state.bookings.length)return `<div class="empty" style="background:var(--surface);border-radius:20px;padding:28px 16px"><b>No sessions yet</b>Pick a time on any mentor to book one.</div>`;
- return state.bookings.map((b,k)=>{const m=allMentors().find(x=>x.key===b.m)||MENTORS[0],at=b.at||nextSlots(FOUND_SLOTS,6)[2]||Date.now();
+ return state.bookings.map((b,k)=>{const m=allMentors().find(x=>x.key===b.m)||LEAD(),at=b.at||nextSlots(FOUND_SLOTS,6)[2]||Date.now();
   return `<div class="bk swap"><span class="cal"><span class="m">${lagos(at,{month:'short'})}</span><b>${lagos(at,{day:'numeric'})}</b><span class="w">${lagos(at,{weekday:'short'})}</span></span><div class="t"><b>${esc(m.n)}</b><span>${tLabel(at)} · ${esc(m.f)}</span></div><button class="x" data-cancel="${k}" aria-label="Cancel">${ms('close')}</button></div>`;}).join('');}
 function mentorCta(){const st=MT.sess&&MT.sess.mentor;
  if(st)return `<a class="rklink" href="#/mentor">${ms('groups')}<span><b>Your mentor dashboard</b>${st==='approved'?'See and answer session requests':st==='pending'?'Your application is being checked':st==='paused'?'Bookings are paused':'Update your application'}</span>${ms('chevron_right')}</a>`;
@@ -3212,7 +3221,7 @@ function mentorsList(){setTimeout(()=>mntLoad(),0);
  const F=[['all','All'],['cv','CV reviews'],['int','Tests and interviews'],['siwes','SIWES letters']];
  const L=allMentors().filter(m=>state.mcat==='all'||m.cat===state.mcat),n=live()&&MT.sess?upcoming().length:state.bookings.length;
  return `<div class="chips" style="margin:0 0 16px">${F.map(([k,l])=>`<button class="chip ${state.mcat===k?'on':''}" data-mcat="${k}">${l}</button>`).join('')}</div>
- <div class="split r380"><div class="tray" style="border-radius:32px;padding:4px"><div class="mgrid">${L.map(mcard).join('')}</div><div class="tray-foot">${ms('verified')}Mentors are past interns who agreed to help GetIN students. Founding mentors’ names are changed for privacy, and GetIN arranges their sessions. Times are Lagos time.</div></div>
+ <div class="split r380"><div class="tray" style="border-radius:32px;padding:4px"><div class="mgrid">${L.length?L.map(mcard).join(''):MT.loading||(live()&&MT.real===null)?'<div class="empty"><b>Loading mentors…</b></div>':`<div class="empty">${ms('groups')}<b>${state.mcat==='all'?'New mentors are joining':'No mentors for this yet'}</b><span>${state.mcat==='all'?'We’re checking our first mentors now. Check back soon, or practise with the mock interview in Prep meanwhile.':'Try “All” to see every mentor.'}</span></div>`}</div><div class="tray-foot">${ms('verified')}Mentors are past interns who agreed to help GetIN students. The GetIN team checks every mentor before they appear here. Times are Lagos time.</div></div>
  <div class="col"><div class="tray" style="border-radius:28px;padding:4px"><div class="tray-head"><span class="mono" style="color:var(--text-2)">Your sessions</span><span class="mono plain">${n} upcoming</span></div><div class="col" style="gap:4px" id="bks">${bookings()}</div>
  <div class="tray-foot">${ms('schedule')}Sessions are 45 minutes on video. Cancel up to 2 hours before.</div></div>
  ${mentorCta()}
@@ -3274,6 +3283,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-scan
 
 /* ================= Mentor sign-up and dashboard (#/mentor) ================= */
 const MD_DAYS=[[1,'Mon'],[2,'Tue'],[3,'Wed'],[4,'Thu'],[5,'Fri'],[6,'Sat'],[0,'Sun']],MD_TIMES=[['09:00','9am'],['12:00','12pm'],['16:00','4pm'],['18:00','6pm'],['20:00','8pm']];
+const MD_OWN_TIMES=[];for(let h=6;h<=23;h++){for(const m of ['00','30']){if(h===23&&m==='30')continue;MD_OWN_TIMES.push(String(h).padStart(2,'0')+':'+m);}}
+const mdDay=k=>new Date(Date.now()+3600e3+k*86400e3).toISOString().slice(0,10);
+const mdOwnChip=c=>`<span class="pill mdown-chip"><input type="hidden" name="slot" value="${esc(c)}">${esc(slotText(c))}<button type="button" data-mdownx aria-label="Remove ${esc(slotText(c))}">${ms('close')}</button></span>`;
 state.md={edit:false};
 const MENTOR_PAY_LIVE=false; // turn on once mentor pay is funded; until then the pay plan is described as coming
 function setBack(h){try{localStorage.setItem('getin-back',JSON.stringify({h,t:Date.now()}))}catch(e){}}
@@ -3292,9 +3304,9 @@ function mdPaint(){const el=document.getElementById('mdmain');if(!el)return;cons
  const inc=(MT.sess&&MT.sess.incoming)||[];
  el.innerHTML=`<div class="split r380"><div class="col" style="gap:14px"><h3 class="agh">Session requests</h3>${mdEarn(inc)}${inc.length?inc.map(s=>sessCard(s,M.booking_link)).join(''):`<p style="font-size:14px;color:var(--text-2)">${M.status==='approved'?'No requests yet. Students see your next free times on the Mentors page.':'Requests appear here once you’re approved.'}</p>`}</div>
  <div class="col" style="gap:16px"><div class="box"><span class="pill ${st[1]}" style="align-self:flex-start">${st[0]}</span><h3 style="margin-top:6px">${esc(M.name)}</h3><p style="font-size:13px;color:var(--text-2)">Ex-${esc(M.company)}${M.intern_year?' ('+esc(M.intern_year)+')':''}${M.course?' · '+esc(shortCourse(M.course)):''}</p><p style="font-size:14px;margin-top:6px">${st[2]}</p>
-  <p style="font-size:13px;color:var(--text-2);margin-top:6px"><b>Weekly times:</b> ${(M.slots||[]).map(slotText).join(', ')||'none'}</p>
+  <p style="font-size:13px;color:var(--text-2);margin-top:6px"><b>Your times:</b> ${(M.slots||[]).filter(c=>!(isDated(c)||isOff(c))||(c.replace(/^x/,'').slice(0,10)>=mdDay(0))).map(slotText).join(', ')||'none'}</p>
   <div class="row" style="margin-top:10px">${['approved','paused'].includes(M.status)?`<button class="btn secondary sm" data-mdpause="${M.status==='approved'?1:0}">${M.status==='approved'?'Pause bookings':'Resume bookings'}</button>`:''}<button class="btn secondary sm" data-mdedit>${ms('edit')}${M.status==='rejected'?'Update and apply again':'Edit details and times'}</button></div></div>
- <div class="box"><h3>How it works</h3>${[['Students pick a time','From your weekly times, up to three weeks ahead.'],['You confirm','Send a meeting link, for example Google Meet. Their contact is shown once you confirm.'],['Meet for 45 minutes','Mock interview, CV review or test tips.'],['Mark it done','You get 25 points and the student gets 15.']].map(([t,d])=>`<div class="how"><b>${t}</b><span>${d}</span></div>`).join('')}</div></div></div>`;}
+ <div class="box"><h3>How it works</h3>${[['Students pick a time','From your weekly times and dates, up to three weeks ahead. Add days off when you’re away.'],['You confirm','Send a meeting link, for example Google Meet. Their contact is shown once you confirm.'],['Meet for 45 minutes','Mock interview, CV review or test tips.'],['Mark it done','You get 25 points and the student gets 15.']].map(([t,d])=>`<div class="how"><b>${t}</b><span>${d}</span></div>`).join('')}</div></div></div>`;}
 function mdEarn(inc){const now=new Date(Date.now()+3600e3),ym=now.toISOString().slice(0,7);
  const L=inc.filter(s=>s.status==='done'&&new Date(new Date(s.slot_at).getTime()+3600e3).toISOString().slice(0,7)===ym);if(!L.length)return '';
  const ok=L.filter(s=>s.student_ok===true).length,wait=L.filter(s=>s.student_ok==null).length,no=L.filter(s=>s.student_ok===false).length,n=Math.min(ok,15);
@@ -3303,7 +3315,7 @@ function mdEarn(inc){const now=new Date(Date.now()+3600e3),ym=now.toISOString().
 function sessActForm(s,link,past){const lag=d=>new Date(d+3600e3).toISOString().slice(0,16),min=lag(Date.now()+3600e3);
  return `<form class="msact" data-sid="${s.id}">${past?`<p class="small" style="margin:0"><b>This time has passed.</b> Pick a new time and send a meeting link, or decline.</p><div class="fld2"><label for="ms-t-${s.id}">New time (Lagos)</label><div class="inp"><input id="ms-t-${s.id}" name="slot" type="datetime-local" min="${min}" required></div></div>`:''}<div class="inp"><input name="reply" maxlength="250" value="${esc(link||'')}" placeholder="Meeting link, e.g. https://meet.google.com/…"></div><div class="row"><button class="btn primary" type="submit" name="act" value="${past?'move':'confirm'}">${past?'Send new time':'Confirm'}</button><button class="btn secondary" type="submit" name="act" value="decline" formnovalidate>Decline</button></div></form>`;}
 function sessCard(s,link,admin){const at=+new Date(s.slot_at),st=SST[s.status]||[s.status,'grey'],S=s.student||{},past=at<Date.now();
- const who=admin?`${esc(S.name||'A GetIN student')} → ${esc((MENTORS.find(x=>x.id===s.mentor_key)||{n:s.mentor_key}).n)}`:esc(S.name||'A GetIN student');
+ const who=admin?`${esc(S.name||'A GetIN student')} → ${esc((OLD_MENTORS.find(x=>x.id===s.mentor_key)||{n:s.mentor_key}).n)}`:esc(S.name||'A GetIN student');
  return `<div class="prq"><div class="h"><div><b>${who}</b><span>${[S.course&&shortCourse(S.course),S.level,S.university&&uShort(S.university)].filter(Boolean).map(esc).join(' · ')}</span></div><span class="pill ${st[1]}">${st[0]}</span></div>
  <p><b>When:</b> ${fullSlot(at)} (Lagos time)${s.topic?` · <b>For:</b> ${esc(s.topic)}`:''}</p>${s.note?`<p class="note">“${esc(s.note)}”</p>`:''}
  ${admin&&s.email?`<p class="small">Account: <a href="mailto:${esc(s.email)}">${esc(s.email)}</a>${s.contact?` · Contact: <b>${esc(s.contact)}</b>`:''}</p>`:''}
@@ -3324,13 +3336,47 @@ function mdForm(M){const P=typeof PROF!=='undefined'&&PROF?PROF:{},x=(Array.isAr
  <div class="fld2"><label for="md-b">Short bio (optional)</label><textarea id="md-b" name="bio" maxlength="400" rows="3" placeholder="What you did in your internship and how you got in">${v('bio')}</textarea></div>
  <div class="fld2"><label for="md-m">Your usual meeting link (optional)</label><div class="inp"><input id="md-m" name="booking_link" maxlength="300" value="${v('booking_link')}" placeholder="https://meet.google.com/…"></div><span class="small">We fill it in when you confirm a session. You can change it each time.</span></div>
  <fieldset class="mdslots"><legend>Weekly times you’re free (Lagos time, up to 10)</legend><div class="mdgrid"><span></span>${MD_TIMES.map(([,l])=>`<span class="th">${l}</span>`).join('')}
-  ${MD_DAYS.map(([d,l])=>`<span class="td">${l}</span>${MD_TIMES.map(([t,tl])=>`<label class="mdc"><input type="checkbox" name="slot" value="${d}-${t}" ${has.has(d+'-'+t)?'checked':''} aria-label="${l} ${tl}"><i></i></label>`).join('')}`).join('')}</div></fieldset>
+  ${MD_DAYS.map(([d,l])=>`<span class="td">${l}</span>${MD_TIMES.map(([t,tl])=>`<label class="mdc"><input type="checkbox" name="slot" value="${d}-${t}" ${has.has(d+'-'+t)?'checked':''} aria-label="${l} ${tl}"><i></i></label>`).join('')}`).join('')}</div>
+ <div class="mdown"><p class="small" style="margin:12px 0 6px"><b>Not on the grid?</b> Add your own times, on the hour or half-hour.</p>
+ <div class="mdown-chips" id="md-own">${[...has].filter(c=>!MD_DAYS.some(([d])=>MD_TIMES.some(([t])=>c===d+'-'+t))).map(mdOwnChip).join('')}</div>
+ <div class="row" style="align-items:center"><label class="select f" style="width:auto"><select id="md-od" aria-label="Day">${MD_DAYS.map(([d,l])=>`<option value="${d}">${l}</option>`).join('')}</select>${ms('expand_more','r')}</label>
+ <label class="select f" style="width:auto"><select id="md-ot" aria-label="Time">${MD_OWN_TIMES.map(t=>`<option value="${t}" ${t==='19:00'?'selected':''}>${slotText('1-'+t).slice(4)}</option>`).join('')}</select>${ms('expand_more','r')}</label>
+ <button class="btn secondary sm" type="button" data-mdown>${ms('add')}Add time</button></div></div></fieldset>
+ <fieldset class="mdslots"><legend>Specific dates (optional)</legend>
+ <p class="small" style="margin:0 0 8px">Free on a particular day only? Add the date and time. Up to 60 days ahead.</p>
+ <div class="mdown-chips" id="md-dates">${[...has].filter(isDated).sort().map(mdOwnChip).join('')}</div>
+ <div class="row" style="align-items:center;flex-wrap:wrap"><div class="inp" style="width:auto"><input type="date" id="md-dd" aria-label="Date" min="${mdDay(0)}" max="${mdDay(60)}"></div>
+ <label class="select f" style="width:auto"><select id="md-dt" aria-label="Time">${MD_OWN_TIMES.map(t=>`<option value="${t}" ${t==='10:00'?'selected':''}>${slotText('1-'+t).slice(4)}</option>`).join('')}</select>${ms('expand_more','r')}</label>
+ <button class="btn secondary sm" type="button" data-mddate>${ms('event')}Add date</button></div>
+ <p class="small" style="margin:14px 0 8px"><b>Days off.</b> Away on a day you’re normally free? Students won’t see your weekly times that day.</p>
+ <div class="mdown-chips" id="md-offs">${[...has].filter(isOff).sort().map(mdOwnChip).join('')}</div>
+ <div class="row" style="align-items:center"><div class="inp" style="width:auto"><input type="date" id="md-xd" aria-label="Day off" min="${mdDay(0)}" max="${mdDay(60)}"></div>
+ <button class="btn secondary sm" type="button" data-mdoff>${ms('event_busy')}Add day off</button></div></fieldset>
  <div class="ferr" id="md-err" role="alert"></div>
  <div class="row"><button class="btn primary" type="submit">${M?(M.status==='rejected'?'Apply again':'Save changes'):'Apply to mentor'}</button>${M?'<button class="btn secondary" type="button" data-mdcancel>Cancel</button>':''}</div></form>`;}
+document.addEventListener('click',e=>{const add=e.target.closest&&e.target.closest('[data-mdown]');
+ if(add){const f=add.closest('form'),d=f.querySelector('#md-od').value,t=f.querySelector('#md-ot').value,c=d+'-'+t,err=f.querySelector('#md-err');
+  const box=f.querySelector('[value="'+c+'"]');
+  if(box&&box.type==='checkbox'){box.checked=true;err.textContent='';return;}
+  if(box){err.textContent=slotText(c)+' is already added.';return;}
+  const n=[...f.querySelectorAll('[name="slot"]')].filter(x=>(x.type==='hidden'||x.checked)&&/^[0-6]-/.test(x.value)).length;
+  if(n>=10){err.textContent='You can choose up to 10 weekly times. Remove one first.';return;}
+  err.textContent='';f.querySelector('#md-own').insertAdjacentHTML('beforeend',mdOwnChip(c));return;}
+ const ad=e.target.closest&&e.target.closest('[data-mddate],[data-mdoff]');
+ if(ad){const f=ad.closest('form'),err=f.querySelector('#md-err'),off=ad.hasAttribute('data-mdoff'),dv=f.querySelector(off?'#md-xd':'#md-dd').value;
+  if(!dv){err.textContent='Pick a date first.';return;}
+  if(dv<mdDay(0)||dv>mdDay(60)){err.textContent='Pick a date from today up to 60 days ahead.';return;}
+  const c=off?'x'+dv:dv+' '+f.querySelector('#md-dt').value;
+  if(f.querySelector('[name="slot"][value="'+c+'"]')){err.textContent=slotText(c)+' is already added.';return;}
+  const n=[...f.querySelectorAll('[name="slot"]')].filter(x=>off?isOff(x.value):isDated(x.value)).length;
+  if(n>=20){err.textContent=off?'You can add up to 20 days off.':'You can add up to 20 specific dates. Remove one first.';return;}
+  if(!off&&datedAt(c)<Date.now()+2*3600e3){err.textContent='That time has already passed or is too soon. Pick a later time.';return;}
+  err.textContent='';f.querySelector(off?'#md-offs':'#md-dates').insertAdjacentHTML('beforeend',mdOwnChip(c));return;}
+ const x=e.target.closest&&e.target.closest('[data-mdownx]');if(x){x.closest('.mdown-chip').remove();}});
 document.addEventListener('submit',async e=>{const f=e.target.closest('#mdform');if(!f)return;e.preventDefault();const fd=new FormData(f),g=k=>(fd.get(k)||'').toString().trim(),err=$('#md-err');err.textContent='';
  const slots=fd.getAll('slot');
  if(g('name').length<2){err.textContent='Add your full name.';return;}if(g('company').length<2){err.textContent='Add where you interned.';return;}
- if(!slots.length){err.textContent='Tick at least one weekly time.';return;}if(slots.length>10){err.textContent='Tick at most 10 weekly times.';return;}
+ if(!slots.filter(c=>!isOff(c)).length){err.textContent='Tick at least one weekly time, or add a specific date.';return;}if(slots.filter(c=>/^[0-6]-/.test(c)).length>10){err.textContent='Tick at most 10 weekly times.';return;}
  if(g('linkedin')&&!/^https:\/\/([a-z]+\.)?linkedin\.com\//.test(g('linkedin'))){err.textContent='Use your LinkedIn profile link, starting with https://linkedin.com/in/';return;}
  if(g('booking_link')&&!/^https:\/\//.test(g('booking_link'))){err.textContent='Your meeting link must start with https://';return;}
  if([g('name'),g('focus'),g('bio')].some(isRude)){err.textContent='Please remove offensive words.';return;}
@@ -3626,7 +3672,7 @@ function loadAdm1(){if(window.ADM_OK)return Promise.resolve();return ADMP||(ADMP
 const CV_SRC='assets/cv-9b68f55f0a.js';let CVP=null;
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cvfor]');if(t)state.cvforPending=t.dataset.cvfor;},true);
 function loadCv(){if(window.CV_OK)return Promise.resolve();return CVP||(CVP=new Promise((ok,ko)=>{const x=document.createElement('script');x.src=CV_SRC;x.async=true;x.onload=()=>window.CV_OK?ok():(CVP=null,ko());x.onerror=()=>{CVP=null;x.remove();ko();};document.head.appendChild(x);}));}
-const PREP_SRC='assets/prep-cc6f024d89.js';let PREPP=null;
+const PREP_SRC='assets/prep-db8d843527.js';let PREPP=null;
 function loadPrep(){if(window.PREP_OK)return Promise.resolve();return PREPP||(PREPP=new Promise((ok,ko)=>{const t=document.createElement('script');t.src=PREP_SRC;t.async=true;t.onload=()=>window.PREP_OK?ok():(PREPP=null,ko());t.onerror=()=>{PREPP=null;t.remove();ko();};document.head.appendChild(t);}));}
 addEventListener('load',()=>setTimeout(()=>loadPrep().catch(()=>{}),2500));
 let SOFT_PENDING=false,SOFT_NOW=false;function softRender(){if($('#scrim').classList.contains('open')||$('#pop').classList.contains('open')){SOFT_PENDING=true;return;}const y=window.scrollY;SOFT_NOW=true;try{render();}finally{SOFT_NOW=false;}window.scrollTo(0,y);}
