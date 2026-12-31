@@ -40,13 +40,23 @@ Deno.serve(async (req) => {
   const C: Record<string, string> = Object.fromEntries((cfg || []).map((r: any) => [r.key, r.value]));
   if (!C.run_key || req.headers.get("x-run-key") !== C.run_key) return json({ error: "Not allowed" }, 401);
 
-  const key = Deno.env.get("RESEND_API_KEY");
-  if (!key) return json({ skipped: "No RESEND_API_KEY secret yet" });
+  let key = Deno.env.get("RESEND_API_KEY") || "", keyName = "RESEND_API_KEY";
+  if (!key) {
+    const env = Deno.env.toObject();
+    const hit = Object.keys(env).find((k) => /resend/i.test(k) && /^re_/.test((env[k] || "").trim()))
+      || Object.keys(env).find((k) => /^re_[A-Za-z0-9_]{10,}$/.test((env[k] || "").trim()));
+    if (hit) { key = env[hit].trim(); keyName = hit; }
+  }
+  key = key.trim();
+  if (!key) {
+    const names = Object.keys(Deno.env.toObject()).filter((k) => !/^(SUPABASE_|DENO_|SB_|PATH|HOME|HOSTNAME|LANG|PWD|TZ)/.test(k));
+    return json({ skipped: "No Resend key found", other_secret_names: names });
+  }
   const from = Deno.env.get("EMAIL_FROM") || C.email_from || "GetIN <onboarding@resend.dev>";
 
   const { data: rows, error } = await sb.rpc("email_batch", { p_limit: 60 });
   if (error) return json({ error: error.message }, 500);
-  if (!rows?.length) return json({ sent: 0 });
+  if (!rows?.length) return json({ sent: 0, key_name: keyName });
 
   const byEmail: Record<string, any[]> = {};
   for (const r of rows) (byEmail[r.email] ||= []).push(r);
@@ -67,5 +77,5 @@ Deno.serve(async (req) => {
     }
   }
   if (done.length) await sb.rpc("mark_emailed", { p_ids: done });
-  return json({ sent, failed, errors: errs.slice(0, 3) });
+  return json({ sent, failed, key_name: keyName, errors: errs.slice(0, 3) });
 });
