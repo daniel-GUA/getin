@@ -431,3 +431,31 @@ const NSETS_H=[
    {q:`${pumps} identical pumps empty a tank in ${hrs} hours. How long would ${morePumps} pumps take (to one decimal place)?`,...nOpts(newHrs,[hrs*morePumps/pumps,hrs-(morePumps-pumps),hrs/2],x=>nf(x,1)+' hours'),e:`Total work = ${pumps} × ${hrs} = ${pumps*hrs} pump-hours. ${pumps*hrs} ÷ ${morePumps} = <b>${nf(newHrs,1)} hours</b>. More pumps means less time, so the answer must be below ${hrs}.`},
    {q:`B works alone for ${Math.round((1-needA)*b)} days, then A finishes the rest alone. How many days does A work (to one decimal place)?`,...nOpts(dA,[a-Math.round((1-needA)*b),needA*b,dA+1],x=>nf(x,1)+' days'),e:`B does ${Math.round((1-needA)*b)} ÷ ${b} = ${nf(1-needA,3)} of the job. A does the remaining ${nf(needA,3)} at 1/${a} a day: ${nf(needA,3)} × ${a} = <b>${nf(dA,1)} days</b>.`}]};}
 ];
+// Two linked tables per set, "Cannot say" as a real answer, about a minute per question (as in SHL-style screening tests). Written by GetIN.
+NSETS_H.push(
+ ()=>{const Rg=['Lagos','Rivers','Kano','Abuja'],Q=['Q1','Q2','Q3','Q4'];let S;
+  do{S=Rg.map(r=>[r,...Q.map(()=>rI(120,480)*10)]);}while(new Set(S.map(r=>r[1]+r[2]+r[3]+r[4])).size<4);
+  const P=[['Inverter 5 kVA',rI(420,680),rI(8,22)],['Inverter 10 kVA',rI(900,1400),rI(8,22)],['Battery pack',rI(180,340),rI(8,22)]];
+  const usd=rI(1420,1590),x=rP([0,1,2,3]),y=rP([1,2,3]),tot=r=>r[1]+r[2]+r[3]+r[4];
+  const h2=S.reduce((a,r)=>a+r[3]+r[4],0),h1=S.reduce((a,r)=>a+r[1]+r[2],0),hg=(h2-h1)/h1*100;
+  const k=rP([0,1,2]),rev=S[x][y+1]*P[k][1]*usd/1e6,mg=P[k][2];
+  const gp=S.reduce((a,r)=>a+r[4],0)*P[1][1]*usd*P[1][2]/100/1e6;
+  const lagShare=S[0][4]/S.reduce((a,r)=>a+r[4],0)*100;
+  return {title:'Inverter sales by region and product prices',html:tbl(['Region (units sold)',...Q],S)+tbl(['Product','Price (USD)','Gross margin (%)'],P.map(p=>[p[0],p[1],p[2]]))+`<p class="mono" style="margin-top:6px">1 USD = ₦${nf(usd)}. Units in the first table are all products combined.</p>`,qs:[
+   {q:'By what percentage did total units sold in the second half of the year (Q3 + Q4) differ from the first half (Q1 + Q2)?',...nOpts(hg,[(h2-h1)/h2*100,hg/2,-hg],fP,'Cannot say'),e:`H1 = ${nf(h1)}, H2 = ${nf(h2)}. (${nf(h2)} − ${nf(h1)}) ÷ ${nf(h1)} × 100 = <b>${fP(hg)}</b>.`},
+   {q:`What was the naira revenue from ${P[k][0]} sales in ${S[x][0]} in ${Q[y]}?`,...sOpts('Cannot say',[fM(rev),fM(rev*1.075),fM(rev/usd*1000),fM(S[x][y+1]*P[k][1]/1e6)]),e:`<b>Cannot say.</b> The first table gives units of all products combined, not units of each product, so the ${P[k][0]} share in ${S[x][0]} is unknown. Check what the numbers describe before calculating.`},
+   {q:'In Q4 the regions sold only 10 kVA inverters. What was the total gross profit in Q4, in millions of naira?',...nOpts(gp,[gp/P[1][2]*100,gp*1.1,S.reduce((a,r)=>a+r[4],0)*P[1][1]*P[1][2]/100/1e6],fM),e:`Q4 units = ${nf(S.reduce((a,r)=>a+r[4],0))}. Revenue = units × $${nf(P[1][1])} × ₦${nf(usd)}. Gross profit = revenue × ${P[1][2]}% = <b>${fM(gp)}</b>.`},
+   {q:'What share of Q4 units were sold in Lagos?',...nOpts(lagShare,[S[0][4]/tot(S[0])*100,100/4,lagShare*1.2],fP,'Cannot say'),e:`Lagos Q4 ÷ all regions’ Q4 = ${nf(S[0][4])} ÷ ${nf(S.reduce((a,r)=>a+r[4],0))} = <b>${fP(lagShare)}</b>.`}]};},
+ ()=>{const Y=['2024','2025','2026'],D=[['Revenue (₦m)',rI(800,1400)],['Operating cost (₦m)',0],['Staff',rI(120,260)]];
+  const g1=rP([8,12,15,18,20,25]),g2=rP([-6,-4,5,10,14]),r0=D[0][1],r1=r0*(1+g1/100),r2=r1*(1+g2/100),c=[r0*rI(55,75)/100,r1*rI(55,75)/100,r2*rI(55,75)/100],s=[D[2][1],D[2][1]+rI(-15,30),D[2][1]+rI(-10,45)];
+  const rows=[['Revenue (₦m)',nf(r0,1),nf(r1,1),nf(r2,1)],['Operating cost (₦m)',nf(c[0],1),nf(c[1],1),nf(c[2],1)],['Staff',s[0],s[1],s[2]]];
+  const m=k=>( [r0,r1,r2][k]-c[k])/[r0,r1,r2][k]*100,best=[0,1,2].reduce((a,b)=>m(b)>m(a)?b:a);
+  const rps=(r2/s[2]-r0/s[0])/(r0/s[0])*100;
+  const tgt=rP([10,15,20]),need=r2*(1+tgt/100),costSame=c[2],prof=need-costSame;
+  const bk=r1/(1+g1/100);
+  return {title:'Three years of results for an engineering services firm',html:tbl(['',...Y],rows)+`<p class="mono" style="margin-top:6px">Operating profit = revenue − operating cost. Operating margin = operating profit ÷ revenue.</p>`,qs:[
+   {q:'In which year was the operating margin highest?',...sOpts(Y[best],[...Y,'Cannot say','All years equal']),e:`Margins: ${[0,1,2].map(k=>`${Y[k]} ${fP(m(k))}`).join(', ')}. Highest: <b>${Y[best]}</b>.`},
+   {q:'By what percentage did revenue per member of staff change from 2024 to 2026?',...nOpts(rps,[(r2-r0)/r0*100,(s[2]-s[0])/s[0]*100,rps*1.5],fP),e:`2024: ₦${nf(r0/s[0],2)}m per person. 2026: ₦${nf(r2/s[2],2)}m. Change = <b>${fP(rps)}</b>. Revenue growth alone ignores the change in staff.`},
+   {q:`If 2027 revenue is ${tgt}% above 2026 and operating cost stays the same as in 2026, what is the 2027 operating profit (₦m)?`,...nOpts(prof,[(r2-c[2])*(1+tgt/100),need-c[2]*(1+tgt/100),prof*1.1],n=>'₦'+nf(n,1)+'m'),e:`2027 revenue = ₦${nf(r2,1)}m × ${1+tgt/100} = ₦${nf(need,1)}m. Minus cost ₦${nf(c[2],1)}m = <b>₦${nf(prof,1)}m</b>. Growing the profit itself by ${tgt}% gives the wrong answer.`},
+   {q:`Revenue in 2025 was ${g1}% higher than in 2024. Using only the 2025 figure and this growth rate, what was 2024 revenue (₦m)?`,...nOpts(bk,[r1*(1-g1/100),r1-g1,r1/(1-g1/100)],n=>'₦'+nf(n,1)+'m'),e:`Reverse the increase by dividing: ₦${nf(r1,1)}m ÷ ${1+g1/100} = <b>₦${nf(bk,1)}m</b>. Taking ${g1}% off the 2025 figure is the classic mistake.`}]};}
+);
