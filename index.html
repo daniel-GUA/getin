@@ -3721,7 +3721,7 @@ function initHome(){
 /* Top 5 stays visible with the filter chips; it only steps aside while searching or looking at saved roles */
 function hotHide(){return !!(state.q||'').trim()||state.filter==='saved';}
 function hotSync(){const h=document.querySelector('.hot');if(h)h.hidden=hotHide();}
-function refreshJobs(){persist();$('#jlist').innerHTML=jobRows();hotSync();$('#detail').innerHTML=detail();{const g=document.querySelector('section.gst'),h=gsPanel();if(g){if(h)g.outerHTML=h;else g.remove();}}document.querySelectorAll('[data-filter]').forEach(c=>c.classList.toggle('on',c.dataset.filter===state.filter));
+function refreshJobs(){persist();const jl=$('#jlist'),dt=$('#detail');if(!jl||!dt){if(location.hash.startsWith('#/internships'))render();return;}jl.innerHTML=jobRows();hotSync();dt.innerHTML=detail();{const g=document.querySelector('section.gst'),h=gsPanel();if(g){if(h)g.outerHTML=h;else g.remove();}}document.querySelectorAll('[data-filter]').forEach(c=>c.classList.toggle('on',c.dataset.filter===state.filter));
  const sv=document.querySelector('[data-filter="saved"] sup');if(sv)sv.textContent=state.saved.size;}
 
 document.addEventListener('click',e=>{
@@ -3858,10 +3858,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-applyclick
 
 /* ---- Report unexpected errors once, so the team can fix what testers hit (no personal data) ---- */
 const ERR_SEEN=new Set();
-function errReport(msg,src,line){try{if(!LIVE||ERR_SEEN.size>=2)return;msg=String(msg||'').slice(0,300);if(!msg||/ResizeObserver|Script error|extension|chrome-extension|moz-extension|NetworkError|Failed to fetch|Load failed|AbortError|Can't find variable: (CONFIG|currentInset|__gCrWeb|webkit)|WeixinJSBridge|instantSearchSDKJSBridge|MetaMask|ethereum|solana|wallet/i.test(msg+' '+(src||'')))return;const k=msg+'|'+line;if(ERR_SEEN.has(k))return;ERR_SEEN.add(k);
+function errReport(msg,src,line){try{if(!LIVE||ERR_SEEN.size>=2)return;msg=String(msg||'').slice(0,300);line=String(line||'').slice(0,220);if(!msg||/ResizeObserver|Script error|extension|chrome-extension|moz-extension|NetworkError|Failed to fetch|Load failed|AbortError|Can't find variable: (CONFIG|currentInset|__gCrWeb|webkit)|WeixinJSBridge|instantSearchSDKJSBridge|MetaMask|ethereum|solana|wallet/i.test(msg+' '+(src||'')))return;const k=msg+'|'+line;if(ERR_SEEN.has(k))return;ERR_SEEN.add(k);
  fbSend({kind:'bug',message:`[Automatic error report] ${msg}${src?`\n${String(src).split('/').pop().slice(0,80)}:${line||''}`:''}`,page:(location.hash||'#/').slice(0,120),device:fbDevice(),contact:''}).catch?.(()=>{});}catch(e){}}
-window.addEventListener('error',e=>errReport(e.message,e.filename,e.lineno));
-window.addEventListener('unhandledrejection',e=>{const r=e.reason;errReport(r&&(r.message||String(r)),'promise','');});
+const errWhere=st=>String(st||'').split('\n').map(l=>{const m=l.match(/^\s*at\s+(?:([\w.$<>\[\] ]+?)\s+\()?(?:.*\/)?([\w.-]*):(\d+):(\d+)\)?\s*$/)||l.match(/^([\w.$<>]*)@(?:.*\/)?([\w.-]*):(\d+):(\d+)$/);if(m)return `${(m[1]||'?').trim()} ${m[2]||'index.html'}:${m[3]}`;const f=l.match(/^\s*at\s+(?:async\s+)?([\w.$]+)\s/);return f&&!/^(eval|UtilityScript)/.test(f[1])?f[1]:'';}).filter(Boolean).slice(0,3).join(' < ');
+window.addEventListener('error',e=>errReport(e.message,e.filename,`${e.lineno}:${e.colno||''}${e.error&&e.error.stack?' | '+errWhere(e.error.stack):''}`));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;errReport(r&&(r.message||String(r)),'promise',r&&r.stack?errWhere(r.stack):'');});
 /* ---- After opening an application link, ask once on return whether they applied ---- */
 function markApplied(id){if(S.apps.some(a=>a.id===id))return;const j=JOBS.find(x=>x.id===id)||{};cvLoad();const cvv=CV.ver.find(v=>v.job&&v.job.id===id);S.apps.push({id,d:today(),at:new Date().toISOString(),co:(j.co||'').slice(0,80),role:(j.role||'').slice(0,120),cv:cvv?{id:cvv.id,label:cvv.label}:cvHas(CV)?{id:null,label:'Main CV'}:null});S.stage[id]=0;logAct('application',id);hydrate();store();if($('#jlist'))refreshJobs();toast('Added to your tracker');}
 /* ---- "Not yet": ask what's in the way, and point to the fix ---- */
