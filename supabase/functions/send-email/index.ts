@@ -1,6 +1,7 @@
 // Sends GetIN emails for important personal notifications (test/interview reminders,
 // follow-up nudges, mentor sessions, profile checks, CV reviews, the admin morning summary).
 // Never emails the per-opening alerts. Runs from pg_cron with the shared x-run-key.
+// Sends through Brevo when a Brevo key (xkeysib-…) and EMAIL_FROM are set, otherwise Resend.
 // Does nothing until a Resend API key is set as the RESEND_API_KEY secret in Supabase.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -78,23 +79,43 @@ Deno.serve(async (req) => {
   const C: Record<string, string> = Object.fromEntries((cfg || []).map((r: any) => [r.key, r.value]));
   if (!C.run_key || req.headers.get("x-run-key") !== C.run_key) return json({ error: "Not allowed" }, 401);
 
-  let key = Deno.env.get("RESEND_API_KEY") || "", keyName = "RESEND_API_KEY";
+  // Provider: Brevo if a Brevo key is set (free plan, needs only a verified sender address), otherwise Resend.
+  const env = Deno.env.toObject();
+  const brevoName = Object.keys(env).find((k) => /brevo|sendinblue/i.test(k) && /^xkeysib-/.test((env[k] || "").trim()))
+    || Object.keys(env).find((k) => /^xkeysib-[A-Za-z0-9-]{20,}$/.test((env[k] || "").trim()));
+  const brevoKey = brevoName ? env[brevoName].trim() : "";
+  let key = (Deno.env.get("RESEND_API_KEY") || "").trim(), keyName = "RESEND_API_KEY";
   if (!key) {
-    const env = Deno.env.toObject();
     const hit = Object.keys(env).find((k) => /resend/i.test(k) && /^re_/.test((env[k] || "").trim()))
       || Object.keys(env).find((k) => /^re_[A-Za-z0-9_]{10,}$/.test((env[k] || "").trim()));
     if (hit) { key = env[hit].trim(); keyName = hit; }
   }
-  key = key.trim();
-  if (!key) {
-    const names = Object.keys(Deno.env.toObject()).filter((k) => !/^(SUPABASE_|DENO_|SB_|PATH|HOME|HOSTNAME|LANG|PWD|TZ)/.test(k));
-    return json({ skipped: "No Resend key found", other_secret_names: names });
+  const provider = brevoKey ? "brevo" : key ? "resend" : "";
+  if (!provider) {
+    const names = Object.keys(env).filter((k) => !/^(SUPABASE_|DENO_|SB_|PATH|HOME|HOSTNAME|LANG|PWD|TZ)/.test(k));
+    return json({ skipped: "No Brevo or Resend key found", other_secret_names: names });
   }
-  const from = Deno.env.get("EMAIL_FROM") || C.email_from || "GetIN <onboarding@resend.dev>";
+  if (provider === "brevo") keyName = brevoName!;
+  const from = Deno.env.get("EMAIL_FROM") || C.email_from || (provider === "resend" ? "GetIN <onboarding@resend.dev>" : "");
+  const fm = from.match(/^\s*(.*?)\s*<\s*([^>]+)\s*>\s*$/);
+  const sender = fm ? { name: fm[1] || "GetIN", email: fm[2] } : { name: "GetIN", email: from.trim() };
+  if (provider === "brevo" && !/^[^@\s]+@[^@\s]+$/.test(sender.email))
+    return json({ skipped: "Brevo needs a verified sender: set EMAIL_FROM (for example GetIN <your-verified-address>)" });
+  const send = (to: string, subject: string, h: string, t: string) => provider === "brevo"
+    ? fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": brevoKey, "Content-Type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ sender, to: [{ email: to }], subject, htmlContent: h, textContent: t }),
+      })
+    : fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [to], subject, html: h, text: t }),
+      });
 
   const { data: rows, error } = await sb.rpc("email_batch", { p_limit: 60 });
   if (error) return json({ error: error.message }, 500);
-  if (!rows?.length) return json({ sent: 0, key_name: keyName });
+  if (!rows?.length) return json({ sent: 0, provider, key_name: keyName });
 
   const byEmail: Record<string, any[]> = {};
   for (const r of rows) (byEmail[r.email] ||= []).push(r);
@@ -103,11 +124,7 @@ Deno.serve(async (req) => {
   for (const [to, items] of Object.entries(byEmail)) {
     const first = items[0].first_name;
     const subject = items.length > 1 ? `${items[0].title} (+${items.length - 1} more)` : items[0].title;
-    const r = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [to], subject: subject.slice(0, 140), html: html(first, items), text: text(first, items) }),
-    });
+    const r = await send(to, subject.slice(0, 140), html(first, items), text(first, items));
     if (r.ok) { sent++; done.push(...items.map((i) => i.id)); }
     else {
       failed++; errs.push(`${r.status}: ${(await r.text()).slice(0, 160)}`);
@@ -115,5 +132,5 @@ Deno.serve(async (req) => {
     }
   }
   if (done.length) await sb.rpc("mark_emailed", { p_ids: done });
-  return json({ sent, failed, key_name: keyName, errors: errs.slice(0, 3) });
+  return json({ sent, failed, provider, key_name: keyName, errors: errs.slice(0, 3) });
 });
