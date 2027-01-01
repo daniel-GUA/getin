@@ -1980,6 +1980,7 @@ const AKIND={
  lang:{n:'English: word relationships',cat:'Lang',q:15,min:10,d:'“A is to B as C is to ?” analogies with six choices.',tip:'Say the link between the first pair as a short sentence (“a pen is used to write”), then test each choice in the same sentence.'},
  gk:{n:'General knowledge',cat:'GK',q:15,min:10,hide:1,d:'Science and general facts.',tip:'Don’t overthink these: go with what you know and move on.'},
  num:{n:'Numerical reasoning',cat:'Numerical',q:20,min:20,d:'Tables and data, 5 answer choices. Calculators are often not allowed, so practise without one.',tip:'Read the question first, then find only the numbers you need. Round at the end, not halfway through.'},
+ numh:{n:'Numerical reasoning: hard',cat:'Numerical',q:16,min:24,d:'Multi-step questions: chained percentages, weighted averages, exchange rates with VAT, compound growth and work rates. For students who find the standard test too easy.',tip:'Write each step down. Most wrong answers come from adding percentages that should be multiplied.'},
  verb:{n:'Verbal reasoning',cat:'Verbal',q:20,min:20,d:'Short passages. Decide if each statement is True, False or Cannot say.',tip:'Judge only by the passage. If it doesn’t say, the answer is Cannot say, even if you know it’s true in real life.'},
  absm:{n:'Abstract reasoning: missing figure',cat:'Abstract',q:12,min:12,d:'A 3×3 grid of figures with one missing. Find the rule along the rows and columns and pick the figure that completes it.',tip:'Check the rows first, then the columns. Usually two or three things change: the shape, the fill, the dots, the arrow or the corner square.'},
  abs:{n:'Abstract reasoning',cat:'Abstract',q:12,min:10,d:'Find the rule in a series of shapes and pick the next one.',tip:'Look at one thing at a time: the arrow, the dots, the corner square, the fill, the shape. Usually two or three change together.'},
@@ -2004,6 +2005,7 @@ const CATL={Data:'Data sufficiency',Crit:'Critical',Lang:'English',GK:'General',
 function aSec(kind,n){const take=(gens,n)=>{let out=[];while(out.length<n)out=out.concat(shf(gens));return out.slice(0,n);};
  if(kind==='num'){const sets=[];while(sets.length*4<n)sets.push(...shf(NSETS));return sets.slice(0,Math.ceil(n/4)).map(f=>f()).flatMap((s,si)=>s.qs.map((q,k)=>({...q,kind,set:s.title,html:s.html,si,k}))).slice(0,n);}
  if(kind==='verb'){const out=[];for(const P of shf(VPASS)){for(const[s,a,e]of P.s){if(out.length<n)out.push({kind,p:P.p,q:s,o:['True','False','Cannot say'],a,e});}if(out.length>=n)break;}return out;}
+ if(kind==='numh'){const sets=[];while(sets.length*4<n)sets.push(...shf(NSETS_H));return sets.slice(0,Math.ceil(n/4)).map(f=>f()).flatMap((s,si)=>s.qs.map((q,k)=>({...q,kind:'num',set:s.title,html:s.html,si,k}))).slice(0,n);}
  if(kind==='numd'){const sets=[];while(sets.length*5<n)sets.push(...shf(DSETS));return sets.slice(0,Math.ceil(n/5)).map(f=>f()).flatMap((s,si)=>s.qs.map((q,k)=>({...q,kind:'num',set:s.title,html:s.html,si,k}))).slice(0,n);}
  if(kind==='verbd'){const out=[];for(const P of shf(DPASS)){for(const[s,a,e]of P.s){if(out.length<n)out.push({kind:'verb',p:P.p,q:s,o:['True','False','Cannot tell'],a,e});}if(out.length>=n)break;}return out;}
  if(kind==='absd')return [...Array(n)].map((_,i)=>i%2?{kind:'absm',...absMatQ(i>=Math.round(n*.4)),q:'Which figure completes the grid?'}:{kind:'abs',...absQ(i>=Math.round(n*.4)),q:'Which figure comes next in the series?'});
@@ -2027,7 +2029,7 @@ function aRight(q,v){if(v===undefined||v===null)return false;if(q.t==='se')retur
 AKIND.match={n:'Department match',cat:'Full',q:12,min:12,hide:1,secs:[['Numerical','num',3],['Verbal','verb',3],['Abstract','abs',3],['Technical','mech',3]],d:'12 questions in 12 minutes: numerical, verbal, abstract and technical. Your opponent gets exactly the same questions.',tip:'About a minute a question. Ties go to whoever finished faster.'};
 function seeded(seed,fn){let a=seed>>>0;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};const keep=Math.random;Math.random=rnd;try{return fn();}finally{Math.random=keep;}}
 /*QBANK-END*/
-const QBANK_V='f985f84a91bc';
+const QBANK_V='fe5a3c086a1c';
 state.apt=state.apt||{view:'home'};
 const aFoot=`<div class="tray-foot">${ms('verified')}Written by GetIN in the formats common in Nigerian graduate and internship tests. Not copied from any company’s test or prep book.</div>`;
 function aBest(k){const h=(S.apt||state.aptH||{})[k];return h||null;}
@@ -3706,7 +3708,7 @@ function loadAdm1(){if(window.ADM_OK)return Promise.resolve();return ADMP||(ADMP
 const CV_SRC='assets/cv-9b68f55f0a.js';let CVP=null;
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cvfor]');if(t)state.cvforPending=t.dataset.cvfor;},true);
 function loadCv(){if(window.CV_OK)return Promise.resolve();return CVP||(CVP=new Promise((ok,ko)=>{const x=document.createElement('script');x.src=CV_SRC;x.async=true;x.onload=()=>window.CV_OK?ok():(CVP=null,ko());x.onerror=()=>{CVP=null;x.remove();ko();};document.head.appendChild(x);}));}
-const PREP_SRC='assets/prep-db8d843527.js';let PREPP=null;
+const PREP_SRC='assets/prep-d0b1e51e1f.js';let PREPP=null;
 function loadPrep(){if(window.PREP_OK)return Promise.resolve();return PREPP||(PREPP=new Promise((ok,ko)=>{const t=document.createElement('script');t.src=PREP_SRC;t.async=true;t.onload=()=>window.PREP_OK?ok():(PREPP=null,ko());t.onerror=()=>{PREPP=null;t.remove();ko();};document.head.appendChild(t);}));}
 addEventListener('load',()=>setTimeout(()=>loadPrep().catch(()=>{}),2500));
 let SOFT_PENDING=false,SOFT_NOW=false;function softRender(){if($('#scrim').classList.contains('open')||$('#pop').classList.contains('open')){SOFT_PENDING=true;return;}const y=window.scrollY;SOFT_NOW=true;try{render();}finally{SOFT_NOW=false;}window.scrollTo(0,y);}
